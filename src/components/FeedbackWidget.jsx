@@ -40,7 +40,7 @@ export default function FeedbackWidget({ currentPage }) {
           message: message.trim(),
           name:    name.trim()  || null,
           email:   email.trim() || null,
-          page:    currentPage  ?? null,
+          page:    currentPage ? `capimodel | ${currentPage}` : 'capimodel',
         }),
       })
       if (!res.ok) throw new Error(res.status)
