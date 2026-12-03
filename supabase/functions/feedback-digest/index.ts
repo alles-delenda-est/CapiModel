@@ -29,9 +29,14 @@ const SUPABASE_SERVICE_ROLE_KEY = env('SUPABASE_SERVICE_ROLE_KEY')
 
 const KNOWN_APPS = ['capimodel', 'budget-fr', 'policyengine-fr', 'lvtshift']
 
+// Cap per email: a flood of spam rows must not make every run fail (Resend
+// size limit, over-long `in (...)` URL). Older rows go first; the rest wait
+// for the next run.
+const MAX_ROWS = 200
+
 type Row = {
   id: number | string
-  message: string
+  message: string | null
   name: string | null
   email: string | null
   page: string | null
@@ -70,6 +75,7 @@ Deno.serve(async (req) => {
     .select('*')
     .is('notified_at', null)
     .order('created_at', { ascending: true })
+    .limit(MAX_ROWS)
 
   if (error) {
     console.error('DB error:', error)
@@ -96,7 +102,7 @@ Deno.serve(async (req) => {
 
   const item = (r: Row) => `
     <div style="border-left:3px solid #05c1ad;padding:12px 16px;margin:12px 0;background:#f8fafc;border-radius:0 6px 6px 0;">
-      <p style="margin:0 0 8px;font-size:15px;color:#1e293b;white-space:pre-wrap;">${esc(r.message)}</p>
+      <p style="margin:0 0 8px;font-size:15px;color:#1e293b;white-space:pre-wrap;">${esc(r.message ?? '')}</p>
       <p style="margin:0;font-size:12px;color:#64748b;">
         ${r.name ? `<strong>${esc(r.name)}</strong>` : '<em>Anonyme</em>'}
         ${r.email ? ` · <a href="mailto:${esc(r.email)}" style="color:#05c1ad;">${esc(r.email)}</a>` : ''}
@@ -121,6 +127,7 @@ Deno.serve(async (req) => {
       <h2 style="color:#05c1ad;margin:0 0 4px;">Retours des sites — résumé</h2>
       <p style="color:#64748b;margin:0 0 8px;font-size:14px;">
         ${count} ${plural(count, 'commentaire reçu', 'commentaires reçus')} depuis le dernier envoi
+        ${count === MAX_ROWS ? ` (plafond de ${MAX_ROWS} atteint : la suite au prochain envoi)` : ''}
       </p>
       ${sections}
       <hr style="border:none;border-top:1px solid #e2e8f0;margin:24px 0;" />
