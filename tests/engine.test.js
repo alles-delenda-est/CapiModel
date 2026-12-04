@@ -247,7 +247,8 @@ describe('premiumRegime — credible (funded reform or pension cuts) vs not cred
   it('gross-debt ceiling: above 200 % the credit needs debt covered by the fund surplus not committed to pensions', () => {
     // Unfunded switch (legacy waterfall) and labour/housing levers alone (balanced mode, the UI
     // default): beyond the ceiling, every year whose debt exceeds last year's free fund is uncredited.
-    for (const p of [PRESETS.pureCapi.params, PRESETS.labourHousingOnly.params]) {
+    // labour/housing pinned at w_r 0.4 % so the case binds whatever the default wage growth.
+    for (const p of [PRESETS.pureCapi.params, { ...PRESETS.labourHousingOnly.params, w_r: 0.004 }]) {
       const rows = runSimulation(p);
       // pricing uses start-of-year debt = last year's closing D_t (row D_t is end-of-year)
       const above = rows.filter((r, i) => i > 0 && r.debtRatio_t > 200 && rows[i - 1].freeFund_t < rows[i - 1].D_t);
