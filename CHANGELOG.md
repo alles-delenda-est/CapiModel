@@ -12,7 +12,8 @@ Aligns the macro-financial base with budget_fr_sim_test and policyengine-fr
 
 - **Pension expenditure** `E0` 413 → **423 Md€** (14.1 % of the 3 000 Md€ base, COR
   June 2026: 422.2 Md€ in 2025) and `fiscalTransferBase` 40 → **50 Md€** so that
-  resources = 13.9 % of GDP and the balance stays at COR's −0.2 %.
+  resources = 13.9 % of GDP and the balance stays at COR's −0.2 % when the
+  fiscal transfer is on (UI 'full' mode; the engine default 'none' excludes it).
 - **Base sovereign rate** `r_d_base` 3.5 % → **4.0 %** (EC DSM / Ageing Report
   long-run anchor, 2 % real + 2 % inflation).
 - **Spread law** (Gemini 4 Neon conclusion): 3 bp/pt from the 2027 start ratio

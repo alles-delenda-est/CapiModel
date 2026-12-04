@@ -255,7 +255,9 @@ export const DEFAULT_CONFIG = {
   // Fiscal transfers from CSG, FSV, État etc. that supplement payroll
   // contributions. 50 Md€ = COR resources (13.9 % × 3 000 = 417 Md€) minus
   // payroll contributions (W0 × (tau_s + tau_e) = 1 320 × 0.278 ≈ 367 Md€), so
-  // that E0 − resources reproduces COR's −0.2 % of GDP balance. Was 40.
+  // that E0 − resources reproduces COR's −0.2 % of GDP balance when the transfer
+  // is on (fiscalTransferMode 'full' / 'no-debt'); in the engine default 'none'
+  // the transfer is excluded and the PAYG gap shows up in D_t. Was 40.
   // Mode 'none'    : no transfer (engine default; preserves legacy test fixtures)
   // Mode 'full'    : transfer present + debt allowed (UI default)
   // Mode 'no-debt' : transfer present but new borrowing is blocked (insolvency

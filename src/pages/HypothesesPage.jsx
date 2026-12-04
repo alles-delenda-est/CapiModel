@@ -273,9 +273,9 @@ export default function HypothesesPage() {
         <table className="hyp-table">
           <thead><tr><th>Paramètre</th><th>Valeur</th><th>Type</th></tr></thead>
           <tbody>
-            <tr><td>rpThreshold1 / Slope1</td><td>{d.rpThreshold1}% / {(d.rpSlope1 * 10000)} bps/pp</td><td><Kind k="C" /></td></tr>
-            <tr><td>rpThreshold2 / Slope2</td><td>{d.rpThreshold2}% / {(d.rpSlope2 * 10000)} bps/pp</td><td><Kind k="C" /></td></tr>
-            <tr><td>rpThreshold3 / Slope3</td><td>{d.rpThreshold3}% / {(d.rpSlope3 * 10000)} bps/pp</td><td><Kind k="C" /></td></tr>
+            <tr><td>rpThreshold1 / Slope1</td><td>{d.rpThreshold1}% / {Math.round(d.rpSlope1 * 10000 * 10) / 10} bps/pp</td><td><Kind k="C" /></td></tr>
+            <tr><td>rpThreshold2 / Slope2</td><td>{d.rpThreshold2}% / {Math.round(d.rpSlope2 * 10000 * 10) / 10} bps/pp</td><td><Kind k="C" /></td></tr>
+            <tr><td>rpThreshold3 / Slope3</td><td>{d.rpThreshold3}% / {Math.round(d.rpSlope3 * 10000 * 10) / 10} bps/pp</td><td><Kind k="C" /></td></tr>
             <tr><td>r_d_cap</td><td>{fmtPct(d.r_d_cap)}</td><td><Kind k="M" /></td></tr>
           </tbody>
         </table>

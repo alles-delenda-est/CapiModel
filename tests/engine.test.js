@@ -460,7 +460,7 @@ function assertInvariants(rows, cfg, label = '') {
     expect(r.sigma_capi_t).toBeLessThanOrEqual(1);
     expect(r.capiActivation).toBeGreaterThanOrEqual(0);
     expect(r.capiActivation).toBeLessThanOrEqual(1);
-    expect(r.r_d_t).toBeLessThanOrEqual(0.20 + 1e-12);
+    expect(r.r_d_t).toBeLessThanOrEqual(DEFAULT_CONFIG.r_d_cap + 1e-12);
     expect(r.gePenalty_t).toBeGreaterThanOrEqual(0);
     expect(r.gePenalty_t).toBeLessThanOrEqual(1);
     // §6.7 retirement-age invariants.
@@ -576,7 +576,7 @@ describe('§5.10 Legacy Fund endowment behavior (default preset)', () => {
     // Confirm growth: year-69 return > year-0 return
     expect(rows[69].fundReturn_t).toBeGreaterThan(rows[0].fundReturn_t);
   });
-  it('r_d_t rises above r_d_base when debt ratio crosses threshold1=150% (surplus levy disabled)', () => {
+  it('r_d_t rises above r_d_base when debt ratio crosses threshold1 (119 %, surplus levy disabled)', () => {
     // With thetaBuffer=1 the surplus-growth levy is inactive (buffer keep-rate = 100% of
     // K_t growth, so no surplus reaches the debt channel). Debt accumulates into the range
     // where the endogenous risk premium fires (debtRatio > rpThreshold1 = 150%).
@@ -749,14 +749,14 @@ describe('§11.5 property-based tests (1000 random configs)', () => {
     }
   }, 60_000);
 
-  // Property 2: r_d(t) ≤ r_d_cap = 0.20  (also covered by assertInvariants;
+  // Property 2: r_d(t) ≤ r_d_cap (0.15 since 4 Dec 2026; also covered by assertInvariants;
   // explicit redundant check makes the property visible in test output.)
-  it('property: r_d(t) ≤ r_d_cap = 0.20 always', () => {
+  it('property: r_d(t) ≤ r_d_cap always', () => {
     const rng = mulberry32(0xBEEF);
     for (let i = 0; i < 200; i++) {
       const cfg = { ...DEFAULT_CONFIG, ...sampleConfig(rng) };
       for (const r of runSimulation(cfg)) {
-        expect(r.r_d_t).toBeLessThanOrEqual(0.20 + 1e-12);
+        expect(r.r_d_t).toBeLessThanOrEqual(cfg.r_d_cap + 1e-12);
       }
     }
   });
