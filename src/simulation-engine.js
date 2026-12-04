@@ -228,23 +228,33 @@ export const DEFAULT_CONFIG = {
   debtSweepStartRatio: 0.50,
   debtSweepEndRatio: 0.05,
   // §3.7 endogenous rate premium
-  // §3.7 Sovereign premium, shared core with budget_fr_sim_test (E9: β = 3 bp per
-  // point of debt/GDP above the starting ratio): 3 bp/pt from the 2027 start
-  // (119 % = existingDebt/baseGDP; today's yields already price today's debt),
-  // 6 bp/pt from 180 % (EC DSM adverse-premium slope; budget_fr_sim_test flags a
-  // regime break there), 10 bp/pt above 250 %. Literature: Laubach (2009) 3–4 bp
-  // per point; OECD (2011) 4 bp/pt above 75 %. Was 0 up to 150 %, 2/4/10 bp
-  // (cross-repo audit §3.1; Gemini 4 Neon review, 4 Dec 2026).
-  rpThreshold1: 119,
-  rpSlope1: 0.0003,
-  rpThreshold2: 180,
-  rpSlope2: 0.0006,
-  rpThreshold3: 250,
-  rpSlope3: 0.0010,
-  // « Les marchés reconnaissent la réforme des retraites » (Patrick, 4 Dec 2026):
-  // the increasing premium applies only to transition debt NOT backed by the
-  // capitalisation fund (D − K). false = market-stress case (full D counts).
-  premiumNetOfFund: true,
+  // §3.7 Sovereign premium (Patrick's rule, 4 Dec 2026): no premium up to 150 %
+  // of GDP; beyond, +25 bp per point of debt/GDP WITHOUT a credible reform, but
+  // only +5 bp per point WITH a reform that materially lowers the debt
+  // trajectory (premiumRegime 'auto', see runSimulation). Literature brackets:
+  // Laubach (2009) 3–4 bp/pt in normal times; euro-crisis spreads rose far faster
+  // once markets doubted solvency. Tiers 2–3 kept for the engine's generic
+  // piecewise form but set to the same slope (single linear segment).
+  // Was 0 to 150 %, then 2/4/10 bp (cross-repo audit §3.1).
+  rpThreshold1: 150,
+  rpSlope1: 0.0025,
+  rpThreshold2: 1e9,
+  rpSlope2: 0.0025,
+  rpThreshold3: 1e9,
+  rpSlope3: 0.0025,
+  // Slope applied instead of rpSlope1–3 when the scenario's reform is credited.
+  rpSlopeReform: 0.0005,
+  // « Les marchés reconnaissent une réforme crédible » (Patrick, 4 Dec 2026):
+  //   'auto'     — the scenario is compared with its no-reform counterfactual on
+  //                policy content alone (both run with NO sovereign premium, so
+  //                market feedback neither helps nor penalises the comparison); if
+  //                its average debt/GDP over the horizon is at least
+  //                reformMaterialityPp lower, the reform is credited and the
+  //                scenario is priced at rpSlopeReform.
+  //   'stress'   — never credited (25 bp/pt beyond 150 %).
+  //   'reform'   — always credited (5 bp/pt), for sensitivity analysis.
+  premiumRegime: 'auto',
+  reformMaterialityPp: 10,
   // Market-exclusion ceiling (was 20 %); beyond it the model is not applicable.
   r_d_cap: 0.15,
   // §3.8 GE penalty
@@ -612,7 +622,43 @@ const PROFILE_TO_SCENARIO = {
   reformed:    'cor_high',
 }
 
+/**
+ * Policy settings of the no-reform counterfactual used to judge whether a
+ * scenario's reform "materially lowers the debt trajectory" (premiumRegime 'auto').
+ */
+export function buildNoReformParams(params) {
+  return {
+    ...buildCounterfactualParams(params),
+    chileMode: false,
+    swedenMode: false,
+    leveragedInjection: 0,
+    retirementAgeBase: DEFAULT_CONFIG.retirementAgeBase,
+    retirementAgeMode: DEFAULT_CONFIG.retirementAgeMode,
+  };
+}
+
+const meanDebtRatio = (rows) => rows.reduce((s, r) => s + r.debtRatio_t, 0) / Math.max(rows.length, 1);
+
+/**
+ * Public entry point. Resolves the sovereign-premium regime, then runs the core.
+ * 'auto': the scenario and its no-reform counterfactual are first run with NO
+ * premium (policy content only); the reform is credited (gentler premium slope)
+ * only if the scenario's average debt/GDP is at least reformMaterialityPp lower.
+ */
 export function runSimulation(userConfig = {}) {
+  const regime = userConfig.premiumRegime ?? DEFAULT_CONFIG.premiumRegime;
+  if (regime === 'stress') return runSimulationCore({ ...userConfig, _reformCredited: false });
+  if (regime === 'reform') return runSimulationCore({ ...userConfig, _reformCredited: true });
+  const base = { ...DEFAULT_CONFIG, ...userConfig };
+  const policyOnly = { _reformCredited: false, rpSlope1: 0, rpSlope2: 0, rpSlope3: 0 };
+  const withReform = runSimulationCore({ ...userConfig, ...policyOnly });
+  const noReform = runSimulationCore({ ...buildNoReformParams(base), ...policyOnly });
+  const materiality = base.reformMaterialityPp ?? 10;
+  const credited = meanDebtRatio(withReform) <= meanDebtRatio(noReform) - materiality;
+  return runSimulationCore({ ...userConfig, _reformCredited: credited });
+}
+
+function runSimulationCore(userConfig = {}) {
   let cfg = { ...DEFAULT_CONFIG, ...userConfig };
 
   // When in actuarial mode, translate demoProfile → demoScenario so that
@@ -665,7 +711,7 @@ export function runSimulation(userConfig = {}) {
   // risk — the dry run has chileMode=false so skips this block.
   let chileB0 = 0;
   if (cfg.chileMode) {
-    const dryRows = runSimulation({ ...cfg, chileMode: false });
+    const dryRows = runSimulationCore({ ...cfg, chileMode: false });
     // iota = min(fisher(w_r, pi), pi) — same formula used inside the main loop.
     const iotaDry = Math.min(fisher(cfg.w_r, cfg.pi), cfg.pi);
     // B₀ = PV of all future transitional pension cash flows discounted at iota.
@@ -967,13 +1013,10 @@ export function runSimulation(userConfig = {}) {
     const GDP_t   = cfg.baseGDP * Omega_t * empFactor * activePop_t;            // (31)
     const D_ext_t = cfg.existingDebt * (GDP_t / cfg.baseGDP);                   // (32)
     const debtRatio_t = (D_ext_t + D_t) / GDP_t * 100;                          // (33)
-    // (33b) Debt that drives the sovereign premium. With premiumNetOfFund (default),
-    // markets are assumed to see through transition debt that is backed by the
-    // capitalisation fund's assets: only the unbacked part, max(0, D − K), counts
-    // (start-of-year stocks). Off = market-stress case, the full D_t counts.
-    const premiumDebt_t = cfg.premiumNetOfFund ? Math.max(0, D_t - K_start_t) : D_t;
-    const premiumDebtRatio_t = (D_ext_t + premiumDebt_t) / GDP_t * 100;
-    const r_d_t   = computeRD(premiumDebtRatio_t, cfg);                         // (34)
+    // (34) Credited reform (see runSimulation): the gentler slope applies to every tier.
+    const r_d_t   = computeRD(debtRatio_t, cfg._reformCredited
+      ? { ...cfg, rpSlope1: cfg.rpSlopeReform, rpSlope2: cfg.rpSlopeReform, rpSlope3: cfg.rpSlopeReform }
+      : cfg);                                                                   // (34)
     const debtInterest_t = D_t * r_d_t;                                         // (35)
 
     // ---------- §5.9 Cash flow & employer waterfall ----------
@@ -1565,7 +1608,7 @@ export function runSimulation(userConfig = {}) {
       U_t, delta_U_t, units_sold, priceDiscount_t, P_eff_t, gain_t, hlmActive_t,
       H_t_proceeds,
       // §5.8 borrowing rate
-      GDP_t, D_ext_t, debtRatio_t, premiumDebtRatio_t, D_t_to_gdp_pct: GDP_t > 0 ? D_t / GDP_t * 100 : 0, r_d_t, debtInterest_t,
+      GDP_t, D_ext_t, debtRatio_t, reformCredited: Boolean(cfg._reformCredited), D_t_to_gdp_pct: GDP_t > 0 ? D_t / GDP_t * 100 : 0, r_d_t, debtInterest_t,
       // §5.9 waterfall
       fundReturn_t, abatement_t, nonEmplrNet_t, deficit_t, emplrAvail_t,
       emplrToLeg_t, emplrToCap_t, netFlow_t,

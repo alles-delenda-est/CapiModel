@@ -273,20 +273,20 @@ export default function HypothesesPage() {
         <table className="hyp-table">
           <thead><tr><th>Paramètre</th><th>Valeur</th><th>Type</th></tr></thead>
           <tbody>
-            <tr><td>rpThreshold1 / Slope1</td><td>{d.rpThreshold1}% / {Math.round(d.rpSlope1 * 10000 * 10) / 10} bps/pp</td><td><Kind k="C" /></td></tr>
-            <tr><td>rpThreshold2 / Slope2</td><td>{d.rpThreshold2}% / {Math.round(d.rpSlope2 * 10000 * 10) / 10} bps/pp</td><td><Kind k="C" /></td></tr>
-            <tr><td>rpThreshold3 / Slope3</td><td>{d.rpThreshold3}% / {Math.round(d.rpSlope3 * 10000 * 10) / 10} bps/pp</td><td><Kind k="C" /></td></tr>
+            <tr><td>Seuil / pente sans réforme</td><td>{d.rpThreshold1}% / {Math.round(d.rpSlope1 * 10000 * 10) / 10} bps/pp</td><td><Kind k="C" /></td></tr>
+            <tr><td>Pente avec réforme crédible</td><td>{Math.round(d.rpSlopeReform * 10000 * 10) / 10} bps/pp (seuil de crédibilité : −{d.reformMaterialityPp} pts de dette moyenne)</td><td><Kind k="C" /></td></tr>
             <tr><td>r_d_cap</td><td>{fmtPct(d.r_d_cap)}</td><td><Kind k="M" /></td></tr>
           </tbody>
         </table>
         <p>
-          Aucune prime sous le seuil 1 (ratio de départ de 2027, {d.rpThreshold1}&nbsp;% du PIB : les taux actuels
-          intègrent déjà la dette actuelle), puis 3&nbsp;pb par point de dette, comme le simulateur budgétaire
-          (Laubach 2009 : 3–4&nbsp;pb/pt)&nbsp;; pente plus forte au-delà de {d.rpThreshold2}&nbsp;% et {d.rpThreshold3}&nbsp;%.
-          Au-delà de r_d_cap = {fmtPct(d.r_d_cap)}, le souverain est en sortie de marché (modèle non applicable).
-          Par défaut, les marchés sont supposés reconnaître la réforme des retraites : seule la dette de transition
-          non couverte par le fonds capitalisé (dette − fonds) entre dans le ratio qui détermine la prime
-          ({d.premiumNetOfFund ? 'activé' : 'désactivé'}). Désactivé, toute la dette de transition compte (test de stress).
+          Aucune prime jusqu’à {d.rpThreshold1}&nbsp;% du PIB. Au-delà, la prime augmente de
+          {Math.round(d.rpSlope1 * 10000 * 10) / 10}&nbsp;pb par point de dette <strong>sans réforme</strong>, mais de
+          {Math.round(d.rpSlopeReform * 10000 * 10) / 10}&nbsp;pb seulement <strong>avec une réforme crédible</strong>&nbsp;:
+          une réforme qui abaisse la dette moyenne d’au moins {d.reformMaterialityPp}&nbsp;points de PIB par rapport au
+          scénario sans réforme, comparaison faite à politique seule (sans prime de risque de part et d’autre).
+          Repères&nbsp;: Laubach (2009) 3–4&nbsp;pb/pt en temps normal ; les écarts de taux de la crise de la zone euro
+          ont monté bien plus vite quand les marchés ont douté de la solvabilité. Au-delà de
+          r_d_cap = {fmtPct(d.r_d_cap)}, le souverain est en sortie de marché (modèle non applicable).
         </p>
       </section>
 

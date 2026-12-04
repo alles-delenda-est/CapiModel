@@ -27,6 +27,7 @@ import {
   runSimulation,
   legacyShareOfCohort,
   buildCounterfactualParams,
+  buildNoReformParams,
   computeIndividualPerspective,
   computeCapiAssetShareBalanced,
 } from '../src/simulation-engine.js';
@@ -140,31 +141,28 @@ describe('computeS0Brackets §5.5 eq (18)', () => {
 
 // §5.8 eq (34) endogenous rate piecewise-linear premium + extraSpread, capped.
 describe('computeRD §5.8 eq (34)', () => {
-  // 4 Dec 2026 recalibration (cross-repo audit §3.1): r_d_base 4.0 %, 3 bp/pt from
-  // the 2027 start ratio (119 %), 6 bp/pt from 180 %, 10 bp/pt above 250 %, cap 15 %.
+  // Patrick's rule (4 Dec 2026): 0 up to 150 % of GDP, then +25 bp/pt without reform
+  // (+5 bp/pt with a credited reform, see premiumRegime); base 4.0 %, cap 15 %.
   const cfg = DEFAULT_CONFIG;
-  it('defaults match the shared spread law', () => {
-    expect([cfg.r_d_base, cfg.rpThreshold1, cfg.rpSlope1, cfg.rpThreshold2, cfg.rpSlope2, cfg.rpThreshold3, cfg.rpSlope3, cfg.r_d_cap])
-      .toEqual([0.04, 119, 0.0003, 180, 0.0006, 250, 0.0010, 0.15]);
-    expect(cfg.rpThreshold1).toBeCloseTo(100 * cfg.existingDebt / cfg.baseGDP, 0);
+  const credited = { ...cfg, rpSlope1: cfg.rpSlopeReform, rpSlope2: cfg.rpSlopeReform, rpSlope3: cfg.rpSlopeReform };
+  it('defaults', () => {
+    expect([cfg.r_d_base, cfg.rpThreshold1, cfg.rpSlope1, cfg.rpSlopeReform, cfg.r_d_cap, cfg.premiumRegime, cfg.reformMaterialityPp])
+      .toEqual([0.04, 150, 0.0025, 0.0005, 0.15, 'auto', 10]);
   });
-  it('below threshold1 (115%): r_d = r_d_base = 0.04', () => {
-    expect(computeRD(115, cfg)).toBeCloseTo(0.04, 12);
-  });
-  it('at threshold1 (119%): no premium yet', () => {
+  it('no premium up to 150 %', () => {
     expect(computeRD(119, cfg)).toBeCloseTo(0.04, 12);
+    expect(computeRD(150, cfg)).toBeCloseTo(0.04, 12);
   });
-  it('at threshold2 (180%): +61pp × 3bps = +183bps → 0.0583', () => {
-    expect(computeRD(180, cfg)).toBeCloseTo(0.0583, 12);
+  it('without reform: +25 bp per point beyond 150 % (160 % → 6.5 %)', () => {
+    expect(computeRD(160, cfg)).toBeCloseTo(0.065, 12);
   });
-  it('at threshold3 (250%): +183bps + 70pp×6bps = +603bps → 0.1003', () => {
-    expect(computeRD(250, cfg)).toBeCloseTo(0.1003, 12);
-  });
-  it('above threshold3: incremental 10bps/pp', () => {
-    expect(computeRD(260, cfg)).toBeCloseTo(0.1003 + 0.01, 12);
+  it('with a credited reform: +5 bp per point (160 % → 4.5 %; 250 % → 9.0 %)', () => {
+    expect(computeRD(160, credited)).toBeCloseTo(0.045, 12);
+    expect(computeRD(250, credited)).toBeCloseTo(0.09, 12);
   });
   it('cap applies at r_d_cap = 0.15', () => {
     expect(computeRD(10000, cfg)).toBe(0.15);
+    expect(computeRD(10000, credited)).toBe(0.15);
   });
   it('extraSpread is additive then capped', () => {
     const stress = { ...cfg, extraSpread: 0.01 };
@@ -173,20 +171,25 @@ describe('computeRD §5.8 eq (34)', () => {
   });
 });
 
-describe('premiumNetOfFund (eq 33b) — markets recognise the pension reform', () => {
-  it('default on; premium ratio = (D_ext + max(0, D − K_start)) / GDP; off = full debt ratio', () => {
-    expect(DEFAULT_CONFIG.premiumNetOfFund).toBe(true);
-    const on = runSimulation({ ...DEFAULT_CONFIG, cashFlowMode: 'balanced' });
-    const off = runSimulation({ ...DEFAULT_CONFIG, cashFlowMode: 'balanced', premiumNetOfFund: false });
-    for (const r of off) expect(r.premiumDebtRatio_t).toBeCloseTo(r.debtRatio_t, 9);
-    for (const r of on) expect(r.premiumDebtRatio_t).toBeLessThanOrEqual(r.debtRatio_t + 1e-9);
-    for (const r of on) expect(r.premiumDebtRatio_t).toBeGreaterThanOrEqual(100 * DEFAULT_CONFIG.existingDebt / DEFAULT_CONFIG.baseGDP - 1e-9);
+describe('premiumRegime — markets credit a reform that materially lowers the debt trajectory', () => {
+  it("the no-reform counterfactual itself is never credited (25 bp)", () => {
+    const rows = runSimulation(buildNoReformParams(DEFAULT_CONFIG));
+    expect(rows.every(r => r.reformCredited === false)).toBe(true);
   });
-  it('recognising the fund never raises the borrowing rate (stress case is the upper bound at t = 0..first divergence)', () => {
-    const on = runSimulation({ ...DEFAULT_CONFIG, cashFlowMode: 'balanced' });
-    const off = runSimulation({ ...DEFAULT_CONFIG, cashFlowMode: 'balanced', premiumNetOfFund: false });
-    expect(on[0].r_d_t).toBeLessThanOrEqual(off[0].r_d_t + 1e-12);
-    expect(Math.max(...on.map(r => r.D_t))).toBeLessThanOrEqual(Math.max(...off.map(r => r.D_t)) + 1e-6);
+  it("a financed capitalisation reform is credited in 'auto'; 'stress' never credits; 'reform' always does", () => {
+    const fin = { ...DEFAULT_CONFIG, cashFlowMode: 'overlapping' };
+    expect(runSimulation(fin)[0].reformCredited).toBe(true);
+    expect(runSimulation({ ...fin, premiumRegime: 'stress' })[0].reformCredited).toBe(false);
+    expect(runSimulation({ ...buildNoReformParams(fin), premiumRegime: 'reform' })[0].reformCredited).toBe(true);
+  });
+  it('credit never raises debt: auto ≤ stress at every year', () => {
+    const fin = { ...DEFAULT_CONFIG, cashFlowMode: 'overlapping' };
+    const auto = runSimulation(fin), stress = runSimulation({ ...fin, premiumRegime: 'stress' });
+    for (let i = 0; i < auto.length; i++) expect(auto[i].D_t).toBeLessThanOrEqual(stress[i].D_t + 1e-6);
+  });
+  it('materiality threshold: an impossible threshold removes the credit', () => {
+    const fin = { ...DEFAULT_CONFIG, cashFlowMode: 'overlapping', reformMaterialityPp: 1e6 };
+    expect(runSimulation(fin)[0].reformCredited).toBe(false);
   });
 });
 
@@ -598,7 +601,7 @@ describe('§5.10 Legacy Fund endowment behavior (default preset)', () => {
     // K_t growth, so no surplus reaches the debt channel). Debt accumulates into the range
     // where the endogenous risk premium fires (debtRatio > rpThreshold1 = 150%).
     const r_d_base = DEFAULT_CONFIG.r_d_base;
-    const highDebtRows = runSimulation({ ...DEFAULT_CONFIG, thetaBuffer: 1, premiumNetOfFund: false });
+    const highDebtRows = runSimulation({ ...DEFAULT_CONFIG, thetaBuffer: 1, premiumRegime: 'stress' });
     const someYearExceedsBase = highDebtRows.some(r => r.r_d_t > r_d_base + 1e-9);
     expect(someYearExceedsBase).toBe(true);
   });
