@@ -53,7 +53,7 @@ function Cite({ children, tooltip }) {
 // to the point its debt path becomes economically impossible. Detect that
 // point — the "model-validity limit" — from the raw engine rows, using the
 // same thresholds as the pedagogical collapse overlay (GE acceleration above
-// 150 % GDP, forced restructuring at 250 % GDP or r_d ≥ 19.5 %). Returns
+// 150 % GDP, forced restructuring at 250 % GDP or r_d ≥ r_d_cap − 50 bp). Returns
 // { collapseYear, debtRatioAtCollapse } or null (scenario stays solvent).
 // Applied to EVERY rung, not just the no-reform one, so the expert simulator
 // never displays an astronomically-large euro figure as if it meant something.

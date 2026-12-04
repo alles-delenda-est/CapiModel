@@ -84,7 +84,7 @@ export default function HypothesesPage() {
             </tr>
             <tr>
               <td>r_d_base</td><td>{fmtPct(d.r_d_base)}</td><td><Kind k="S" /></td>
-              <td>OAT 10&nbsp;ans ~3,4–3,7% début 2026 (BdF). 3,5% est une projection prudente conditionnelle à un plan crédible de réforme.</td>
+              <td>Ancrage de long terme de la Commission européenne (Debt Sustainability Monitor, Ageing Report 2027)&nbsp;: 2&nbsp;% réel + 2&nbsp;% d’inflation = 4&nbsp;% nominal. Repères&nbsp;: taux moyen à l’émission AFT 3,35&nbsp;% (2025), 3,71&nbsp;% (2026 au 30 nov.)&nbsp;; OAT 10&nbsp;ans 4,89&nbsp;% en octobre 2026 (pic). Avant la prime de risque endogène (§7).</td>
             </tr>
             <tr>
               <td>existingDebt</td><td>{fmtN(d.existingDebt)} Md€</td><td><Kind k="S" /></td>
@@ -206,7 +206,7 @@ export default function HypothesesPage() {
           <thead><tr><th>Paramètre</th><th>Valeur</th><th>Type</th><th>Source / rationale</th></tr></thead>
           <tbody>
             <tr><td>E₀ (dép. pension totale)</td><td>{d.E0} Md€/an</td><td><Kind k="S" /></td>
-              <td>COR 2026 confirme 13,9 % PIB en 2024 (≈ 370 Md€) ; trajectoire vers 15,3 % en 2070 (RA2026, révisé depuis 14,2 %). Projeté à ~413 Md€ (13,8 % de 3 000 Md€) en Y0=2027 — cohérent avec la fourchette COR. Périmètre&nbsp;: tous retraités (cf. note R₀/E₀ §10.14).</td></tr>
+              <td>COR, rapport annuel de juin 2026&nbsp;: 422,2 Md€ en 2025, soit 14,1&nbsp;% du PIB, stable jusqu’en 2045 puis 15,3&nbsp;% en 2070 (16,1&nbsp;% à productivité 0,4&nbsp;%). E₀ = 14,1&nbsp;% × 3 000 Md€ = 423 Md€ en Y0=2027, aligné sur le simulateur budgétaire et policyengine-fr. Ressources du système 13,9&nbsp;% du PIB (transferts fiscaux 50 Md€ en plus des cotisations), solde −0,2&nbsp;%. Périmètre&nbsp;: tous retraités (cf. note R₀/E₀ §10.14).</td></tr>
             <tr><td>useEquinoxe</td><td>{String(d.useEquinoxe)}</td><td><Kind k="M" /></td>
               <td>Master toggle réforme Équinoxe.</td></tr>
             <tr><td>equinoxePhasing</td><td><code>{d.equinoxePhasing}</code></td><td><Kind k="M" /></td>
@@ -280,8 +280,10 @@ export default function HypothesesPage() {
           </tbody>
         </table>
         <p>
-          Aucune prime sous le seuil 1 (150% PIB). Pente progressive ensuite&nbsp;; au-delà
-          de r_d_cap = 20%, le souverain est en sortie de marché (modèle non applicable).
+          Aucune prime sous le seuil 1 (ratio de départ de 2027, {d.rpThreshold1}&nbsp;% du PIB : les taux actuels
+          intègrent déjà la dette actuelle), puis 3&nbsp;pb par point de dette, comme le simulateur budgétaire
+          (Laubach 2009 : 3–4&nbsp;pb/pt)&nbsp;; pente plus forte au-delà de {d.rpThreshold2}&nbsp;% et {d.rpThreshold3}&nbsp;%.
+          Au-delà de r_d_cap = {fmtPct(d.r_d_cap)}, le souverain est en sortie de marché (modèle non applicable).
         </p>
       </section>
 

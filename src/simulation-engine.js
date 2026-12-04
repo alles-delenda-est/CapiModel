@@ -65,10 +65,13 @@ export const DEFAULT_CONFIG = {
   N: 70,
   Y0: 2027,
   pi: 0.02,
+  // Real wage growth = COR's LOW productivity variant (0.4 %/yr; COR central is
+  // 0.7 %, high 1.0 %; rapport annuel juin 2026). Default chosen by Patrick on
+  // 4 Dec 2026 and shared with budget_fr_sim_test (cross-repo audit §3.1).
   w_r: 0.004,
   // §4 (v2.0/v2.1) demographic kernel mode.
   //   'parametric' — smoothstep kernel (eqs 7a–e). Bit-identical to v1.x output.
-  //   'actuarial'  — COR RA2025 + INSEE T60 2027 table-driven kernel (default v2.1+).
+  //   'actuarial'  — INSEE-2026 + COR RA2026 table-driven kernel (default v2.1+).
   // src/demographic-tables.js now holds primary-source data; 'actuarial' is the default.
   demoMode: 'actuarial',
   // §4 (v2.0) actuarial-mode scenario (ignored when demoMode === 'parametric').
@@ -86,7 +89,13 @@ export const DEFAULT_CONFIG = {
   r_f_portfolio: 0.045,
   r_f_annuity: 0.015,
   r_c: 0.045,
-  r_d_base: 0.035,
+  // Nominal sovereign rate before the debt-dependent premium (computeRD). 4.0 % =
+  // the long-run anchor of the European Commission's Debt Sustainability Monitor
+  // and Ageing Report (2 % real + 2 % inflation, reached ~T+30), consistent with
+  // pi = 2 %. For reference: AFT average issuance rate 2025 3.35 %, 2026 to
+  // 30 Nov 3.71 %; budget_fr_sim_test uses Oct-2026 spot yields (i* ≈ 4.39 %)
+  // for its 10–30-year near-term horizon. Was 3.5 % (cross-repo audit §3.1).
+  r_d_base: 0.04,
   extraSpread: 0,
   // §3.1 sovereign-debt base. Only the RATIO existingDebt/baseGDP enters the model
   // (eq 32: D_ext_t = existingDebt × GDP_t/baseGDP), i.e. the 2027 debt-to-GDP start.
@@ -135,12 +144,14 @@ export const DEFAULT_CONFIG = {
   baselineTransactions: 850000,
   constructionMultiplier: 1.0,
   // §3.5 Équinoxe
-  // E0: total pension expenditure (all régimes) at t=0 (2027), Md€.
-  // Calibrated to COR juin 2025/2026 central scenario: all-in balance −0.2% GDP ≈ −6 Md€
-  // in 2025-2027, with contributions 367 Md€ + FSV/État 40 Md€ = 407 Md€ revenue.
-  // → E0 = 367 + 40 − (−6) = 413 Md€ ≈ 13.8% of 3 000 Md€ GDP (COR 2026: 13.9% in 2024 → 14.2% by 2070).
-  // Previous value 390 understated 2027 expenditure by ~6% relative to COR data.
-  E0: 413,
+  // E0: total pension expenditure (all régimes) at t=0 (2027), Md€, on the
+  // model's 3 000 Md€ GDP base. COR rapport annuel juin 2026 (scénario de
+  // référence): 422.2 Md€ in 2025 = 14.1 % of GDP, stable to 2045, 15.3 % in
+  // 2070 (16.1 % at 0.4 % productivity, 14.5 % at 1.0 %); resources 13.9 % of
+  // GDP; balance −0.2 % (−5.1 Md€). → E0 = 14.1 % × 3 000 = 423 Md€, matching
+  // budget_fr_sim_test (421.7) and policyengine-fr (422.0). Was 413 (13.8 %)
+  // (cross-repo audit §3.1).
+  E0: 423,
   useEquinoxe: true,
   equinoxePhasing: 'immediate',
   S0_irDeduction: 5,
@@ -217,13 +228,21 @@ export const DEFAULT_CONFIG = {
   debtSweepStartRatio: 0.50,
   debtSweepEndRatio: 0.05,
   // §3.7 endogenous rate premium
-  rpThreshold1: 150,
-  rpSlope1: 0.0002,
-  rpThreshold2: 200,
-  rpSlope2: 0.0004,
-  rpThreshold3: 300,
+  // §3.7 Sovereign premium, shared core with budget_fr_sim_test (E9: β = 3 bp per
+  // point of debt/GDP above the starting ratio): 3 bp/pt from the 2027 start
+  // (119 % = existingDebt/baseGDP; today's yields already price today's debt),
+  // 6 bp/pt from 180 % (EC DSM adverse-premium slope; budget_fr_sim_test flags a
+  // regime break there), 10 bp/pt above 250 %. Literature: Laubach (2009) 3–4 bp
+  // per point; OECD (2011) 4 bp/pt above 75 %. Was 0 up to 150 %, 2/4/10 bp
+  // (cross-repo audit §3.1; Gemini 4 Neon review, 4 Dec 2026).
+  rpThreshold1: 119,
+  rpSlope1: 0.0003,
+  rpThreshold2: 180,
+  rpSlope2: 0.0006,
+  rpThreshold3: 250,
   rpSlope3: 0.0010,
-  r_d_cap: 0.20,
+  // Market-exclusion ceiling (was 20 %); beyond it the model is not applicable.
+  r_d_cap: 0.15,
   // §3.8 GE penalty
   geKneeRatio: 2.0,
   geFloorRatio: 4.0,
@@ -234,14 +253,16 @@ export const DEFAULT_CONFIG = {
 
   // §5.9a Diversification des moyens de financement (PR #21)
   // Fiscal transfers from CSG, FSV, État etc. that supplement payroll
-  // contributions — modelled at the 2026 DREES ballpark (~40 Md€/yr).
+  // contributions. 50 Md€ = COR resources (13.9 % × 3 000 = 417 Md€) minus
+  // payroll contributions (W0 × (tau_s + tau_e) = 1 320 × 0.278 ≈ 367 Md€), so
+  // that E0 − resources reproduces COR's −0.2 % of GDP balance. Was 40.
   // Mode 'none'    : no transfer (engine default; preserves legacy test fixtures)
   // Mode 'full'    : transfer present + debt allowed (UI default)
   // Mode 'no-debt' : transfer present but new borrowing is blocked (insolvency
   //                  gap tracked separately as fiscalGap_t)
   // The transfer tapers to zero as K_retirees_bal's 1.5%-floor payout can
   // cover the full legacy outflow (i.e. the capi system is self-sustaining).
-  fiscalTransferBase: 40,
+  fiscalTransferBase: 50,
   fiscalTransferMode: 'none',
 
   // §5.13a Canonical reform modes (PR #21 — engine flags; PR #24 — Sweden logic).
@@ -335,7 +356,7 @@ export function computeS0Brackets(R_t) {
 }
 
 // §5.8 eq (34): endogenous nominal borrowing rate as piecewise-linear premium
-// over `r_d_base`, plus `extraSpread`, capped at `r_d_cap = 0.20`.
+// over `r_d_base`, plus `extraSpread`, capped at `r_d_cap` (default 0.15).
 // `debtRatioPct = (D_ext_t + D_t) / GDP_t × 100`  (eq 33).
 export function computeRD(debtRatioPct, cfg) {
   const {
@@ -969,7 +990,7 @@ export function runSimulation(userConfig = {}) {
         ? Math.min(1, legacyRetirees_t / retireeIdx_t)
         : 0;
       capiCoverage_t   = 1 - legacyFrac_t;
-      fiscalTransfer_t = (cfg.fiscalTransferBase ?? 40) * legacyFrac_t;
+      fiscalTransfer_t = (cfg.fiscalTransferBase ?? 50) * legacyFrac_t;
     }
 
     const nonEmplrNet_t = fundReturn_t + H_t_proceeds + abatement_t

@@ -5,6 +5,28 @@ All notable changes to CapiModel are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to semantic versioning where appropriate.
 
+## [Unreleased] — Cross-repo calibration alignment (4 Dec 2026, DRAFT — owner decision pending)
+
+Aligns the macro-financial base with budget_fr_sim_test and policyengine-fr
+(cross-repo audit 2026-12-04 §3.1):
+
+- **Pension expenditure** `E0` 413 → **423 Md€** (14.1 % of the 3 000 Md€ base, COR
+  June 2026: 422.2 Md€ in 2025) and `fiscalTransferBase` 40 → **50 Md€** so that
+  resources = 13.9 % of GDP and the balance stays at COR's −0.2 %.
+- **Base sovereign rate** `r_d_base` 3.5 % → **4.0 %** (EC DSM / Ageing Report
+  long-run anchor, 2 % real + 2 % inflation).
+- **Spread law** (Gemini 4 Neon conclusion): 3 bp/pt from the 2027 start ratio
+  (119 %) instead of 0 up to 150 %, 6 bp/pt from 180 %, 10 bp/pt above 250 %;
+  `r_d_cap` 20 % → 15 %. Greek-collapse overlay trigger now `r_d_cap − 50 bp`.
+- **Real wage growth** `w_r` stays 0.4 % (COR low-productivity variant), now
+  documented as the shared default.
+
+Effect: `v1_finance` stays solvent (peak 1 272 → 2 635 Md€, debt-free 2074 →
+2079). Each change alone, or any two together, leaves every preset's verdict
+unchanged; all three together push `v1_optimiste`, the overlapping cascade and
+the Chilean balanced transition past 180 % of GDP into a spiral. Four tests
+encoding those public claims fail on purpose until the owner decides.
+
 ## [Unreleased] — Review fixes: KPI defects + documentation truth-reconciliation
 
 Fixes from the 2026-07 external review (weekend-review, CapiModel BUGS.md).

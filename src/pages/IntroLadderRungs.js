@@ -1,4 +1,5 @@
 import { REFORMS } from '../reforms.js'
+import { DEFAULT_CONFIG } from '../simulation-engine.js'
 
 // Five-rung pedagogical ladder for the redesigned Intro page.
 // Each rung is a paramOverrides object layered on top of UI_CONFIG from
@@ -17,7 +18,9 @@ import { REFORMS } from '../reforms.js'
 export const GREEK_GE_THRESHOLD_PCT_GDP    = 150
 export const GREEK_COLLAPSE_TRIGGER_PCT    = 250
 export const GREEK_GE_ACCEL_PER_YEAR       = 0.04
-export const GREEK_R_D_RESTRUCTURE_TRIGGER = 0.195
+// 50 bp below the engine's market-exclusion ceiling r_d_cap (0.15 since 4 Dec 2026;
+// was 0.195 under the old 0.20 cap).
+export const GREEK_R_D_RESTRUCTURE_TRIGGER = DEFAULT_CONFIG.r_d_cap - 0.005
 
 // applyGreekCollapseOverlay — applies the pedagogical Greek-collapse
 // overlay to a chart series IN PLACE. Returns { collapseIdx, collapseYear,
@@ -32,7 +35,7 @@ export const GREEK_R_D_RESTRUCTURE_TRIGGER = 0.195
 //   1. Above GE threshold (150 % GDP): adds a 4 %/yr compound multiplier
 //      to debt fields each subsequent year — models the spiral that the
 //      engine's endogenous rate only partially captures.
-//   2. Above collapse trigger (250 % GDP) or r_d ≥ 19.5 %: caps debt at
+//   2. Above collapse trigger (250 % GDP) or r_d ≥ r_d_cap − 50 bp (14.5 %): caps debt at
 //      that level (forced restructuring), phases in a 30 % real pension
 //      cut (10 %/yr over 3 years), and forces the solde toward ~0 (austerity
 //      equilibrium).

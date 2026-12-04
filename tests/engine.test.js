@@ -140,29 +140,36 @@ describe('computeS0Brackets §5.5 eq (18)', () => {
 
 // §5.8 eq (34) endogenous rate piecewise-linear premium + extraSpread, capped.
 describe('computeRD §5.8 eq (34)', () => {
+  // 4 Dec 2026 recalibration (cross-repo audit §3.1): r_d_base 4.0 %, 3 bp/pt from
+  // the 2027 start ratio (119 %), 6 bp/pt from 180 %, 10 bp/pt above 250 %, cap 15 %.
   const cfg = DEFAULT_CONFIG;
-  it('below threshold1 (115%): r_d = r_d_base = 0.035', () => {
-    expect(computeRD(115, cfg)).toBeCloseTo(0.035, 12);
+  it('defaults match the shared spread law', () => {
+    expect([cfg.r_d_base, cfg.rpThreshold1, cfg.rpSlope1, cfg.rpThreshold2, cfg.rpSlope2, cfg.rpThreshold3, cfg.rpSlope3, cfg.r_d_cap])
+      .toEqual([0.04, 119, 0.0003, 180, 0.0006, 250, 0.0010, 0.15]);
+    expect(cfg.rpThreshold1).toBeCloseTo(100 * cfg.existingDebt / cfg.baseGDP, 0);
   });
-  it('at threshold1 (150%): no premium yet', () => {
-    expect(computeRD(150, cfg)).toBeCloseTo(0.035, 12);
+  it('below threshold1 (115%): r_d = r_d_base = 0.04', () => {
+    expect(computeRD(115, cfg)).toBeCloseTo(0.04, 12);
   });
-  it('at threshold2 (200%): +50pp × 2bps = +100bps → 0.045', () => {
-    expect(computeRD(200, cfg)).toBeCloseTo(0.045, 12);
+  it('at threshold1 (119%): no premium yet', () => {
+    expect(computeRD(119, cfg)).toBeCloseTo(0.04, 12);
   });
-  it('at threshold3 (300%): +100bps + 100pp×4bps = +500bps → 0.085', () => {
-    expect(computeRD(300, cfg)).toBeCloseTo(0.085, 12);
+  it('at threshold2 (180%): +61pp × 3bps = +183bps → 0.0583', () => {
+    expect(computeRD(180, cfg)).toBeCloseTo(0.0583, 12);
+  });
+  it('at threshold3 (250%): +183bps + 70pp×6bps = +603bps → 0.1003', () => {
+    expect(computeRD(250, cfg)).toBeCloseTo(0.1003, 12);
   });
   it('above threshold3: incremental 10bps/pp', () => {
-    expect(computeRD(310, cfg)).toBeCloseTo(0.085 + 0.01, 12);
+    expect(computeRD(260, cfg)).toBeCloseTo(0.1003 + 0.01, 12);
   });
-  it('cap applies at r_d_cap = 0.20', () => {
-    expect(computeRD(10000, cfg)).toBe(0.20);
+  it('cap applies at r_d_cap = 0.15', () => {
+    expect(computeRD(10000, cfg)).toBe(0.15);
   });
   it('extraSpread is additive then capped', () => {
     const stress = { ...cfg, extraSpread: 0.01 };
-    expect(computeRD(115, stress)).toBeCloseTo(0.045, 12);
-    expect(computeRD(10000, stress)).toBe(0.20);
+    expect(computeRD(115, stress)).toBeCloseTo(0.05, 12);
+    expect(computeRD(10000, stress)).toBe(0.15);
   });
 });
 
@@ -402,8 +409,8 @@ describe('§12 self-check anchors (default config)', () => {
     expect(rows[0].S0_brackets_t).toBeGreaterThan(17.0);
     expect(rows[0].S0_brackets_t).toBeLessThan(18.5);
   });
-  it('r_d(0) = r_d_base = 0.035  (debtRatio(0)=115% < threshold1=150%)', () => {
-    expect(rows[0].r_d_t).toBeCloseTo(0.035, 12);
+  it('r_d(0) = r_d_base = 0.04  (debtRatio(0)=119% = threshold1, no premium yet)', () => {
+    expect(rows[0].r_d_t).toBeCloseTo(0.04, 12);
   });
   it('cohIdx(0) = 1.0 by construction', () => {
     expect(rows[0].cohIdx).toBe(1);
