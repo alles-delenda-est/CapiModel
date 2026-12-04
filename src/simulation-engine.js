@@ -281,7 +281,9 @@ export const DEFAULT_CONFIG = {
   // 0.5–4.5; Laubach 2009 3–4 bp per point of DEBT) and +1 bp when it is credible
   // (low end of that range: markets look through debt matched by assets or by
   // lower future pension liabilities). Same slope and starting point as
-  // budget_fr_sim_test (3 bp/pt from the starting ratio).
+  // budget_fr_sim_test (3 bp/pt from the starting ratio). The 119 % threshold is
+  // a fixed market reference (today's 2027 ratio); it deliberately does not move
+  // if a user edits existingDebt or baseGDP.
   ...PREMIUM_CALIBRATIONS.central,
   premiumCalibration: 'central',
   premiumRegime: 'auto',
@@ -289,7 +291,7 @@ export const DEFAULT_CONFIG = {
   // Gross-debt ceiling on the credit (Patrick, 4 Dec 2026). Above this combined
   // debt/GDP the gentler slope continues only if transition debt is covered by
   // the part of the capitalisation fund NOT already committed to pensions in
-  // payment (previous year-end K − K_floor): debt backed by free assets keeps the
+  // payment (previous year-end K minus the retirees' claim, see freeFund_t): debt backed by free assets keeps the
   // credit; debt "backed" by pots owed to retirees does not (those euros cannot
   // repay bondholders too), and at such gross levels markets price the rollover
   // of gross debt. Without it the unfunded switch (« Capi pur ») kept the credit
@@ -679,6 +681,8 @@ const meanDebtRatio = (rows) => rows.reduce((s, r) => s + r.debtRatio_t, 0) / Ma
 
 /**
  * Public entry point. Resolves the sovereign-premium regime, then runs the core.
+ * premiumCalibration 'stress' REPLACES any rp* overrides with the stress values
+ * (explicit rp* overrides are honoured only under 'central').
  * 'auto': the scenario and its no-reform counterfactual are first run with NO
  * premium (policy content only); the reform is credited (gentler premium slope)
  * only if the scenario's average debt/GDP is at least reformMaterialityPp lower.
@@ -692,13 +696,15 @@ export function runSimulation(config = {}) {
   }
   // 'central' leaves the rp* fields as configured (DEFAULT_CONFIG or explicit
   // overrides); 'stress' imposes the stress slopes and threshold.
-  const userConfig = calibration === 'stress' ? { ...config, ...PREMIUM_CALIBRATIONS.stress } : config;
-  // Read the own property (not ??): an explicit null would otherwise reach the core
-  // and silently remove the credit above any ratio.
-  const ceiling = Object.hasOwn(userConfig, 'creditCeilingPct') ? userConfig.creditCeilingPct : DEFAULT_CONFIG.creditCeilingPct;
+  let userConfig = calibration === 'stress' ? { ...config, ...PREMIUM_CALIBRATIONS.stress } : config;
+  // undefined → default; anything else must be a finite positive number (an explicit
+  // null would otherwise reach the core and silently remove the credit). The
+  // resolved value is written back so the core never sees undefined.
+  const ceiling = userConfig.creditCeilingPct === undefined ? DEFAULT_CONFIG.creditCeilingPct : userConfig.creditCeilingPct;
   if (!(typeof ceiling === 'number' && Number.isFinite(ceiling) && ceiling > 0)) {
     throw new Error(`creditCeilingPct invalide : ${String(ceiling)}`);
   }
+  userConfig = { ...userConfig, creditCeilingPct: ceiling };
   if (regime === 'noCredit') return runSimulationCore({ ...userConfig, _reformCredited: false });
   if (regime === 'credit') return runSimulationCore({ ...userConfig, _reformCredited: true });
   const base = { ...DEFAULT_CONFIG, ...userConfig };
@@ -1639,9 +1645,14 @@ function runSimulationCore(userConfig = {}) {
     pvLegacyCum     = pvLegacyCum     + pvLegacyExp_t;
     pvCapiPayoutCum = pvCapiPayoutCum + pvCapiPayout_t;                         // (60)
     cumDF_prev = cumDF_t;
-    // Fund surplus not committed to pensions in payment (K_floor_t unset → treat
-    // the whole fund as committed: no free assets).
-    const freeFund_t = Math.max(0, K_t - (Number.isFinite(K_floor_t) ? K_floor_t : K_t));
+    // Fund surplus not committed to pensions in payment. The retirees' claim is
+    // measured the same way in every mode: the retirees' pot where the engine
+    // tracks it (balanced: K_retirees_bal, whose 1.5 % payout reserve K_floor_t
+    // is only ≈ 30 % of the pot), else K_floor_t (overlapping: retirees' share of
+    // K; legacy: present value of pensions in payment). K_floor_t unset → treat
+    // the whole fund as committed (no free assets).
+    const committedK_t = Number.isFinite(K_floor_t) ? Math.max(K_floor_t, K_retirees_bal) : K_t;
+    const freeFund_t = Math.max(0, K_t - committedK_t);
     prevFreeFund = freeFund_t;
 
     rows.push({

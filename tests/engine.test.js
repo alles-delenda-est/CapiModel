@@ -182,13 +182,20 @@ describe('computeRD §5.8 eq (34)', () => {
 
 describe('premiumCalibration — central (literature) vs stress (confidence crisis)', () => {
   it("'stress' imposes the stress slopes; 'central' keeps the configured ones", () => {
-    const base = { ...DEFAULT_CONFIG, premiumRegime: 'noCredit' };
+    const base = { ...PRESETS.pureCapi.params, premiumRegime: 'noCredit' };
     const central = runSimulation(base);
     const stressed = runSimulation({ ...base, premiumCalibration: 'stress' });
-    const withRatio = (rows, x) => rows.find(r => r.debtRatio_t > x);
-    const c160 = withRatio(central, 160), s160 = withRatio(stressed, 160);
-    if (c160) expect(c160.r_d_t).toBeCloseTo(computeRD(c160.debtRatio_t, DEFAULT_CONFIG), 12);
-    if (s160) expect(s160.r_d_t).toBeCloseTo(computeRD(s160.debtRatio_t, { ...DEFAULT_CONFIG, ...PREMIUM_CALIBRATIONS.stress }), 12);
+    const c160 = central.find(r => r.debtRatio_t > 160 && r.r_d_t < base.r_d_cap);
+    const s160 = stressed.find(r => r.debtRatio_t > 160 && r.r_d_t < base.r_d_cap);
+    expect(c160).toBeDefined();
+    expect(s160).toBeDefined();
+    expect(c160.r_d_t).toBeCloseTo(computeRD(c160.debtRatio_t, base), 12);
+    expect(s160.r_d_t).toBeCloseTo(computeRD(s160.debtRatio_t, { ...base, ...PREMIUM_CALIBRATIONS.stress }), 12);
+  });
+  it("explicit rp* overrides are honoured under 'central' and replaced under 'stress'", () => {
+    const flat = { ...PRESETS.pureCapi.params, premiumRegime: 'noCredit', rpSlope1: 0, rpSlope2: 0, rpSlope3: 0, rpSlopeReform: 0 };
+    expect(runSimulation(flat).every(r => Math.abs(r.r_d_t - flat.r_d_base) < 1e-12)).toBe(true);
+    expect(runSimulation({ ...flat, premiumCalibration: 'stress' }).some(r => r.r_d_t > flat.r_d_base + 1e-9)).toBe(true);
   });
   it('rejects unknown calibrations and regimes', () => {
     expect(() => runSimulation({ premiumCalibration: 'panic' })).toThrow(/premiumCalibration/);
@@ -238,23 +245,40 @@ describe('premiumRegime — credible (funded reform or pension cuts) vs not cred
   });
 
   it('gross-debt ceiling: above 200 % the credit needs debt covered by the fund surplus not committed to pensions', () => {
-    // Unfunded switch (« Capi pur »): its fund is entirely committed to pensions in payment
-    // while its debt explodes, so it loses the credit beyond the ceiling.
-    const rows = runSimulation(PRESETS.pureCapi.params);
-    const above = rows.filter((r, i) => r.debtRatio_t > 200 && (rows[i - 1]?.freeFund_t ?? 0) < r.D_t);
-    expect(above.length).toBeGreaterThan(0);
-    expect(above.every(r => r.premiumCredited_t === false)).toBe(true);
-    // Debt backed by free fund assets keeps the credit above the ceiling (v1_default).
+    // Unfunded switch (legacy waterfall) and labour/housing levers alone (balanced mode, the UI
+    // default): beyond the ceiling, every year whose debt exceeds last year's free fund is uncredited.
+    for (const p of [PRESETS.pureCapi.params, PRESETS.labourHousingOnly.params]) {
+      const rows = runSimulation(p);
+      // pricing uses start-of-year debt = last year's closing D_t (row D_t is end-of-year)
+      const above = rows.filter((r, i) => i > 0 && r.debtRatio_t > 200 && rows[i - 1].freeFund_t < rows[i - 1].D_t);
+      expect(above.length).toBeGreaterThan(0);
+      expect(above.every(r => r.premiumCredited_t === false)).toBe(true);
+    }
+    // Debt covered by free fund assets: the ceiling changes nothing (v1_default, balanced, spends
+    // decades above 200 % with its debt covered by the fund's free part).
     const base = runSimulation(PRESETS.v1_default.params);
-    const backed = base.filter((r, i) => r.debtRatio_t > 200 && r.D_t <= (base[i - 1]?.freeFund_t ?? 0));
+    const backed = base.filter((r, i) => i > 0 && r.debtRatio_t > 200 && base[i - 1].D_t <= base[i - 1].freeFund_t);
     expect(backed.length).toBeGreaterThan(0);
-    expect(backed.every(r => r.premiumCredited_t)).toBe(true);
+    const noCeiling = runSimulation({ ...PRESETS.v1_default.params, creditCeilingPct: 1e9 });
+    for (let i = 0; i < base.length; i++) expect(base[i].premiumCredited_t).toBe(noCeiling[i].premiumCredited_t);
   });
 
-  it('the ceiling never binds below 200 %: Transition financée is unchanged without it', () => {
-    const fin = PRESETS.v1_finance.params;
-    const a = runSimulation(fin), b = runSimulation({ ...fin, creditCeilingPct: 1e9 });
-    for (let i = 0; i < a.length; i++) expect(a[i].D_t).toBeCloseTo(b[i].D_t, 9);
+  it("balanced mode: the retirees' whole pot counts as committed, not only the 1.5 % payout reserve", () => {
+    const rows = runSimulation(PRESETS.v1_default.params);
+    expect(rows.some(r => r.K_retirees_bal_t > (r.K_floor_t ?? 0) + 1)).toBe(true); // the reserve understates the claim
+    for (const r of rows) expect(r.freeFund_t).toBeLessThanOrEqual(Math.max(0, r.K_t - r.K_retirees_bal_t) + 1e-9);
+  });
+
+  it('the ceiling never binds for a preset that stays below 200 %', () => {
+    let checked = 0;
+    for (const { params } of Object.values(PRESETS)) {
+      const a = runSimulation(params);
+      if (a.some(r => r.debtRatio_t > 200)) continue;
+      const b = runSimulation({ ...params, creditCeilingPct: 1e9 });
+      for (let i = 0; i < a.length; i++) expect(a[i].D_t).toBeCloseTo(b[i].D_t, 9);
+      checked++;
+    }
+    expect(checked).toBeGreaterThanOrEqual(2); // at least Transition financée and Optimiste
   });
 
   it('the ceiling restores « financing is the point »: Capi pur ends far above its no-ceiling path', () => {
@@ -262,10 +286,12 @@ describe('premiumRegime — credible (funded reform or pension cuts) vs not cred
     expect(runSimulation(p).at(-1).D_t).toBeGreaterThan(runSimulation({ ...p, creditCeilingPct: 1e9 }).at(-1).D_t);
   });
 
-  it('rejects an invalid creditCeilingPct', () => {
+  it('rejects an invalid creditCeilingPct; undefined means the default', () => {
     for (const bad of [0, -5, NaN, Infinity, '200', null]) {
       expect(() => runSimulation({ creditCeilingPct: bad })).toThrow(/creditCeilingPct/);
     }
+    const p = PRESETS.pureCapi.params;
+    expect(runSimulation({ ...p, creditCeilingPct: undefined }).at(-1).D_t).toBeCloseTo(runSimulation(p).at(-1).D_t, 6);
   });
 
   it('Chilean and Swedish modes count as reforms: the counterfactual switches them off', () => {
