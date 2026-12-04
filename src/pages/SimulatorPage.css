@@ -184,6 +184,7 @@ body {
 .sim-conditions-track button.is-on.cond-optimist { background: var(--ok-green); }
 .sim-conditions-track button.is-on.cond-neutral  { background: var(--ink-1); }
 .sim-conditions-track button.is-on.cond-stress   { background: var(--bad-red); }
+.sim-conditions-track button.is-on.cond-productivite_basse { background: #c98a1b; }
 
 /* ============== Layout: variant B (sidebar workspace) ============== */
 .sim-var-b .sim-main {

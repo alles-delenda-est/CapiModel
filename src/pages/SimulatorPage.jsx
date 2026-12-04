@@ -93,6 +93,11 @@ const CONDITIONS = {
     desc: 'Hypothèses centrales du modèle',
     overrides: {},
   },
+  productivite_basse: {
+    label: 'Productivité basse',
+    desc: 'Variante basse du COR : salaires réels +0,4 %/an, autres hypothèses centrales',
+    overrides: { w_r: 0.004 },
+  },
   stress: {
     label: 'Stress test',
     desc: 'Marchés baissiers, démographie pessimiste',
@@ -739,7 +744,7 @@ function PovTab({ params, rows, cfRows, collapse, rung }) {
   // Representative worker monthly salary at retirement (real 2027 €), growing at real wage rate.
   // W0 = total wage bill in Md€; /30 = per-worker k€/year; ×1000/12 = €/month.
   const realMonthlyWage = Math.round(
-    (params.W0 ?? 1320) / 30 * Math.pow(1 + (params.w_r ?? 0.004), retT) * 1000 / 12,
+    (params.W0 ?? 1320) / 30 * Math.pow(1 + (params.w_r ?? DEFAULT_CONFIG.w_r), retT) * 1000 / 12,
   )
   const dispWage = disp(realMonthlyWage)
 

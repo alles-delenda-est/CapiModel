@@ -48,7 +48,7 @@ export default function useSimulatorHashState({ rungIdx, conditions, tab, paramM
       const n = Number(s.rung)
       if (Number.isInteger(n) && n >= 0 && n < 5) setRungIdx(n)
     }
-    if (s.conditions === 'optimist' || s.conditions === 'neutral' || s.conditions === 'stress') {
+    if (['optimist', 'neutral', 'productivite_basse', 'stress'].includes(s.conditions)) {
       setConditions(s.conditions)
     }
     if (['charts','params','kpis','pov','diagnostics'].includes(s.tab)) setTab(s.tab)
@@ -69,7 +69,7 @@ export default function useSimulatorHashState({ rungIdx, conditions, tab, paramM
         const n = Number(s.rung)
         if (Number.isInteger(n) && n >= 0 && n < 5) setRungIdx(n)
       }
-      if (s.conditions === 'optimist' || s.conditions === 'neutral' || s.conditions === 'stress') {
+      if (['optimist', 'neutral', 'productivite_basse', 'stress'].includes(s.conditions)) {
         setConditions(s.conditions)
       }
       if (['charts','params','kpis','pov','diagnostics'].includes(s.tab)) setTab(s.tab)
