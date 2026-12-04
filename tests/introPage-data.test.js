@@ -170,16 +170,16 @@ describe('IntroPage data contract — v1_finance preset (financed base case)', (
     // absolute level is highly sensitive to inputs. The robust guards are the
     // order-of-magnitude invariants below (≫ reform peak; ratio large); this
     // exact pin just tracks the current base.
-    it('counterfactual final D_t ≈ 2 531 502 Md€ (±0.5 %)', () => {
-      expectClose(cfFinalDebt, 2531501.7);
+    it('counterfactual final D_t ≈ 1 488 947 Md€ (±0.5 %)', () => {
+      expectClose(cfFinalDebt, 1488946.6);
     });
 
     it('counterfactual final D_t materially exceeds the reform peak (page narrative)', () => {
       expect(cfFinalDebt).toBeGreaterThan(kpis.peakDebt * 10);
     });
 
-    it('cfRatio (displayed ×N multiplier) ≈ 1264', () => {
-      expect(cfRatio).toBe(1264);
+    it('cfRatio (displayed ×N multiplier) ≈ 743', () => {
+      expect(cfRatio).toBe(743);
     });
 
     it('cfRatio is large (≥ 50) so the rhetorical footnote stays meaningful', () => {

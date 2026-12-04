@@ -252,7 +252,10 @@ export const DEFAULT_CONFIG = {
   //                reformMaterialityPp lower, the reform is credited and the
   //                scenario is priced at rpSlopeReform.
   //   'stress'   — never credited (25 bp/pt beyond 150 %).
-  //   'reform'   — always credited (5 bp/pt), for sensitivity analysis.
+  //   'reform'   — skips the materiality test (sensitivity analysis); the annual
+  //                condition below still applies.
+  // In every credited case the 5 bp slope applies in year t only if, over the
+  // previous year, debt grew by less than GDP or by fewer euros than the fund.
   premiumRegime: 'auto',
   reformMaterialityPp: 10,
   // Market-exclusion ceiling (was 20 %); beyond it the model is not applicable.
@@ -629,9 +632,6 @@ const PROFILE_TO_SCENARIO = {
 export function buildNoReformParams(params) {
   return {
     ...buildCounterfactualParams(params),
-    chileMode: false,
-    swedenMode: false,
-    leveragedInjection: 0,
     retirementAgeBase: DEFAULT_CONFIG.retirementAgeBase,
     retirementAgeMode: DEFAULT_CONFIG.retirementAgeMode,
   };
@@ -751,6 +751,12 @@ function runSimulationCore(userConfig = {}) {
   // diversion deficit. Result: D_t runs away exponentially against the r_d
   // cap. Force the legacy waterfall whenever chileMode is on; preserve the
   // user's cashFlowMode choice for non-chile runs.
+  // §3.7 Annual condition on the reform credit (Patrick, 4 Dec 2026): a qualified
+  // reform keeps the gentler premium slope in year t only if, over the previous
+  // year, debt grew by less than GDP (debt/GDP did not rise) OR by fewer euros
+  // than the capitalisation fund (new borrowing covered by new assets).
+  const reformRateCfg = { ...cfg, rpSlope1: cfg.rpSlopeReform, rpSlope2: cfg.rpSlopeReform, rpSlope3: cfg.rpSlopeReform };
+  let prevDebtRatio = null, prevD = 0, prevK = 0;
   for (let t = 0; t < cfg.N; t++) {
     const K_start_t = K_t;                  // snapshot before any this-year mutations
 
@@ -1013,10 +1019,15 @@ function runSimulationCore(userConfig = {}) {
     const GDP_t   = cfg.baseGDP * Omega_t * empFactor * activePop_t;            // (31)
     const D_ext_t = cfg.existingDebt * (GDP_t / cfg.baseGDP);                   // (32)
     const debtRatio_t = (D_ext_t + D_t) / GDP_t * 100;                          // (33)
-    // (34) Credited reform (see runSimulation): the gentler slope applies to every tier.
-    const r_d_t   = computeRD(debtRatio_t, cfg._reformCredited
-      ? { ...cfg, rpSlope1: cfg.rpSlopeReform, rpSlope2: cfg.rpSlopeReform, rpSlope3: cfg.rpSlopeReform }
-      : cfg);                                                                   // (34)
+    // (34) Qualified reform (see runSimulation) AND this year's condition met:
+    // gentler slope on every tier; otherwise the no-reform slope.
+    const premiumCredited_t = Boolean(cfg._reformCredited) && (
+      prevDebtRatio === null
+      || debtRatio_t <= prevDebtRatio + 1e-9
+      || (D_t - prevD) < (K_start_t - prevK)
+    );
+    const r_d_t   = computeRD(debtRatio_t, premiumCredited_t ? reformRateCfg : cfg); // (34)
+    prevDebtRatio = debtRatio_t; prevD = D_t; prevK = K_start_t;
     const debtInterest_t = D_t * r_d_t;                                         // (35)
 
     // ---------- §5.9 Cash flow & employer waterfall ----------
@@ -1608,7 +1619,7 @@ function runSimulationCore(userConfig = {}) {
       U_t, delta_U_t, units_sold, priceDiscount_t, P_eff_t, gain_t, hlmActive_t,
       H_t_proceeds,
       // §5.8 borrowing rate
-      GDP_t, D_ext_t, debtRatio_t, reformCredited: Boolean(cfg._reformCredited), D_t_to_gdp_pct: GDP_t > 0 ? D_t / GDP_t * 100 : 0, r_d_t, debtInterest_t,
+      GDP_t, D_ext_t, debtRatio_t, reformCredited: Boolean(cfg._reformCredited), premiumCredited_t, D_t_to_gdp_pct: GDP_t > 0 ? D_t / GDP_t * 100 : 0, r_d_t, debtInterest_t,
       // §5.9 waterfall
       fundReturn_t, abatement_t, nonEmplrNet_t, deficit_t, emplrAvail_t,
       emplrToLeg_t, emplrToCap_t, netFlow_t,
@@ -1694,6 +1705,11 @@ export function buildCounterfactualParams(reformParams) {
     deltaTauxPatronal: 0,
     deltaTauxPatronalPA: 0,
     employmentRateTarget: reformParams.employmentRate0,
+    // Chilean (recognition bonds + borrowed injection) and Swedish (NDC + ABM)
+    // modes are reforms too (Patrick, 4 Dec 2026).
+    chileMode: false,
+    swedenMode: false,
+    leveragedInjection: 0,
   };
 }
 

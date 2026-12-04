@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
+import { PRESETS } from '../src/presets.js';
 import {
   DEFAULT_CONFIG,
   DEMOGRAPHIC_PROFILES,
@@ -187,6 +188,26 @@ describe('premiumRegime — markets credit a reform that materially lowers the d
     const auto = runSimulation(fin), stress = runSimulation({ ...fin, premiumRegime: 'stress' });
     for (let i = 0; i < auto.length; i++) expect(auto[i].D_t).toBeLessThanOrEqual(stress[i].D_t + 1e-6);
   });
+  it('annual condition: credit in year t only if, over the previous year, debt/GDP did not rise or ΔD < ΔK', () => {
+    const fin = { ...DEFAULT_CONFIG, cashFlowMode: 'overlapping' };
+    const rows = runSimulation(fin);
+    expect(rows[0].reformCredited).toBe(true);
+    expect(rows[0].premiumCredited_t).toBe(true);
+    // losing the credit can only raise the rate relative to the previous year's credited path
+    for (let i = 1; i < rows.length; i++) {
+      if (!rows[i].premiumCredited_t) expect(rows[i].r_d_t).toBeGreaterThanOrEqual(rows[i - 1].r_d_t - 1e-12);
+    }
+    // the cascade does lose the credit at some point (debt outgrows GDP and the fund in the 2040s)
+    expect(rows.some(r => !r.premiumCredited_t)).toBe(true);
+    // a reform that keeps debt in check keeps the credit every year
+    expect(runSimulation(PRESETS.v1_finance.params).every(r => r.premiumCredited_t)).toBe(true);
+  });
+
+  it('Chilean and Swedish modes count as reforms: the counterfactual switches them off', () => {
+    const cf = buildCounterfactualParams({ ...DEFAULT_CONFIG, chileMode: true, swedenMode: true, leveragedInjection: 50 });
+    expect([cf.chileMode, cf.swedenMode, cf.leveragedInjection]).toEqual([false, false, 0]);
+  });
+
   it('materiality threshold: an impossible threshold removes the credit', () => {
     const fin = { ...DEFAULT_CONFIG, cashFlowMode: 'overlapping', reformMaterialityPp: 1e6 };
     expect(runSimulation(fin)[0].reformCredited).toBe(false);
@@ -1313,7 +1334,10 @@ describe('PR #17 overlapping cashFlowMode — backward compat', () => {
 });
 
 describe('PR #17 overlapping cashFlowMode — cascade waterfall', () => {
-  const OL_CFG = { ...DEFAULT_CONFIG, cashFlowMode: 'overlapping' };
+  // Waterfall mechanics are tested without the sovereign premium (rpSlope = 0): under the
+  // default reform-credit rule the cascade loses credit in the 2040s (debt outgrows GDP and
+  // the fund) and spirals — see premiumRegime tests.
+  const OL_CFG = { ...DEFAULT_CONFIG, cashFlowMode: 'overlapping', premiumRegime: 'stress', rpSlope1: 0, rpSlope2: 0, rpSlope3: 0 };
   let rows;
   beforeAll(() => { rows = runSimulation(OL_CFG); });
 

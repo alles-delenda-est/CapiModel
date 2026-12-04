@@ -21,15 +21,19 @@ Aligns the macro-financial base with budget_fr_sim_test and policyengine-fr
   debt/GDP by at least 10 points versus the no-reform counterfactual, judged on
   policy content alone (both runs without premium). New `premiumRegime`
   ('auto' default / 'stress' / 'reform'), `rpSlopeReform`, `reformMaterialityPp`,
-  `buildNoReformParams`, row field `reformCredited`. Expert-simulator switch
+  `buildNoReformParams`, row fields `reformCredited` / `premiumCredited_t`. The credit is
+  re-examined every year: it applies only if, over the previous year, debt grew
+  by less than GDP or by fewer euros than the capitalisation fund. Chilean and
+  Swedish modes are reforms (switched off in the counterfactual). Expert-simulator switch
   « Les marchés reconnaissent une réforme crédible ». `r_d_cap` 20 % → 15 %;
   collapse-overlay trigger tied to `r_d_cap − 50 bp`.
 - **Real wage growth** `w_r` stays 0.4 % (COR low-productivity variant), now
   documented as the shared default.
 
 Effect: « Transition financée » peak 1 272 → 2 003 Md€, debt-free 2074 → 2077;
-overlapping cascade and « Chili financé » still repaid; « Optimiste » and the
-Chilean balanced transition stuck (no spiral); no-reform, « Capi pur » and
+« Chili financé » still repaid; « Optimiste » and the Chilean balanced
+transition stuck (no spiral); the overlapping cascade loses the credit in the
+2040s (debt outgrows GDP and its fund) and spirals; no-reform, « Capi pur » and
 Équinoxe alone spiral — the ladder's « financing is the point » holds.
 
 ## [Unreleased] — Review fixes: KPI defects + documentation truth-reconciliation

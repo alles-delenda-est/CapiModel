@@ -283,7 +283,10 @@ export default function HypothesesPage() {
           {Math.round(d.rpSlope1 * 10000 * 10) / 10}&nbsp;pb par point de dette <strong>sans réforme</strong>, mais de
           {Math.round(d.rpSlopeReform * 10000 * 10) / 10}&nbsp;pb seulement <strong>avec une réforme crédible</strong>&nbsp;:
           une réforme qui abaisse la dette moyenne d’au moins {d.reformMaterialityPp}&nbsp;points de PIB par rapport au
-          scénario sans réforme, comparaison faite à politique seule (sans prime de risque de part et d’autre).
+          scénario sans réforme, comparaison faite à politique seule (sans prime de risque de part et d’autre). Le crédit
+          est réexaminé chaque année&nbsp;: il ne s’applique que si, l’année précédente, la dette a progressé moins vite que le PIB
+          (ratio dette/PIB stable ou en baisse) ou de moins d’euros que le fonds capitalisé (nouvel emprunt couvert par de
+          nouveaux actifs). Les modes chilien et suédois comptent comme des réformes.
           Repères&nbsp;: Laubach (2009) 3–4&nbsp;pb/pt en temps normal ; les écarts de taux de la crise de la zone euro
           ont monté bien plus vite quand les marchés ont douté de la solvabilité. Sans réforme, le plafond de taux est atteint
           dès {Math.round(d.rpThreshold1 + (d.r_d_cap - d.r_d_base) / d.rpSlope1)}&nbsp;% du PIB (sortie de marché de fait). Au-delà de

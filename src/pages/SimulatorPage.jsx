@@ -617,7 +617,7 @@ function ParamsTab({ params, setTweak, mode }) {
         <div className="sim-param-row">
           <label>
             Les marchés reconnaissent une réforme crédible
-            <span className="sim-param-row-tip">Au-delà de {DEFAULT_CONFIG.rpThreshold1} % du PIB, la prime de risque augmente de {Math.round(DEFAULT_CONFIG.rpSlope1 * 1e5) / 10} pb par point de dette sans réforme, mais de {Math.round(DEFAULT_CONFIG.rpSlopeReform * 1e5) / 10} pb seulement avec une réforme qui abaisse nettement la trajectoire de dette (au moins {DEFAULT_CONFIG.reformMaterialityPp} points de PIB en moyenne, à politique inchangée par ailleurs). « Non (stress) » : {Math.round(DEFAULT_CONFIG.rpSlope1 * 1e5) / 10} pb dans tous les cas.</span>
+            <span className="sim-param-row-tip">Au-delà de {DEFAULT_CONFIG.rpThreshold1} % du PIB, la prime de risque augmente de {Math.round(DEFAULT_CONFIG.rpSlope1 * 1e5) / 10} pb par point de dette sans réforme, mais de {Math.round(DEFAULT_CONFIG.rpSlopeReform * 1e5) / 10} pb seulement avec une réforme qui abaisse nettement la trajectoire de dette (au moins {DEFAULT_CONFIG.reformMaterialityPp} points de PIB en moyenne, à politique inchangée par ailleurs) — et seulement les années où la dette progresse moins vite que le PIB ou de moins d’euros que le fonds capitalisé. « Non (stress) » : {Math.round(DEFAULT_CONFIG.rpSlope1 * 1e5) / 10} pb dans tous les cas.</span>
           </label>
           <Seg value={getEff('premiumRegime') === 'stress' ? 'stress' : 'auto'}
             onChange={v => setTweak('premiumRegime', v)}
