@@ -285,7 +285,8 @@ export default function HypothesesPage() {
           une réforme qui abaisse la dette moyenne d’au moins {d.reformMaterialityPp}&nbsp;points de PIB par rapport au
           scénario sans réforme, comparaison faite à politique seule (sans prime de risque de part et d’autre).
           Repères&nbsp;: Laubach (2009) 3–4&nbsp;pb/pt en temps normal ; les écarts de taux de la crise de la zone euro
-          ont monté bien plus vite quand les marchés ont douté de la solvabilité. Au-delà de
+          ont monté bien plus vite quand les marchés ont douté de la solvabilité. Sans réforme, le plafond de taux est atteint
+          dès {Math.round(d.rpThreshold1 + (d.r_d_cap - d.r_d_base) / d.rpSlope1)}&nbsp;% du PIB (sortie de marché de fait). Au-delà de
           r_d_cap = {fmtPct(d.r_d_cap)}, le souverain est en sortie de marché (modèle non applicable).
         </p>
       </section>

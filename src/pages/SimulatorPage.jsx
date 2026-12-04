@@ -617,7 +617,7 @@ function ParamsTab({ params, setTweak, mode }) {
         <div className="sim-param-row">
           <label>
             Les marchés reconnaissent une réforme crédible
-            <span className="sim-param-row-tip">Au-delà de 150 % du PIB, la prime de risque augmente de 25 pb par point de dette sans réforme, mais de 5 pb seulement avec une réforme qui abaisse nettement la trajectoire de dette (au moins 10 points de PIB en moyenne, à politique inchangée par ailleurs). « Non (stress) » : 25 pb dans tous les cas.</span>
+            <span className="sim-param-row-tip">Au-delà de {DEFAULT_CONFIG.rpThreshold1} % du PIB, la prime de risque augmente de {Math.round(DEFAULT_CONFIG.rpSlope1 * 1e5) / 10} pb par point de dette sans réforme, mais de {Math.round(DEFAULT_CONFIG.rpSlopeReform * 1e5) / 10} pb seulement avec une réforme qui abaisse nettement la trajectoire de dette (au moins {DEFAULT_CONFIG.reformMaterialityPp} points de PIB en moyenne, à politique inchangée par ailleurs). « Non (stress) » : {Math.round(DEFAULT_CONFIG.rpSlope1 * 1e5) / 10} pb dans tous les cas.</span>
           </label>
           <Seg value={getEff('premiumRegime') === 'stress' ? 'stress' : 'auto'}
             onChange={v => setTweak('premiumRegime', v)}
@@ -1069,7 +1069,8 @@ export default function SimulatorPage({ navigateTo }) {
   // Model-validity limit for the ACTIVE rung (uniform rule): drives the KPI
   // cards' insolvency marker, so no rung ever shows a raw astronomical figure.
   const activeCollapse = useMemo(() => detectGreekCollapse(rows), [rows])
-  const baselineRows = useMemo(() => runSimulation(buildCounterfactualParams(params)), [params])
+  // « Sans réforme » is never credited by markets: priced at the no-reform premium (25 bp/pt).
+  const baselineRows = useMemo(() => runSimulation({ ...buildCounterfactualParams(params), premiumRegime: 'stress' }), [params])
 
   // Rung 1 (status quo) rows — used as the universal "sans réforme" baseline
   // in Et pour vous across ALL rungs, so the CF pension always reflects the
