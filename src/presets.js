@@ -43,8 +43,8 @@ const v1_default = {
  * v1_finance — financed funded transition (PR B). A Chilean-style switch whose
  * transition debt is honestly financed: a tauK 2.5 %/yr sweep on fund growth
  * above the solvency floor + existing budget-general transfers. Under the
- * INSEE-2026 / COR-RA2026 demographics this stays SOLVENT (peak ~1 280 Md€ around
- * 2065, debt cleared ~2074, fund autonomous thereafter) — whereas the minimal
+ * INSEE-2026 / COR-RA2026 demographics this stays SOLVENT (peak ~2 635 Md€ around
+ * 2072, debt cleared ~2079 after the 4 Dec 2026 recalibration; was ~1 280 / 2065 / 2074), fund autonomous thereafter) — whereas the minimal
  * balanced cascade (v1_default) now tips into a debt spiral. This is the
  * "reform that works" base case the pedagogy now leans on.
  */

@@ -50,8 +50,8 @@ describe('§11.3 reference trace — spec-mandated anchors', () => {
     });
 
     // Tolerance: exact (no premium below threshold1=150% and debtRatio(0)=115%).
-    it('r_d_t = r_d_base = 0.035 exactly', () => {
-      expect(r.r_d_t).toBeCloseTo(0.035, 12);
+    it('r_d_t = r_d_base = 0.04 exactly', () => {
+      expect(r.r_d_t).toBeCloseTo(0.04, 12);
     });
 
     // Tolerance: exact by construction (eq 7e).

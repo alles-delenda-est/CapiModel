@@ -47,5 +47,6 @@ export function solveEquilibreEmployment(baseConfig, {
     if (Math.abs(net) <= tol) break;
     if (net < 0) lo = mid; else hi = mid;   // need more employment ⇒ raise lo
   }
-  return { employmentRate: mid, feasible: true, netFund: net, config: runAt(mid) };
+  // A premium-credit jump can leave |net| > tol after maxIter: only report feasible if the band (or over-clearing) was reached.
+  return { employmentRate: mid, feasible: net >= -tol, netFund: net, config: runAt(mid) };
 }

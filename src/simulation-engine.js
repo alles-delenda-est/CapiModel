@@ -59,16 +59,37 @@ export const DEMOGRAPHIC_PROFILES = {
   },
 };
 
+// §3.7 Premium calibrations. 'central' = the DEFAULT_CONFIG rp* values. 'stress'
+// = Patrick's 4 Dec 2026 confidence-crisis rule: nothing up to 150 % of GDP, then
+// +25 bp per point (not credible) or +5 bp per point (credible reform). 25 bp is
+// about eight times the literature's slope per point of debt (it is close to
+// Laubach's 2009 estimate per point of DEFICIT): a stress scenario, not an estimate.
+// With the 15 % cap it is reached near 194 % of GDP.
+export const PREMIUM_CALIBRATIONS = Object.freeze({
+  central: Object.freeze({
+    rpThreshold1: 119, rpSlope1: 0.0003, rpThreshold2: 1e9, rpSlope2: 0.0003,
+    rpThreshold3: 1e9, rpSlope3: 0.0003, rpSlopeReform: 0.0001,
+  }),
+  stress: Object.freeze({
+    rpThreshold1: 150, rpSlope1: 0.0025, rpThreshold2: 1e9, rpSlope2: 0.0025,
+    rpThreshold3: 1e9, rpSlope3: 0.0025, rpSlopeReform: 0.0005,
+  }),
+});
+const PREMIUM_REGIMES = new Set(['auto', 'noCredit', 'credit']);
+
 // §3 default parameters. Every default matches the spec exactly.
 export const DEFAULT_CONFIG = {
   // §3.1 demographic & macroeconomic
   N: 70,
   Y0: 2027,
   pi: 0.02,
+  // Real wage growth = COR's LOW productivity variant (0.4 %/yr; COR central is
+  // 0.7 %, high 1.0 %; rapport annuel juin 2026). Default chosen by Patrick on
+  // 4 Dec 2026 and shared with budget_fr_sim_test (cross-repo audit §3.1).
   w_r: 0.004,
   // §4 (v2.0/v2.1) demographic kernel mode.
   //   'parametric' — smoothstep kernel (eqs 7a–e). Bit-identical to v1.x output.
-  //   'actuarial'  — COR RA2025 + INSEE T60 2027 table-driven kernel (default v2.1+).
+  //   'actuarial'  — INSEE-2026 + COR RA2026 table-driven kernel (default v2.1+).
   // src/demographic-tables.js now holds primary-source data; 'actuarial' is the default.
   demoMode: 'actuarial',
   // §4 (v2.0) actuarial-mode scenario (ignored when demoMode === 'parametric').
@@ -86,7 +107,19 @@ export const DEFAULT_CONFIG = {
   r_f_portfolio: 0.045,
   r_f_annuity: 0.015,
   r_c: 0.045,
-  r_d_base: 0.035,
+  // Nominal sovereign rate before the debt-dependent premium (computeRD): a
+  // LONG-RUN MARGINAL rate on new long-term borrowing, because the engine charges
+  // one rate on the whole transition debt for decades (eq 35, no maturity
+  // structure). 4.0 % = the long-run anchor of the European Commission's Debt
+  // Sustainability Monitor and Ageing Report (2 % real + 2 % inflation, reached
+  // ~T+30), consistent with pi = 2 %. Not a spot rate. For reference (AFT): weighted
+  // average rate on medium/long-term fixed-rate OAT issuance 3.14 % in 2025 (AFT
+  // annual report 2025) and 3.71 % in 2026 to 30 Nov; on ALL issuance including
+  // short-term BTF bills 2.73 % in 2025; apparent rate on the existing stock
+  // ≈ 2.0 % in 2025. budget_fr_sim_test's i* ≈ 4.39 % is an October-2026 snapshot of
+  // the issuance mix (BTF + medium + long), right for its near-term horizon but not
+  // a long-run marginal rate. Was 3.5 % (cross-repo audit §3.1).
+  r_d_base: 0.04,
   extraSpread: 0,
   // §3.1 sovereign-debt base. Only the RATIO existingDebt/baseGDP enters the model
   // (eq 32: D_ext_t = existingDebt × GDP_t/baseGDP), i.e. the 2027 debt-to-GDP start.
@@ -135,12 +168,18 @@ export const DEFAULT_CONFIG = {
   baselineTransactions: 850000,
   constructionMultiplier: 1.0,
   // §3.5 Équinoxe
-  // E0: total pension expenditure (all régimes) at t=0 (2027), Md€.
-  // Calibrated to COR juin 2025/2026 central scenario: all-in balance −0.2% GDP ≈ −6 Md€
-  // in 2025-2027, with contributions 367 Md€ + FSV/État 40 Md€ = 407 Md€ revenue.
-  // → E0 = 367 + 40 − (−6) = 413 Md€ ≈ 13.8% of 3 000 Md€ GDP (COR 2026: 13.9% in 2024 → 14.2% by 2070).
-  // Previous value 390 understated 2027 expenditure by ~6% relative to COR data.
-  E0: 413,
+  // E0: gross spending of the pension system (all régimes) at t=0, Md€, on the
+  // model's 3 000 Md€ GDP base: a share-of-GDP convention (14.1 % × 3 000), not a
+  // 2027-euro forecast. Gross of CSG/CRDS/CASA and INCLUDING ≈ 21 Md€ that is not
+  // pensions paid (management costs, social action, minimum vieillesse/ASPA): the
+  // pensions themselves (base + complémentaire, direct + survivor) are ≈ 401 Md€
+  // (13.4 %); net of social levies ≈ 394 Md€ (13.2 %). COR rapport annuel juin 2026
+  // (scénario de référence, part 2 ch. 1): 422.2 Md€ in 2025 = 14.1 % of GDP, stable to 2045, 15.3 % in
+  // 2070 (16.1 % at 0.4 % productivity, 14.5 % at 1.0 %); resources 13.9 % of
+  // GDP; balance −0.2 % (−5.1 Md€). → E0 = 14.1 % × 3 000 = 423 Md€, matching
+  // budget_fr_sim_test (421.7) and policyengine-fr (422.0). Was 413 (13.8 %)
+  // (cross-repo audit §3.1).
+  E0: 423,
   useEquinoxe: true,
   equinoxePhasing: 'immediate',
   S0_irDeduction: 5,
@@ -216,14 +255,50 @@ export const DEFAULT_CONFIG = {
   KFloorBuffer: 1.10,
   debtSweepStartRatio: 0.50,
   debtSweepEndRatio: 0.05,
-  // §3.7 endogenous rate premium
-  rpThreshold1: 150,
-  rpSlope1: 0.0002,
-  rpThreshold2: 200,
-  rpSlope2: 0.0004,
-  rpThreshold3: 300,
-  rpSlope3: 0.0010,
-  r_d_cap: 0.20,
+  // §3.7 Sovereign risk premium (eq 34). Two separate questions (Patrick, 4 Dec 2026):
+  //   1. How strongly do markets price extra debt? premiumCalibration:
+  //      'central' (default, literature) or 'stress' (confidence crisis), see
+  //      PREMIUM_CALIBRATIONS above; the rp* fields hold the central values.
+  //   2. Do markets credit the scenario's reform? premiumRegime:
+  //      'auto' (default) — CREDIBLE: a funded reform (capitalisation whose debt
+  //                 is matched by a growing fund; Chilean and Swedish modes) or
+  //                 pension cuts (age, Équinoxe) that lower average debt/GDP by
+  //                 at least reformMaterialityPp versus the no-reform
+  //                 counterfactual, judged on policy content alone (both runs
+  //                 without premium). NOT CREDIBLE: the status quo, or an unfunded
+  //                 reform that does not lower the debt path. A credible reform is
+  //                 priced at rpSlopeReform, every other case at rpSlope1–3.
+  //      'noCredit' — never credited (status-quo pricing whatever the policy).
+  //      'credit'   — skips the materiality test (sensitivity analysis).
+  //   In every credited case the gentler slope applies in year t only if, over the
+  //   previous year, debt grew by less than GDP or by fewer euros than the fund,
+  //   and, above creditCeilingPct (200 %) of GDP, only if transition debt is
+  //   covered by the fund's surplus over the reserve for pensions in payment.
+  // Central calibration: no premium on the 2027 starting ratio (existingDebt /
+  // baseGDP = 119 %); each point of debt/GDP the scenario adds costs +3 bp when
+  // the reform is not credible (Kirpson & Staehr 2025 ≈ 3 bp/pt euro area;
+  // Pamies, Carnot & Pătărău 2021 2.9 bp, 4–6 above 100 %; Banque de France WP 494
+  // 0.5–4.5; Laubach 2009 3–4 bp per point of DEBT) and +1 bp when it is credible
+  // (low end of that range: markets look through debt matched by assets or by
+  // lower future pension liabilities). Same slope and starting point as
+  // budget_fr_sim_test (3 bp/pt from the starting ratio). The 119 % threshold is
+  // a fixed market reference (today's 2027 ratio); it deliberately does not move
+  // if a user edits existingDebt or baseGDP.
+  ...PREMIUM_CALIBRATIONS.central,
+  premiumCalibration: 'central',
+  premiumRegime: 'auto',
+  reformMaterialityPp: 10,
+  // Gross-debt ceiling on the credit (Patrick, 4 Dec 2026). Above this combined
+  // debt/GDP the gentler slope continues only if transition debt is covered by
+  // the part of the capitalisation fund NOT already committed to pensions in
+  // payment (previous year-end K minus the retirees' claim, see freeFund_t): debt backed by free assets keeps the
+  // credit; debt "backed" by pots owed to retirees does not (those euros cannot
+  // repay bondholders too), and at such gross levels markets price the rollover
+  // of gross debt. Without it the unfunded switch (« Capi pur ») kept the credit
+  // at 308 % of GDP. Net-debt evidence: Hadzi-Vaskov & Ricci (2016).
+  creditCeilingPct: 200,
+  // Market-exclusion ceiling (was 20 %); beyond it the model is not applicable.
+  r_d_cap: 0.15,
   // §3.8 GE penalty
   geKneeRatio: 2.0,
   geFloorRatio: 4.0,
@@ -234,14 +309,18 @@ export const DEFAULT_CONFIG = {
 
   // §5.9a Diversification des moyens de financement (PR #21)
   // Fiscal transfers from CSG, FSV, État etc. that supplement payroll
-  // contributions — modelled at the 2026 DREES ballpark (~40 Md€/yr).
+  // contributions. 50 Md€ = COR resources (13.9 % × 3 000 = 417 Md€) minus
+  // payroll contributions (W0 × (tau_s + tau_e) = 1 320 × 0.278 ≈ 367 Md€), so
+  // that E0 − resources reproduces COR's −0.2 % of GDP balance when the transfer
+  // is on (fiscalTransferMode 'full' / 'no-debt'); in the engine default 'none'
+  // the transfer is excluded and the PAYG gap shows up in D_t. Was 40.
   // Mode 'none'    : no transfer (engine default; preserves legacy test fixtures)
   // Mode 'full'    : transfer present + debt allowed (UI default)
   // Mode 'no-debt' : transfer present but new borrowing is blocked (insolvency
   //                  gap tracked separately as fiscalGap_t)
   // The transfer tapers to zero as K_retirees_bal's 1.5%-floor payout can
   // cover the full legacy outflow (i.e. the capi system is self-sustaining).
-  fiscalTransferBase: 40,
+  fiscalTransferBase: 50,
   fiscalTransferMode: 'none',
 
   // §5.13a Canonical reform modes (PR #21 — engine flags; PR #24 — Sweden logic).
@@ -334,8 +413,9 @@ export function computeS0Brackets(R_t) {
   return (R_t / 10) * totalAvgRP * 12 / 1000;
 }
 
+
 // §5.8 eq (34): endogenous nominal borrowing rate as piecewise-linear premium
-// over `r_d_base`, plus `extraSpread`, capped at `r_d_cap = 0.20`.
+// over `r_d_base`, plus `extraSpread`, capped at `r_d_cap` (default 0.15).
 // `debtRatioPct = (D_ext_t + D_t) / GDP_t × 100`  (eq 33).
 export function computeRD(debtRatioPct, cfg) {
   const {
@@ -585,7 +665,58 @@ const PROFILE_TO_SCENARIO = {
   reformed:    'cor_high',
 }
 
-export function runSimulation(userConfig = {}) {
+/**
+ * Policy settings of the no-reform counterfactual used to judge whether a
+ * scenario's reform "materially lowers the debt trajectory" (premiumRegime 'auto').
+ */
+export function buildNoReformParams(params) {
+  return {
+    ...buildCounterfactualParams(params),
+    retirementAgeBase: DEFAULT_CONFIG.retirementAgeBase,
+    retirementAgeMode: DEFAULT_CONFIG.retirementAgeMode,
+  };
+}
+
+const meanDebtRatio = (rows) => rows.reduce((s, r) => s + r.debtRatio_t, 0) / Math.max(rows.length, 1);
+
+/**
+ * Public entry point. Resolves the sovereign-premium regime, then runs the core.
+ * premiumCalibration 'stress' REPLACES any rp* overrides with the stress values
+ * (explicit rp* overrides are honoured only under 'central').
+ * 'auto': the scenario and its no-reform counterfactual are first run with NO
+ * premium (policy content only); the reform is credited (gentler premium slope)
+ * only if the scenario's average debt/GDP is at least reformMaterialityPp lower.
+ */
+export function runSimulation(config = {}) {
+  const regime = config.premiumRegime ?? DEFAULT_CONFIG.premiumRegime;
+  if (!PREMIUM_REGIMES.has(regime)) throw new Error(`premiumRegime inconnu : ${String(regime)}`);
+  const calibration = config.premiumCalibration ?? DEFAULT_CONFIG.premiumCalibration;
+  if (!Object.hasOwn(PREMIUM_CALIBRATIONS, calibration)) {
+    throw new Error(`premiumCalibration inconnue : ${String(calibration)}`);
+  }
+  // 'central' leaves the rp* fields as configured (DEFAULT_CONFIG or explicit
+  // overrides); 'stress' imposes the stress slopes and threshold.
+  let userConfig = calibration === 'stress' ? { ...config, ...PREMIUM_CALIBRATIONS.stress } : config;
+  // undefined → default; anything else must be a finite positive number (an explicit
+  // null would otherwise reach the core and silently remove the credit). The
+  // resolved value is written back so the core never sees undefined.
+  const ceiling = userConfig.creditCeilingPct === undefined ? DEFAULT_CONFIG.creditCeilingPct : userConfig.creditCeilingPct;
+  if (!(typeof ceiling === 'number' && Number.isFinite(ceiling) && ceiling > 0)) {
+    throw new Error(`creditCeilingPct invalide : ${String(ceiling)}`);
+  }
+  userConfig = { ...userConfig, creditCeilingPct: ceiling };
+  if (regime === 'noCredit') return runSimulationCore({ ...userConfig, _reformCredited: false });
+  if (regime === 'credit') return runSimulationCore({ ...userConfig, _reformCredited: true });
+  const base = { ...DEFAULT_CONFIG, ...userConfig };
+  const policyOnly = { _reformCredited: false, rpSlope1: 0, rpSlope2: 0, rpSlope3: 0 };
+  const withReform = runSimulationCore({ ...userConfig, ...policyOnly });
+  const noReform = runSimulationCore({ ...buildNoReformParams(base), ...policyOnly });
+  const materiality = base.reformMaterialityPp ?? 10;
+  const credited = meanDebtRatio(withReform) <= meanDebtRatio(noReform) - materiality;
+  return runSimulationCore({ ...userConfig, _reformCredited: credited });
+}
+
+function runSimulationCore(userConfig = {}) {
   let cfg = { ...DEFAULT_CONFIG, ...userConfig };
 
   // When in actuarial mode, translate demoProfile → demoScenario so that
@@ -638,7 +769,7 @@ export function runSimulation(userConfig = {}) {
   // risk — the dry run has chileMode=false so skips this block.
   let chileB0 = 0;
   if (cfg.chileMode) {
-    const dryRows = runSimulation({ ...cfg, chileMode: false });
+    const dryRows = runSimulationCore({ ...cfg, chileMode: false });
     // iota = min(fisher(w_r, pi), pi) — same formula used inside the main loop.
     const iotaDry = Math.min(fisher(cfg.w_r, cfg.pi), cfg.pi);
     // B₀ = PV of all future transitional pension cash flows discounted at iota.
@@ -678,6 +809,14 @@ export function runSimulation(userConfig = {}) {
   // diversion deficit. Result: D_t runs away exponentially against the r_d
   // cap. Force the legacy waterfall whenever chileMode is on; preserve the
   // user's cashFlowMode choice for non-chile runs.
+  // §3.7 Annual condition on the reform credit (Patrick, 4 Dec 2026): a qualified
+  // reform keeps the gentler premium slope in year t only if, over the previous
+  // year, debt grew by less than GDP (debt/GDP did not rise) OR by fewer euros
+  // than the capitalisation fund (new borrowing covered by new assets).
+  const reformRateCfg = { ...cfg, rpSlope1: cfg.rpSlopeReform, rpSlope2: cfg.rpSlopeReform, rpSlope3: cfg.rpSlopeReform };
+  let prevDebtRatio = null, prevD = 0, prevK = 0;
+  // Previous year-end fund surplus over the reserve for pensions in payment.
+  let prevFreeFund = 0;
   for (let t = 0; t < cfg.N; t++) {
     const K_start_t = K_t;                  // snapshot before any this-year mutations
 
@@ -940,7 +1079,17 @@ export function runSimulation(userConfig = {}) {
     const GDP_t   = cfg.baseGDP * Omega_t * empFactor * activePop_t;            // (31)
     const D_ext_t = cfg.existingDebt * (GDP_t / cfg.baseGDP);                   // (32)
     const debtRatio_t = (D_ext_t + D_t) / GDP_t * 100;                          // (33)
-    const r_d_t   = computeRD(debtRatio_t, cfg);                                // (34)
+    // (34) Qualified reform (see runSimulation) AND this year's condition met:
+    // gentler slope on every tier; otherwise the no-reform slope.
+    const premiumCredited_t = Boolean(cfg._reformCredited)
+      && (debtRatio_t <= cfg.creditCeilingPct || D_t <= prevFreeFund)
+      && (
+      prevDebtRatio === null
+      || debtRatio_t <= prevDebtRatio + 1e-9
+      || (D_t - prevD) < (K_start_t - prevK)
+    );
+    const r_d_t   = computeRD(debtRatio_t, premiumCredited_t ? reformRateCfg : cfg); // (34)
+    prevDebtRatio = debtRatio_t; prevD = D_t; prevK = K_start_t;
     const debtInterest_t = D_t * r_d_t;                                         // (35)
 
     // ---------- §5.9 Cash flow & employer waterfall ----------
@@ -969,7 +1118,7 @@ export function runSimulation(userConfig = {}) {
         ? Math.min(1, legacyRetirees_t / retireeIdx_t)
         : 0;
       capiCoverage_t   = 1 - legacyFrac_t;
-      fiscalTransfer_t = (cfg.fiscalTransferBase ?? 40) * legacyFrac_t;
+      fiscalTransfer_t = (cfg.fiscalTransferBase ?? 50) * legacyFrac_t;
     }
 
     const nonEmplrNet_t = fundReturn_t + H_t_proceeds + abatement_t
@@ -1496,6 +1645,15 @@ export function runSimulation(userConfig = {}) {
     pvLegacyCum     = pvLegacyCum     + pvLegacyExp_t;
     pvCapiPayoutCum = pvCapiPayoutCum + pvCapiPayout_t;                         // (60)
     cumDF_prev = cumDF_t;
+    // Fund surplus not committed to pensions in payment. The retirees' claim is
+    // measured the same way in every mode: the retirees' pot where the engine
+    // tracks it (balanced: K_retirees_bal, whose 1.5 % payout reserve K_floor_t
+    // is only ≈ 30 % of the pot), else K_floor_t (overlapping: retirees' share of
+    // K; legacy: present value of pensions in payment). K_floor_t unset → treat
+    // the whole fund as committed (no free assets).
+    const committedK_t = Number.isFinite(K_floor_t) ? Math.max(K_floor_t, K_retirees_bal) : K_t;
+    const freeFund_t = Math.max(0, K_t - committedK_t);
+    prevFreeFund = freeFund_t;
 
     rows.push({
       // identification
@@ -1532,7 +1690,7 @@ export function runSimulation(userConfig = {}) {
       U_t, delta_U_t, units_sold, priceDiscount_t, P_eff_t, gain_t, hlmActive_t,
       H_t_proceeds,
       // §5.8 borrowing rate
-      GDP_t, D_ext_t, debtRatio_t, D_t_to_gdp_pct: GDP_t > 0 ? D_t / GDP_t * 100 : 0, r_d_t, debtInterest_t,
+      GDP_t, D_ext_t, debtRatio_t, reformCredited: Boolean(cfg._reformCredited), premiumCredited_t, freeFund_t, D_t_to_gdp_pct: GDP_t > 0 ? D_t / GDP_t * 100 : 0, r_d_t, debtInterest_t,
       // §5.9 waterfall
       fundReturn_t, abatement_t, nonEmplrNet_t, deficit_t, emplrAvail_t,
       emplrToLeg_t, emplrToCap_t, netFlow_t,
@@ -1618,6 +1776,11 @@ export function buildCounterfactualParams(reformParams) {
     deltaTauxPatronal: 0,
     deltaTauxPatronalPA: 0,
     employmentRateTarget: reformParams.employmentRate0,
+    // Chilean (recognition bonds + borrowed injection) and Swedish (NDC + ABM)
+    // modes are reforms too (Patrick, 4 Dec 2026).
+    chileMode: false,
+    swedenMode: false,
+    leveragedInjection: 0,
   };
 }
 

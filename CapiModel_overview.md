@@ -61,7 +61,7 @@ The model boundary is the **pension-system cash balance**: it covers pension exp
   2. *IR-deduction abolition* — 5 Md€/yr at t = 0, decays with cohort size.
   3. *CSG/CRDS restoration* — 5 Md€/yr at t = 0, grows with retiree index (all retirees including capi).
 - **Retirement age** — two modes: `fixed` (default: 64) or `indexed` (rises by half the gain in life expectancy at 65, mirroring Swedish NDC). Hard floor 60, ceiling 70.
-- **Residual deficits** are covered by sovereign borrowing at the endogenous rate `r_d(t)`, with a piecewise-linear premium above 150 % combined debt/GDP, capped at 20 %. This function is a **reduced-form heuristic** for fiscal-stress pricing, not a sovereign-debt model. Sovereign crises are nonlinear; the smooth cap is a conservative bound.
+- **Residual deficits** are covered by sovereign borrowing at the endogenous rate `r_d(t)`, with a linear premium on combined debt/GDP (central: +3 bp per point above the 2027 starting ratio, +1 bp with a credible reform; stress: +25 / +5 bp above 150 %), capped at 15 %. This function is a **reduced-form heuristic** for fiscal-stress pricing, not a sovereign-debt model. Sovereign crises are nonlinear; the smooth cap is a conservative bound.
 
 ---
 
@@ -144,7 +144,7 @@ The Simulateur UI includes a **Modes canoniques** panel with three toggle groups
 | Legacy Fund portfolio return | `r_f_portfolio` | 4.5 % **real** | Diversified 60/40 expected return (OECD historical median). This is a **risky expected return**, not a guaranteed rate. It should be stress-tested heavily; see presets. |
 | Capi pot return | `r_c` | 4.5 % real | Capi fund return (similar 60/40 mandate). Subject to GE penalty above `geKneeRatio`. |
 | Annuity discount rate | `r_f_annuity` | 1.5 % real | French OATi-equivalent inflation-linked sovereign rate, used to price the guaranteed annuity floor. This is a **liability discount rate**, not an expected return. |
-| Sovereign borrowing rate | `r_d(t)` | 3.5 % base (nominal) | Endogenous; rises with combined debt/GDP. |
+| Sovereign borrowing rate | `r_d(t)` | 4.0 % base (nominal) | Long-run marginal rate on new long-term debt (EC long-run anchor); endogenous premium on combined debt/GDP. |
 | Inflation | `π` | 2 % | Used for Fisher conversions and benefit indexation. |
 | Wage growth | `w_r` | 0.4 % **real** | Real wage growth; converted to nominal for contributions. |
 
@@ -158,7 +158,7 @@ A 4.5 % real expected return on a long-horizon public fund is defensible as a di
 - **Tier B expert menu** — annuity floor rate, endogenous-rate premium tuning, GE-penalty boundaries, employer contribution cut (v1.3).
 - **Two distinct return/discount rates** — `r_f_portfolio` (risky expected return) vs `r_f_annuity` (liability discount rate). Setting them equal reproduces a carry-trade mispricing from v1.0.
 - **Per-cohort accrued PAYG rights** (v1.1) — workers transitioning to capi retain proportional legacy entitlements via `legacyShareOfCohort(B)` (eq 15a), aggregated as `transitionalPaygExp_t` (eq 25b). The v1.0 binary-cohort split that understated state-funded outflow by 50–150 Md€/yr at peak no longer applies.
-- **Endogenous borrowing rate** — sovereign risk premium rises with combined `D^{ext}_t + D_t` debt/GDP via piecewise-linear thresholds (150 / 200 / 300 %), capped at 20 %. Presented as a reduced-form stress heuristic.
+- **Endogenous borrowing rate** — sovereign risk premium rises with combined `D^{ext}_t + D_t` debt/GDP: central calibration from the literature (3 bp per point not credible, 1 bp credible, from 119 %), stress calibration 25 / 5 bp above 150 %; capped at 15 %. Credible = a funded reform or pension cuts that materially lower the debt path.
 - **General-equilibrium return penalty** — capi return scales linearly to zero between `geKneeRatio` and `geFloorRatio`. UI_CONFIG uses recalibrated values (3× GDP knee, 8× GDP floor) to reflect empirical evidence (Norway's SWF earns ~6 %/yr at 340 % of GDP). DEFAULT_CONFIG keeps the original 2×/4× for test-fixture backward-compatibility. Only the return channel is modelled; GE effects on wages, employment, housing prices, savings displacement, and tax base are outside v2.1 scope.
 - **State guarantee on capi pensions** — when K_avail cannot cover the guaranteed floor, the state borrows the shortfall, tracked in `CK_t`. In overlapping mode, this is structurally near zero because the floor (≈ 1.5 % × share × K_t ≈ 0.5–1.3 % of K_t) is always covered by nominal K_avail.
 - **Active-population factor** — drives both the wage bill and GDP. Without this, the model overstates labour-force capacity in pessimistic demographic scenarios.
