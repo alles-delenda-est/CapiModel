@@ -2208,6 +2208,16 @@ describe('PR #24 Sweden mode — NDC + Automatic Balance Mechanism', () => {
     }
   });
 
+  it('swedenMode + ABM: out-of-range damping is clamped (no negative or NaN index)', () => {
+    for (const d of [5, -1, 1, 0]) {
+      for (const r of runSimulation({ ...SWEDEN_CFG, swedenABMDamping: d })) {
+        expect(Number.isFinite(r.abmFactor_t), `damping ${d} t=${r.t}`).toBe(true);
+        expect(r.abmFactor_t).toBeGreaterThan(0);
+        expect(r.abmFactor_t).toBeLessThanOrEqual(1 + 1e-12);
+      }
+    }
+  });
+
   it('swedenMode + ABM: damped like Sweden — at most 1/3 of an imbalance per year, so no year cuts more than 1/3', () => {
     // index_t = index_{t-1} × (1 + (BR − 1)/3) with BR ≥ 0  ⇒  index_t ≥ (2/3) × index_{t-1}
     const rows = runSimulation(SWEDEN_CFG);

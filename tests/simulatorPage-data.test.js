@@ -123,10 +123,9 @@ describe('SimulatorPage — Rung 3 (Suède) ABM self-balancing invariant', () =>
     expect(abmYears).toBe(70);
   });
 
-  it('abmFactor_t stays within [swedenABMFloor, 1] every year', () => {
-    const floor = LADDER_RUNGS[2].paramOverrides.swedenABMFloor ?? 0.5;
+  it('abmFactor_t stays within (0, 1] every year (damped ABM, no floor)', () => {
     for (const row of rows) {
-      expect(row.abmFactor_t, `abmFactor_t at t=${row.t}`).toBeGreaterThanOrEqual(floor - 1e-9);
+      expect(row.abmFactor_t, `abmFactor_t at t=${row.t}`).toBeGreaterThan(0);
       expect(row.abmFactor_t, `abmFactor_t ≤ 1 at t=${row.t}`).toBeLessThanOrEqual(1 + 1e-9);
     }
   });

@@ -994,9 +994,10 @@ export function runSimulation(userConfig = {}) {
 
     // §5.9b §5.16 Automatic Balance Mechanism (Sweden NDC) — PR #24.
     // Inspired by the Inkomstpension "balansindex": if projected outflows exceed
-    // available PAYG resources, indexation is haircut proportionally so the
-    // system stays solvent without borrowing. Floor capped at swedenABMFloor
-    // (default 0.5) to avoid degenerate near-zero pension outcomes.
+    // available PAYG resources, a cumulative balance index cuts indexation,
+    // damped to 1/3 of each year's imbalance (Sweden's « dämpat balanstal »), with
+    // catch-up to 1 when resources recover. No floor; the lag is bridged by a small
+    // buffer borrowing (the role of Sweden's AP funds).
     //
     // Resource base is STRICTLY PAYG contributions (employee PAYG + employer
     // available). Excludes fund return, HLM proceeds, abatement, CSG, and fiscal
@@ -1021,8 +1022,9 @@ export function runSimulation(userConfig = {}) {
       // BR < 1; catch-up when BR > 1 while the index is below 1.
       const balanceRatio = paygResources_t / (totalLegacyOutflow_t * abmIndex);
       if (balanceRatio < 1 || abmIndex < 1) {
-        const damping = cfg.swedenABMDamping ?? 1 / 3;
-        abmIndex = Math.min(1, abmIndex * (1 + (balanceRatio - 1) * damping));
+        // Clamped to [0, 1]: > 1 would overshoot and could drive the index ≤ 0.
+        const damping = Math.min(1, Math.max(0, cfg.swedenABMDamping ?? 1 / 3));
+        abmIndex = Math.min(1, Math.max(1e-6, abmIndex * (1 + (balanceRatio - 1) * damping)));
       }
       if (abmIndex < 1) {
         abmFactor_t = abmIndex;
