@@ -105,3 +105,39 @@ const summary = Object.entries(PRESETS).map(([name, preset]) => {
 })
 console.table(summary)
 
+
+// Peak combined public debt (D_ext + D) as % of GDP, per preset (overview "Peak debt/GDP")
+console.log('\n=== Peak combined debt/GDP per preset ===')
+console.table(Object.entries(PRESETS).map(([name, preset]) => {
+  const r = runSimulation(preset.params)
+  const peak = r.reduce((a, x) => (x.debtRatio_t > a.debtRatio_t ? x : a), r[0])
+  return { preset: name, peakDebtRatio_pct: Math.round(peak.debtRatio_t), year: peak.year }
+}))
+
+// Sensitivity of the three headline presets (overview "Sensitivity" table)
+console.log('\n=== Sensitivity: central / no credit / stress / productivité basse ===')
+const VARIANTS = {
+  central: {},
+  noCredit: { premiumRegime: 'noCredit' },
+  stress: { premiumCalibration: 'stress' },
+  productiviteBasse: { w_r: 0.004 },
+}
+const sens = []
+for (const name of ['v1_default', 'v1_finance', 'v1_optimiste']) {
+  for (const [variant, override] of Object.entries(VARIANTS)) {
+    const r = runSimulation({ ...PRESETS[name].params, ...override })
+    const k = extractKPIs(r)
+    const peak = r.reduce((a, x) => (x.debtRatio_t > a.debtRatio_t ? x : a), r[0])
+    sens.push({
+      preset: name,
+      variant,
+      peakDebt: Math.round(k.peakDebt),
+      peakDebtYear: k.peakDebtYear,
+      peakDebtRatio_pct: Math.round(peak.debtRatio_t),
+      debtFreeYear: k.debtFreeYear ?? 'never',
+      maxRate_pct: (Math.max(...r.map((x) => x.r_d_t)) * 100).toFixed(2),
+      minSpread_pct: (k.minSpread * 100).toFixed(2),
+    })
+  }
+}
+console.table(sens)
