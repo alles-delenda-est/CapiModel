@@ -614,6 +614,18 @@ function ParamsTab({ params, setTweak, mode }) {
               { value: 'none', label: 'Non' },
             ]} />
         </div>
+        <div className="sim-param-row">
+          <label>
+            Les marchés reconnaissent la réforme des retraites
+            <span className="sim-param-row-tip">Oui : la prime de risque ne porte que sur la dette de transition non couverte par le fonds capitalisé (dette − fonds). Non : test de stress, toute la dette de transition compte.</span>
+          </label>
+          <Seg value={getEff('premiumNetOfFund') ? 'oui' : 'non'}
+            onChange={v => setTweak('premiumNetOfFund', v === 'oui')}
+            options={[
+              { value: 'oui', label: 'Oui' },
+              { value: 'non', label: 'Non (stress)' },
+            ]} />
+        </div>
       </ParamGroup>
 
       {getEff('chileMode') && !(getEff('tauK') > 0) && (

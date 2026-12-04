@@ -284,6 +284,9 @@ export default function HypothesesPage() {
           intègrent déjà la dette actuelle), puis 3&nbsp;pb par point de dette, comme le simulateur budgétaire
           (Laubach 2009 : 3–4&nbsp;pb/pt)&nbsp;; pente plus forte au-delà de {d.rpThreshold2}&nbsp;% et {d.rpThreshold3}&nbsp;%.
           Au-delà de r_d_cap = {fmtPct(d.r_d_cap)}, le souverain est en sortie de marché (modèle non applicable).
+          Par défaut, les marchés sont supposés reconnaître la réforme des retraites : seule la dette de transition
+          non couverte par le fonds capitalisé (dette − fonds) entre dans le ratio qui détermine la prime
+          ({d.premiumNetOfFund ? 'activé' : 'désactivé'}). Désactivé, toute la dette de transition compte (test de stress).
         </p>
       </section>
 

@@ -173,6 +173,23 @@ describe('computeRD §5.8 eq (34)', () => {
   });
 });
 
+describe('premiumNetOfFund (eq 33b) — markets recognise the pension reform', () => {
+  it('default on; premium ratio = (D_ext + max(0, D − K_start)) / GDP; off = full debt ratio', () => {
+    expect(DEFAULT_CONFIG.premiumNetOfFund).toBe(true);
+    const on = runSimulation({ ...DEFAULT_CONFIG, cashFlowMode: 'balanced' });
+    const off = runSimulation({ ...DEFAULT_CONFIG, cashFlowMode: 'balanced', premiumNetOfFund: false });
+    for (const r of off) expect(r.premiumDebtRatio_t).toBeCloseTo(r.debtRatio_t, 9);
+    for (const r of on) expect(r.premiumDebtRatio_t).toBeLessThanOrEqual(r.debtRatio_t + 1e-9);
+    for (const r of on) expect(r.premiumDebtRatio_t).toBeGreaterThanOrEqual(100 * DEFAULT_CONFIG.existingDebt / DEFAULT_CONFIG.baseGDP - 1e-9);
+  });
+  it('recognising the fund never raises the borrowing rate (stress case is the upper bound at t = 0..first divergence)', () => {
+    const on = runSimulation({ ...DEFAULT_CONFIG, cashFlowMode: 'balanced' });
+    const off = runSimulation({ ...DEFAULT_CONFIG, cashFlowMode: 'balanced', premiumNetOfFund: false });
+    expect(on[0].r_d_t).toBeLessThanOrEqual(off[0].r_d_t + 1e-12);
+    expect(Math.max(...on.map(r => r.D_t))).toBeLessThanOrEqual(Math.max(...off.map(r => r.D_t)) + 1e-6);
+  });
+});
+
 // §5.12 eq (47) GE penalty: linear taper between knee and floor; C⁰ at knee/floor.
 describe('computeGePenalty §5.12 eq (47)', () => {
   const knee = 2.0, floor = 4.0;
@@ -581,7 +598,7 @@ describe('§5.10 Legacy Fund endowment behavior (default preset)', () => {
     // K_t growth, so no surplus reaches the debt channel). Debt accumulates into the range
     // where the endogenous risk premium fires (debtRatio > rpThreshold1 = 150%).
     const r_d_base = DEFAULT_CONFIG.r_d_base;
-    const highDebtRows = runSimulation({ ...DEFAULT_CONFIG, thetaBuffer: 1 });
+    const highDebtRows = runSimulation({ ...DEFAULT_CONFIG, thetaBuffer: 1, premiumNetOfFund: false });
     const someYearExceedsBase = highDebtRows.some(r => r.r_d_t > r_d_base + 1e-9);
     expect(someYearExceedsBase).toBe(true);
   });
