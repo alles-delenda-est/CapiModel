@@ -87,8 +87,8 @@ export const DEFAULT_CONFIG = {
   // scenario (rapport annuel juin 2026: 0.4 / 0.7 / 1.0 % variants; pensions
   // 15.3 % of GDP in 2070 at 0.7 %, 16.1 % at 0.4 %), the same central path as
   // budget_fr_sim_test. The 0.4 % low-productivity variant is the named
-  // « Productivité basse » condition (reforms.js MACRO_CONDITIONS.cor_bas;
-  // SimulatorPage CONDITIONS.cor_low). Was 0.4 %, the COR low variant chosen earlier on
+  // « Productivité basse » condition (reforms.js MACRO_CONDITIONS.productivite_basse;
+  // SimulatorPage CONDITIONS.productivite_basse). Was 0.4 %, the COR low variant chosen earlier on
   // 4 Dec 2026; Patrick reverted to COR central the same day (cross-repo audit).
   w_r: 0.007,
   // §4 (v2.0/v2.1) demographic kernel mode.

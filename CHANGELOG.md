@@ -50,8 +50,8 @@ Aligns the macro-financial base with budget_fr_sim_test and policyengine-fr
 - **Real wage growth** `w_r` 0.4 % → **0.7 %** (COR central scenario, June 2026;
   the same central path as budget_fr_sim_test). The COR low-productivity variant
   (0.4 %) is a named condition: « Productivité basse » in the expert simulator
-  (`CONDITIONS.cor_low`, deep-linkable) and « Productivité basse (COR 0,4 %) » in
-  the simplified view (`MACRO_CONDITIONS.cor_bas`). Patrick reversed the same-day
+  (`CONDITIONS.productivite_basse`, deep-linkable) and « Productivité basse (COR 0,4 %) » in
+  the simplified view (`MACRO_CONDITIONS.productivite_basse`). Patrick reversed the same-day
   0.4 % choice: a below-central productivity default widens the gap between
   funded returns and the pay-as-you-go return, which flatters the case for
   capitalisation.

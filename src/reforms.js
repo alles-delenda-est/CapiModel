@@ -187,7 +187,7 @@ export const SIMPLE_REFORM_IDS = [
 export const MACRO_CONDITIONS = {
   prudent:   { label: 'Prudent',   params: { r_c: 0.025, r_f_portfolio: 0.025, w_r: 0.001, r_d_base: 0.045, extraSpread: 0.005 } },
   // COR low-productivity variant: real wages +0.4 %/yr, every other assumption central.
-  cor_bas:   { label: 'Productivité basse (COR 0,4 %)', params: { w_r: 0.004 } },
+  productivite_basse: { label: 'Productivité basse (COR 0,4 %)', params: { w_r: 0.004 } },
   neutre:    { label: 'Neutre',    params: {} },
   optimiste: { label: 'Optimiste', params: { r_c: 0.05,  r_f_portfolio: 0.05,  w_r: 0.008 } },
 };

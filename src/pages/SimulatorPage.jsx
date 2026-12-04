@@ -93,7 +93,7 @@ const CONDITIONS = {
     desc: 'Hypothèses centrales du modèle',
     overrides: {},
   },
-  cor_low: {
+  productivite_basse: {
     label: 'Productivité basse',
     desc: 'Variante basse du COR : salaires réels +0,4 %/an, autres hypothèses centrales',
     overrides: { w_r: 0.004 },
