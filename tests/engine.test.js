@@ -11,7 +11,7 @@ import {
   interpLinear,
   equinoxeRate,
   computeS0Brackets,
-  computeRD,
+  computeRD, PREMIUM_CALIBRATIONS,
   computeGePenalty,
   retirementAge,
   sigmaCapi,
@@ -142,54 +142,88 @@ describe('computeS0Brackets §5.5 eq (18)', () => {
 
 // §5.8 eq (34) endogenous rate piecewise-linear premium + extraSpread, capped.
 describe('computeRD §5.8 eq (34)', () => {
-  // Patrick's rule (4 Dec 2026): 0 up to 150 % of GDP, then +25 bp/pt without reform
-  // (+5 bp/pt with a credited reform, see premiumRegime); base 4.0 %, cap 15 %.
+  // Central calibration (literature): 0 at the 2027 starting ratio (119 %), then
+  // +3 bp/pt not credible, +1 bp/pt credible. Stress (Patrick, 4 Dec 2026): 0 up to
+  // 150 %, then +25 / +5 bp/pt. Base 4.0 %, cap 15 %.
   const cfg = DEFAULT_CONFIG;
-  const credited = { ...cfg, rpSlope1: cfg.rpSlopeReform, rpSlope2: cfg.rpSlopeReform, rpSlope3: cfg.rpSlopeReform };
+  const credited = (c) => ({ ...c, rpSlope1: c.rpSlopeReform, rpSlope2: c.rpSlopeReform, rpSlope3: c.rpSlopeReform });
+  const stress = { ...cfg, ...PREMIUM_CALIBRATIONS.stress };
   it('defaults', () => {
-    expect([cfg.r_d_base, cfg.rpThreshold1, cfg.rpSlope1, cfg.rpSlopeReform, cfg.r_d_cap, cfg.premiumRegime, cfg.reformMaterialityPp])
-      .toEqual([0.04, 150, 0.0025, 0.0005, 0.15, 'auto', 10]);
+    expect([cfg.r_d_base, cfg.rpThreshold1, cfg.rpSlope1, cfg.rpSlopeReform, cfg.r_d_cap, cfg.premiumRegime, cfg.premiumCalibration, cfg.reformMaterialityPp])
+      .toEqual([0.04, 119, 0.0003, 0.0001, 0.15, 'auto', 'central', 10]);
+    expect(cfg.rpThreshold1).toBe(Math.round(cfg.existingDebt / cfg.baseGDP * 100)); // the 2027 starting ratio
   });
-  it('no premium up to 150 %', () => {
+  it('central: no premium at the starting ratio; +3 bp/pt not credible (150 % → 4.93 %)', () => {
     expect(computeRD(119, cfg)).toBeCloseTo(0.04, 12);
-    expect(computeRD(150, cfg)).toBeCloseTo(0.04, 12);
+    expect(computeRD(150, cfg)).toBeCloseTo(0.0493, 12);
   });
-  it('without reform: +25 bp per point beyond 150 % (160 % → 6.5 %)', () => {
-    expect(computeRD(160, cfg)).toBeCloseTo(0.065, 12);
+  it('central, credible reform: +1 bp/pt (150 % → 4.31 %)', () => {
+    expect(computeRD(150, credited(cfg))).toBeCloseTo(0.0431, 12);
   });
-  it('with a credited reform: +5 bp per point (160 % → 4.5 %; 250 % → 9.0 %)', () => {
-    expect(computeRD(160, credited)).toBeCloseTo(0.045, 12);
-    expect(computeRD(250, credited)).toBeCloseTo(0.09, 12);
+  it('stress: nothing up to 150 %; +25 bp/pt not credible (160 % → 6.5 %), +5 credible (250 % → 9.0 %)', () => {
+    expect(computeRD(150, stress)).toBeCloseTo(0.04, 12);
+    expect(computeRD(160, stress)).toBeCloseTo(0.065, 12);
+    expect(computeRD(160, credited(stress))).toBeCloseTo(0.045, 12);
+    expect(computeRD(250, credited(stress))).toBeCloseTo(0.09, 12);
+  });
+  it('the credible slope is below the not-credible slope in both calibrations', () => {
+    for (const c of Object.values(PREMIUM_CALIBRATIONS)) expect(c.rpSlopeReform).toBeLessThan(c.rpSlope1);
   });
   it('cap applies at r_d_cap = 0.15', () => {
     expect(computeRD(10000, cfg)).toBe(0.15);
-    expect(computeRD(10000, credited)).toBe(0.15);
+    expect(computeRD(10000, credited(stress))).toBe(0.15);
   });
   it('extraSpread is additive then capped', () => {
-    const stress = { ...cfg, extraSpread: 0.01 };
-    expect(computeRD(115, stress)).toBeCloseTo(0.05, 12);
-    expect(computeRD(10000, stress)).toBe(0.15);
+    const extra = { ...cfg, extraSpread: 0.01 };
+    expect(computeRD(115, extra)).toBeCloseTo(0.05, 12);
+    expect(computeRD(10000, extra)).toBe(0.15);
   });
 });
 
-describe('premiumRegime — markets credit a reform that materially lowers the debt trajectory', () => {
-  it("the no-reform counterfactual itself is never credited (25 bp)", () => {
-    const rows = runSimulation(buildNoReformParams(DEFAULT_CONFIG));
-    expect(rows.every(r => r.reformCredited === false)).toBe(true);
+describe('premiumCalibration — central (literature) vs stress (confidence crisis)', () => {
+  it("'stress' imposes the stress slopes; 'central' keeps the configured ones", () => {
+    const base = { ...DEFAULT_CONFIG, premiumRegime: 'noCredit' };
+    const central = runSimulation(base);
+    const stressed = runSimulation({ ...base, premiumCalibration: 'stress' });
+    const withRatio = (rows, x) => rows.find(r => r.debtRatio_t > x);
+    const c160 = withRatio(central, 160), s160 = withRatio(stressed, 160);
+    if (c160) expect(c160.r_d_t).toBeCloseTo(computeRD(c160.debtRatio_t, DEFAULT_CONFIG), 12);
+    if (s160) expect(s160.r_d_t).toBeCloseTo(computeRD(s160.debtRatio_t, { ...DEFAULT_CONFIG, ...PREMIUM_CALIBRATIONS.stress }), 12);
   });
-  it("a financed capitalisation reform is credited in 'auto'; 'stress' never credits; 'reform' always does", () => {
+  it('rejects unknown calibrations and regimes', () => {
+    expect(() => runSimulation({ premiumCalibration: 'panic' })).toThrow(/premiumCalibration/);
+    expect(() => runSimulation({ premiumRegime: 'stress' })).toThrow(/premiumRegime/);
+    expect(() => runSimulation({ premiumRegime: '__proto__' })).toThrow(/premiumRegime/);
+    expect(() => runSimulation({ premiumCalibration: 'toString' })).toThrow(/premiumCalibration/);
+  });
+  it('PREMIUM_CALIBRATIONS is frozen (UI cannot mutate the engine constants)', () => {
+    expect(Object.isFrozen(PREMIUM_CALIBRATIONS)).toBe(true);
+    expect(Object.isFrozen(PREMIUM_CALIBRATIONS.stress)).toBe(true);
+  });
+});
+
+describe('premiumRegime — credible (funded reform or pension cuts) vs not credible (status quo or unfunded)', () => {
+  it("the status-quo counterfactual itself is never credited", () => {
+    for (const premiumCalibration of ['central', 'stress']) {
+      const rows = runSimulation({ ...buildNoReformParams(DEFAULT_CONFIG), premiumCalibration });
+      expect(rows.every(r => r.reformCredited === false)).toBe(true);
+    }
+  });
+  it("a financed capitalisation reform is credited in 'auto'; 'noCredit' never credits; 'credit' skips the test", () => {
     const fin = { ...DEFAULT_CONFIG, cashFlowMode: 'overlapping' };
     expect(runSimulation(fin)[0].reformCredited).toBe(true);
-    expect(runSimulation({ ...fin, premiumRegime: 'stress' })[0].reformCredited).toBe(false);
-    expect(runSimulation({ ...buildNoReformParams(fin), premiumRegime: 'reform' })[0].reformCredited).toBe(true);
+    expect(runSimulation({ ...fin, premiumRegime: 'noCredit' })[0].reformCredited).toBe(false);
+    expect(runSimulation({ ...buildNoReformParams(fin), premiumRegime: 'credit' })[0].reformCredited).toBe(true);
   });
-  it('credit never raises debt: auto ≤ stress at every year', () => {
-    const fin = { ...DEFAULT_CONFIG, cashFlowMode: 'overlapping' };
-    const auto = runSimulation(fin), stress = runSimulation({ ...fin, premiumRegime: 'stress' });
-    for (let i = 0; i < auto.length; i++) expect(auto[i].D_t).toBeLessThanOrEqual(stress[i].D_t + 1e-6);
+  it('credit never raises debt: auto ≤ noCredit at every year, in both calibrations', () => {
+    for (const premiumCalibration of ['central', 'stress']) {
+      const fin = { ...DEFAULT_CONFIG, cashFlowMode: 'overlapping', premiumCalibration };
+      const auto = runSimulation(fin), none = runSimulation({ ...fin, premiumRegime: 'noCredit' });
+      for (let i = 0; i < auto.length; i++) expect(auto[i].D_t).toBeLessThanOrEqual(none[i].D_t + 1e-6);
+    }
   });
   it('annual condition: credit in year t only if, over the previous year, debt/GDP did not rise or ΔD < ΔK', () => {
-    const fin = { ...DEFAULT_CONFIG, cashFlowMode: 'overlapping' };
+    const fin = { ...DEFAULT_CONFIG, cashFlowMode: 'overlapping', premiumCalibration: 'stress' };
     const rows = runSimulation(fin);
     expect(rows[0].reformCredited).toBe(true);
     expect(rows[0].premiumCredited_t).toBe(true);
@@ -197,7 +231,7 @@ describe('premiumRegime — markets credit a reform that materially lowers the d
     for (let i = 1; i < rows.length; i++) {
       if (!rows[i].premiumCredited_t) expect(rows[i].r_d_t).toBeGreaterThanOrEqual(rows[i - 1].r_d_t - 1e-12);
     }
-    // the cascade does lose the credit at some point (debt outgrows GDP and the fund in the 2040s)
+    // under stress the cascade loses the credit at some point (debt outgrows GDP and the fund)
     expect(rows.some(r => !r.premiumCredited_t)).toBe(true);
     // a reform that keeps debt in check keeps the credit every year
     expect(runSimulation(PRESETS.v1_finance.params).every(r => r.premiumCredited_t)).toBe(true);
@@ -620,9 +654,9 @@ describe('§5.10 Legacy Fund endowment behavior (default preset)', () => {
   it('r_d_t rises above r_d_base when debt ratio crosses threshold1 (119 %, surplus levy disabled)', () => {
     // With thetaBuffer=1 the surplus-growth levy is inactive (buffer keep-rate = 100% of
     // K_t growth, so no surplus reaches the debt channel). Debt accumulates into the range
-    // where the endogenous risk premium fires (debtRatio > rpThreshold1 = 150%).
+    // where the endogenous risk premium fires (debtRatio > rpThreshold1 = 119 %, the 2027 starting ratio).
     const r_d_base = DEFAULT_CONFIG.r_d_base;
-    const highDebtRows = runSimulation({ ...DEFAULT_CONFIG, thetaBuffer: 1, premiumRegime: 'stress' });
+    const highDebtRows = runSimulation({ ...DEFAULT_CONFIG, thetaBuffer: 1, premiumRegime: 'noCredit' });
     const someYearExceedsBase = highDebtRows.some(r => r.r_d_t > r_d_base + 1e-9);
     expect(someYearExceedsBase).toBe(true);
   });
@@ -1337,7 +1371,7 @@ describe('PR #17 overlapping cashFlowMode — cascade waterfall', () => {
   // Waterfall mechanics are tested without the sovereign premium (rpSlope = 0): under the
   // default reform-credit rule the cascade loses credit in the 2040s (debt outgrows GDP and
   // the fund) and spirals — see premiumRegime tests.
-  const OL_CFG = { ...DEFAULT_CONFIG, cashFlowMode: 'overlapping', premiumRegime: 'stress', rpSlope1: 0, rpSlope2: 0, rpSlope3: 0 };
+  const OL_CFG = { ...DEFAULT_CONFIG, cashFlowMode: 'overlapping', premiumRegime: 'noCredit', rpSlope1: 0, rpSlope2: 0, rpSlope3: 0 };
   let rows;
   beforeAll(() => { rows = runSimulation(OL_CFG); });
 

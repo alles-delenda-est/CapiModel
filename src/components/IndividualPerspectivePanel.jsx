@@ -44,7 +44,7 @@ export default function IndividualPerspectivePanel({
   // simulator page where the host already has them.
   const { reformResults, cfResults } = useMemo(() => {
     const reformResults = providedReform ?? runSimulation(params)
-    const cfResults = runSimulation({ ...buildCounterfactualParams(params), premiumRegime: 'stress' })
+    const cfResults = runSimulation({ ...buildCounterfactualParams(params), premiumRegime: 'noCredit' })
     return { reformResults, cfResults }
   }, [params, providedReform])
 

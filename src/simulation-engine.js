@@ -59,6 +59,24 @@ export const DEMOGRAPHIC_PROFILES = {
   },
 };
 
+// §3.7 Premium calibrations. 'central' = the DEFAULT_CONFIG rp* values. 'stress'
+// = Patrick's 4 Dec 2026 confidence-crisis rule: nothing up to 150 % of GDP, then
+// +25 bp per point (not credible) or +5 bp per point (credible reform). 25 bp is
+// about eight times the literature's slope per point of debt (it is close to
+// Laubach's 2009 estimate per point of DEFICIT): a stress scenario, not an estimate.
+// With the 15 % cap it is reached near 194 % of GDP.
+export const PREMIUM_CALIBRATIONS = Object.freeze({
+  central: Object.freeze({
+    rpThreshold1: 119, rpSlope1: 0.0003, rpThreshold2: 1e9, rpSlope2: 0.0003,
+    rpThreshold3: 1e9, rpSlope3: 0.0003, rpSlopeReform: 0.0001,
+  }),
+  stress: Object.freeze({
+    rpThreshold1: 150, rpSlope1: 0.0025, rpThreshold2: 1e9, rpSlope2: 0.0025,
+    rpThreshold3: 1e9, rpSlope3: 0.0025, rpSlopeReform: 0.0005,
+  }),
+});
+const PREMIUM_REGIMES = new Set(['auto', 'noCredit', 'credit']);
+
 // §3 default parameters. Every default matches the spec exactly.
 export const DEFAULT_CONFIG = {
   // §3.1 demographic & macroeconomic
@@ -89,12 +107,18 @@ export const DEFAULT_CONFIG = {
   r_f_portfolio: 0.045,
   r_f_annuity: 0.015,
   r_c: 0.045,
-  // Nominal sovereign rate before the debt-dependent premium (computeRD). 4.0 % =
-  // the long-run anchor of the European Commission's Debt Sustainability Monitor
-  // and Ageing Report (2 % real + 2 % inflation, reached ~T+30), consistent with
-  // pi = 2 %. For reference: AFT average issuance rate 2025 3.35 %, 2026 to
-  // 30 Nov 3.71 %; budget_fr_sim_test uses Oct-2026 spot yields (i* ≈ 4.39 %)
-  // for its 10–30-year near-term horizon. Was 3.5 % (cross-repo audit §3.1).
+  // Nominal sovereign rate before the debt-dependent premium (computeRD): a
+  // LONG-RUN MARGINAL rate on new long-term borrowing, because the engine charges
+  // one rate on the whole transition debt for decades (eq 35, no maturity
+  // structure). 4.0 % = the long-run anchor of the European Commission's Debt
+  // Sustainability Monitor and Ageing Report (2 % real + 2 % inflation, reached
+  // ~T+30), consistent with pi = 2 %. Not a spot rate. For reference (AFT): weighted
+  // average rate on medium/long-term fixed-rate OAT issuance 3.14 % in 2025 (AFT
+  // annual report 2025) and 3.71 % in 2026 to 30 Nov; on ALL issuance including
+  // short-term BTF bills 2.73 % in 2025; apparent rate on the existing stock
+  // ≈ 2.0 % in 2025. budget_fr_sim_test's i* ≈ 4.39 % is an October-2026 snapshot of
+  // the issuance mix (BTF + medium + long), right for its near-term horizon but not
+  // a long-run marginal rate. Was 3.5 % (cross-repo audit §3.1).
   r_d_base: 0.04,
   extraSpread: 0,
   // §3.1 sovereign-debt base. Only the RATIO existingDebt/baseGDP enters the model
@@ -144,9 +168,13 @@ export const DEFAULT_CONFIG = {
   baselineTransactions: 850000,
   constructionMultiplier: 1.0,
   // §3.5 Équinoxe
-  // E0: total pension expenditure (all régimes) at t=0 (2027), Md€, on the
-  // model's 3 000 Md€ GDP base. COR rapport annuel juin 2026 (scénario de
-  // référence): 422.2 Md€ in 2025 = 14.1 % of GDP, stable to 2045, 15.3 % in
+  // E0: gross spending of the pension system (all régimes) at t=0, Md€, on the
+  // model's 3 000 Md€ GDP base: a share-of-GDP convention (14.1 % × 3 000), not a
+  // 2027-euro forecast. Gross of CSG/CRDS/CASA and INCLUDING ≈ 21 Md€ that is not
+  // pensions paid (management costs, social action, minimum vieillesse/ASPA): the
+  // pensions themselves (base + complémentaire, direct + survivor) are ≈ 401 Md€
+  // (13.4 %); net of social levies ≈ 394 Md€ (13.2 %). COR rapport annuel juin 2026
+  // (scénario de référence, part 2 ch. 1): 422.2 Md€ in 2025 = 14.1 % of GDP, stable to 2045, 15.3 % in
   // 2070 (16.1 % at 0.4 % productivity, 14.5 % at 1.0 %); resources 13.9 % of
   // GDP; balance −0.2 % (−5.1 Md€). → E0 = 14.1 % × 3 000 = 423 Md€, matching
   // budget_fr_sim_test (421.7) and policyengine-fr (422.0). Was 413 (13.8 %)
@@ -227,35 +255,33 @@ export const DEFAULT_CONFIG = {
   KFloorBuffer: 1.10,
   debtSweepStartRatio: 0.50,
   debtSweepEndRatio: 0.05,
-  // §3.7 endogenous rate premium
-  // §3.7 Sovereign premium (Patrick's rule, 4 Dec 2026): no premium up to 150 %
-  // of GDP; beyond, +25 bp per point of debt/GDP WITHOUT a credible reform, but
-  // only +5 bp per point WITH a reform that materially lowers the debt
-  // trajectory (premiumRegime 'auto', see runSimulation). Literature brackets:
-  // Laubach (2009) 3–4 bp/pt in normal times; euro-crisis spreads rose far faster
-  // once markets doubted solvency. Tiers 2–3 kept for the engine's generic
-  // piecewise form but set to the same slope (single linear segment).
-  // Was 0 to 150 %, then 2/4/10 bp (cross-repo audit §3.1).
-  rpThreshold1: 150,
-  rpSlope1: 0.0025,
-  rpThreshold2: 1e9,
-  rpSlope2: 0.0025,
-  rpThreshold3: 1e9,
-  rpSlope3: 0.0025,
-  // Slope applied instead of rpSlope1–3 when the scenario's reform is credited.
-  rpSlopeReform: 0.0005,
-  // « Les marchés reconnaissent une réforme crédible » (Patrick, 4 Dec 2026):
-  //   'auto'     — the scenario is compared with its no-reform counterfactual on
-  //                policy content alone (both run with NO sovereign premium, so
-  //                market feedback neither helps nor penalises the comparison); if
-  //                its average debt/GDP over the horizon is at least
-  //                reformMaterialityPp lower, the reform is credited and the
-  //                scenario is priced at rpSlopeReform.
-  //   'stress'   — never credited (25 bp/pt beyond 150 %).
-  //   'reform'   — skips the materiality test (sensitivity analysis); the annual
-  //                condition below still applies.
-  // In every credited case the 5 bp slope applies in year t only if, over the
-  // previous year, debt grew by less than GDP or by fewer euros than the fund.
+  // §3.7 Sovereign risk premium (eq 34). Two separate questions (Patrick, 4 Dec 2026):
+  //   1. How strongly do markets price extra debt? premiumCalibration:
+  //      'central' (default, literature) or 'stress' (confidence crisis), see
+  //      PREMIUM_CALIBRATIONS above; the rp* fields hold the central values.
+  //   2. Do markets credit the scenario's reform? premiumRegime:
+  //      'auto' (default) — CREDIBLE: a funded reform (capitalisation whose debt
+  //                 is matched by a growing fund; Chilean and Swedish modes) or
+  //                 pension cuts (age, Équinoxe) that lower average debt/GDP by
+  //                 at least reformMaterialityPp versus the no-reform
+  //                 counterfactual, judged on policy content alone (both runs
+  //                 without premium). NOT CREDIBLE: the status quo, or an unfunded
+  //                 reform that does not lower the debt path. A credible reform is
+  //                 priced at rpSlopeReform, every other case at rpSlope1–3.
+  //      'noCredit' — never credited (status-quo pricing whatever the policy).
+  //      'credit'   — skips the materiality test (sensitivity analysis).
+  //   In every credited case the gentler slope applies in year t only if, over the
+  //   previous year, debt grew by less than GDP or by fewer euros than the fund.
+  // Central calibration: no premium on the 2027 starting ratio (existingDebt /
+  // baseGDP = 119 %); each point of debt/GDP the scenario adds costs +3 bp when
+  // the reform is not credible (Kirpson & Staehr 2025 ≈ 3 bp/pt euro area;
+  // Pamies, Carnot & Pătărău 2021 2.9 bp, 4–6 above 100 %; Banque de France WP 494
+  // 0.5–4.5; Laubach 2009 3–4 bp per point of DEBT) and +1 bp when it is credible
+  // (low end of that range: markets look through debt matched by assets or by
+  // lower future pension liabilities). Same slope and starting point as
+  // budget_fr_sim_test (3 bp/pt from the starting ratio).
+  ...PREMIUM_CALIBRATIONS.central,
+  premiumCalibration: 'central',
   premiumRegime: 'auto',
   reformMaterialityPp: 10,
   // Market-exclusion ceiling (was 20 %); beyond it the model is not applicable.
@@ -373,6 +399,7 @@ export function computeS0Brackets(R_t) {
   // (R_t / 10) retirees per decile (millions) × avg €/mo × 12 months / 1e3 (€→Md€).
   return (R_t / 10) * totalAvgRP * 12 / 1000;
 }
+
 
 // §5.8 eq (34): endogenous nominal borrowing rate as piecewise-linear premium
 // over `r_d_base`, plus `extraSpread`, capped at `r_d_cap` (default 0.15).
@@ -645,10 +672,18 @@ const meanDebtRatio = (rows) => rows.reduce((s, r) => s + r.debtRatio_t, 0) / Ma
  * premium (policy content only); the reform is credited (gentler premium slope)
  * only if the scenario's average debt/GDP is at least reformMaterialityPp lower.
  */
-export function runSimulation(userConfig = {}) {
-  const regime = userConfig.premiumRegime ?? DEFAULT_CONFIG.premiumRegime;
-  if (regime === 'stress') return runSimulationCore({ ...userConfig, _reformCredited: false });
-  if (regime === 'reform') return runSimulationCore({ ...userConfig, _reformCredited: true });
+export function runSimulation(config = {}) {
+  const regime = config.premiumRegime ?? DEFAULT_CONFIG.premiumRegime;
+  if (!PREMIUM_REGIMES.has(regime)) throw new Error(`premiumRegime inconnu : ${String(regime)}`);
+  const calibration = config.premiumCalibration ?? DEFAULT_CONFIG.premiumCalibration;
+  if (!Object.hasOwn(PREMIUM_CALIBRATIONS, calibration)) {
+    throw new Error(`premiumCalibration inconnue : ${String(calibration)}`);
+  }
+  // 'central' leaves the rp* fields as configured (DEFAULT_CONFIG or explicit
+  // overrides); 'stress' imposes the stress slopes and threshold.
+  const userConfig = calibration === 'stress' ? { ...config, ...PREMIUM_CALIBRATIONS.stress } : config;
+  if (regime === 'noCredit') return runSimulationCore({ ...userConfig, _reformCredited: false });
+  if (regime === 'credit') return runSimulationCore({ ...userConfig, _reformCredited: true });
   const base = { ...DEFAULT_CONFIG, ...userConfig };
   const policyOnly = { _reformCredited: false, rpSlope1: 0, rpSlope2: 0, rpSlope3: 0 };
   const withReform = runSimulationCore({ ...userConfig, ...policyOnly });

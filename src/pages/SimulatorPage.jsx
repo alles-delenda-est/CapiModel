@@ -5,7 +5,7 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, ReferenceLine, ResponsiveContainer, Legend,
 } from 'recharts'
 import {
-  runSimulation, DEFAULT_CONFIG, buildCounterfactualParams,
+  runSimulation, DEFAULT_CONFIG, PREMIUM_CALIBRATIONS, buildCounterfactualParams,
   computeIndividualPerspective,
 } from '../simulation-engine.js'
 import { extractKPIs } from '../presets.js'
@@ -16,6 +16,9 @@ import {
 } from './IntroLadderRungs.js'
 import useSimulatorHashState from '../hooks/useSimulatorHashState.js'
 import './SimulatorPage.css'
+
+/** Slope as a fraction per point of debt/GDP → basis points, one decimal. */
+const bp = (x) => Math.round(x * 1e5) / 10
 
 // French number formatter
 const fmt = (n, d = 0) =>
@@ -616,14 +619,26 @@ function ParamsTab({ params, setTweak, mode }) {
         </div>
         <div className="sim-param-row">
           <label>
-            Les marchés reconnaissent une réforme crédible
-            <span className="sim-param-row-tip">Au-delà de {DEFAULT_CONFIG.rpThreshold1} % du PIB, la prime de risque augmente de {Math.round(DEFAULT_CONFIG.rpSlope1 * 1e5) / 10} pb par point de dette sans réforme, mais de {Math.round(DEFAULT_CONFIG.rpSlopeReform * 1e5) / 10} pb seulement avec une réforme qui abaisse nettement la trajectoire de dette (au moins {DEFAULT_CONFIG.reformMaterialityPp} points de PIB en moyenne, à politique inchangée par ailleurs) — et seulement les années où la dette progresse moins vite que le PIB ou de moins d’euros que le fonds capitalisé. « Non (stress) » : {Math.round(DEFAULT_CONFIG.rpSlope1 * 1e5) / 10} pb dans tous les cas.</span>
+            Réaction des marchés à la dette
+            <span className="sim-param-row-tip">« Centrale » (littérature) : aucune prime au niveau de départ ({PREMIUM_CALIBRATIONS.central.rpThreshold1} % du PIB), puis {bp(PREMIUM_CALIBRATIONS.central.rpSlope1)} pb par point de dette ajouté sans réforme crédible, {bp(PREMIUM_CALIBRATIONS.central.rpSlopeReform)} pb avec. « Stress » (crise de confiance) : rien jusqu’à {PREMIUM_CALIBRATIONS.stress.rpThreshold1} %, puis {bp(PREMIUM_CALIBRATIONS.stress.rpSlope1)} pb par point sans réforme crédible, {bp(PREMIUM_CALIBRATIONS.stress.rpSlopeReform)} pb avec.</span>
           </label>
-          <Seg value={getEff('premiumRegime') === 'stress' ? 'stress' : 'auto'}
+          <Seg value={getEff('premiumCalibration') === 'stress' ? 'stress' : 'central'}
+            onChange={v => setTweak('premiumCalibration', v)}
+            options={[
+              { value: 'central', label: 'Centrale' },
+              { value: 'stress', label: 'Stress' },
+            ]} />
+        </div>
+        <div className="sim-param-row">
+          <label>
+            Les marchés reconnaissent une réforme crédible
+            <span className="sim-param-row-tip">Réforme crédible : réforme financée (dette de transition adossée à un fonds qui grossit ; modes chilien et suédois) ou baisse des pensions (âge, Équinoxe), qui abaisse la dette moyenne d’au moins {DEFAULT_CONFIG.reformMaterialityPp} points de PIB par rapport au statu quo, à politique seule — et seulement les années où la dette progresse moins vite que le PIB ou de moins d’euros que le fonds. Pas crédible : statu quo, ou réforme non financée qui n’abaisse pas la dette. « Non » : tarification du statu quo dans tous les cas.</span>
+          </label>
+          <Seg value={getEff('premiumRegime') === 'noCredit' ? 'noCredit' : 'auto'}
             onChange={v => setTweak('premiumRegime', v)}
             options={[
               { value: 'auto', label: 'Oui' },
-              { value: 'stress', label: 'Non (stress)' },
+              { value: 'noCredit', label: 'Non' },
             ]} />
         </div>
       </ParamGroup>
@@ -1069,8 +1084,8 @@ export default function SimulatorPage({ navigateTo }) {
   // Model-validity limit for the ACTIVE rung (uniform rule): drives the KPI
   // cards' insolvency marker, so no rung ever shows a raw astronomical figure.
   const activeCollapse = useMemo(() => detectGreekCollapse(rows), [rows])
-  // « Sans réforme » is never credited by markets: priced at the no-reform premium (25 bp/pt).
-  const baselineRows = useMemo(() => runSimulation({ ...buildCounterfactualParams(params), premiumRegime: 'stress' }), [params])
+  // « Sans réforme » (status quo) is never credited by markets: priced at the not-credible slope.
+  const baselineRows = useMemo(() => runSimulation({ ...buildCounterfactualParams(params), premiumRegime: 'noCredit' }), [params])
 
   // Rung 1 (status quo) rows — used as the universal "sans réforme" baseline
   // in Et pour vous across ALL rungs, so the CF pension always reflects the
