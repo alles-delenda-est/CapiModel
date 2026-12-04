@@ -271,7 +271,9 @@ export const DEFAULT_CONFIG = {
   //      'noCredit' — never credited (status-quo pricing whatever the policy).
   //      'credit'   — skips the materiality test (sensitivity analysis).
   //   In every credited case the gentler slope applies in year t only if, over the
-  //   previous year, debt grew by less than GDP or by fewer euros than the fund.
+  //   previous year, debt grew by less than GDP or by fewer euros than the fund,
+  //   and, above creditCeilingPct (200 %) of GDP, only if transition debt is
+  //   covered by the fund's surplus over the reserve for pensions in payment.
   // Central calibration: no premium on the 2027 starting ratio (existingDebt /
   // baseGDP = 119 %); each point of debt/GDP the scenario adds costs +3 bp when
   // the reform is not credible (Kirpson & Staehr 2025 ≈ 3 bp/pt euro area;
@@ -284,6 +286,15 @@ export const DEFAULT_CONFIG = {
   premiumCalibration: 'central',
   premiumRegime: 'auto',
   reformMaterialityPp: 10,
+  // Gross-debt ceiling on the credit (Patrick, 4 Dec 2026). Above this combined
+  // debt/GDP the gentler slope continues only if transition debt is covered by
+  // the part of the capitalisation fund NOT already committed to pensions in
+  // payment (previous year-end K − K_floor): debt backed by free assets keeps the
+  // credit; debt "backed" by pots owed to retirees does not (those euros cannot
+  // repay bondholders too), and at such gross levels markets price the rollover
+  // of gross debt. Without it the unfunded switch (« Capi pur ») kept the credit
+  // at 308 % of GDP. Net-debt evidence: Hadzi-Vaskov & Ricci (2016).
+  creditCeilingPct: 200,
   // Market-exclusion ceiling (was 20 %); beyond it the model is not applicable.
   r_d_cap: 0.15,
   // §3.8 GE penalty
@@ -682,6 +693,12 @@ export function runSimulation(config = {}) {
   // 'central' leaves the rp* fields as configured (DEFAULT_CONFIG or explicit
   // overrides); 'stress' imposes the stress slopes and threshold.
   const userConfig = calibration === 'stress' ? { ...config, ...PREMIUM_CALIBRATIONS.stress } : config;
+  // Read the own property (not ??): an explicit null would otherwise reach the core
+  // and silently remove the credit above any ratio.
+  const ceiling = Object.hasOwn(userConfig, 'creditCeilingPct') ? userConfig.creditCeilingPct : DEFAULT_CONFIG.creditCeilingPct;
+  if (!(typeof ceiling === 'number' && Number.isFinite(ceiling) && ceiling > 0)) {
+    throw new Error(`creditCeilingPct invalide : ${String(ceiling)}`);
+  }
   if (regime === 'noCredit') return runSimulationCore({ ...userConfig, _reformCredited: false });
   if (regime === 'credit') return runSimulationCore({ ...userConfig, _reformCredited: true });
   const base = { ...DEFAULT_CONFIG, ...userConfig };
@@ -792,6 +809,8 @@ function runSimulationCore(userConfig = {}) {
   // than the capitalisation fund (new borrowing covered by new assets).
   const reformRateCfg = { ...cfg, rpSlope1: cfg.rpSlopeReform, rpSlope2: cfg.rpSlopeReform, rpSlope3: cfg.rpSlopeReform };
   let prevDebtRatio = null, prevD = 0, prevK = 0;
+  // Previous year-end fund surplus over the reserve for pensions in payment.
+  let prevFreeFund = 0;
   for (let t = 0; t < cfg.N; t++) {
     const K_start_t = K_t;                  // snapshot before any this-year mutations
 
@@ -1056,7 +1075,9 @@ function runSimulationCore(userConfig = {}) {
     const debtRatio_t = (D_ext_t + D_t) / GDP_t * 100;                          // (33)
     // (34) Qualified reform (see runSimulation) AND this year's condition met:
     // gentler slope on every tier; otherwise the no-reform slope.
-    const premiumCredited_t = Boolean(cfg._reformCredited) && (
+    const premiumCredited_t = Boolean(cfg._reformCredited)
+      && (debtRatio_t <= cfg.creditCeilingPct || D_t <= prevFreeFund)
+      && (
       prevDebtRatio === null
       || debtRatio_t <= prevDebtRatio + 1e-9
       || (D_t - prevD) < (K_start_t - prevK)
@@ -1618,6 +1639,10 @@ function runSimulationCore(userConfig = {}) {
     pvLegacyCum     = pvLegacyCum     + pvLegacyExp_t;
     pvCapiPayoutCum = pvCapiPayoutCum + pvCapiPayout_t;                         // (60)
     cumDF_prev = cumDF_t;
+    // Fund surplus not committed to pensions in payment (K_floor_t unset → treat
+    // the whole fund as committed: no free assets).
+    const freeFund_t = Math.max(0, K_t - (Number.isFinite(K_floor_t) ? K_floor_t : K_t));
+    prevFreeFund = freeFund_t;
 
     rows.push({
       // identification
@@ -1654,7 +1679,7 @@ function runSimulationCore(userConfig = {}) {
       U_t, delta_U_t, units_sold, priceDiscount_t, P_eff_t, gain_t, hlmActive_t,
       H_t_proceeds,
       // §5.8 borrowing rate
-      GDP_t, D_ext_t, debtRatio_t, reformCredited: Boolean(cfg._reformCredited), premiumCredited_t, D_t_to_gdp_pct: GDP_t > 0 ? D_t / GDP_t * 100 : 0, r_d_t, debtInterest_t,
+      GDP_t, D_ext_t, debtRatio_t, reformCredited: Boolean(cfg._reformCredited), premiumCredited_t, freeFund_t, D_t_to_gdp_pct: GDP_t > 0 ? D_t / GDP_t * 100 : 0, r_d_t, debtInterest_t,
       // §5.9 waterfall
       fundReturn_t, abatement_t, nonEmplrNet_t, deficit_t, emplrAvail_t,
       emplrToLeg_t, emplrToCap_t, netFlow_t,

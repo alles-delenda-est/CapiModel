@@ -237,6 +237,37 @@ describe('premiumRegime — credible (funded reform or pension cuts) vs not cred
     expect(runSimulation(PRESETS.v1_finance.params).every(r => r.premiumCredited_t)).toBe(true);
   });
 
+  it('gross-debt ceiling: above 200 % the credit needs debt covered by the fund surplus not committed to pensions', () => {
+    // Unfunded switch (« Capi pur »): its fund is entirely committed to pensions in payment
+    // while its debt explodes, so it loses the credit beyond the ceiling.
+    const rows = runSimulation(PRESETS.pureCapi.params);
+    const above = rows.filter((r, i) => r.debtRatio_t > 200 && (rows[i - 1]?.freeFund_t ?? 0) < r.D_t);
+    expect(above.length).toBeGreaterThan(0);
+    expect(above.every(r => r.premiumCredited_t === false)).toBe(true);
+    // Debt backed by free fund assets keeps the credit above the ceiling (v1_default).
+    const base = runSimulation(PRESETS.v1_default.params);
+    const backed = base.filter((r, i) => r.debtRatio_t > 200 && r.D_t <= (base[i - 1]?.freeFund_t ?? 0));
+    expect(backed.length).toBeGreaterThan(0);
+    expect(backed.every(r => r.premiumCredited_t)).toBe(true);
+  });
+
+  it('the ceiling never binds below 200 %: Transition financée is unchanged without it', () => {
+    const fin = PRESETS.v1_finance.params;
+    const a = runSimulation(fin), b = runSimulation({ ...fin, creditCeilingPct: 1e9 });
+    for (let i = 0; i < a.length; i++) expect(a[i].D_t).toBeCloseTo(b[i].D_t, 9);
+  });
+
+  it('the ceiling restores « financing is the point »: Capi pur ends far above its no-ceiling path', () => {
+    const p = PRESETS.pureCapi.params;
+    expect(runSimulation(p).at(-1).D_t).toBeGreaterThan(runSimulation({ ...p, creditCeilingPct: 1e9 }).at(-1).D_t);
+  });
+
+  it('rejects an invalid creditCeilingPct', () => {
+    for (const bad of [0, -5, NaN, Infinity, '200', null]) {
+      expect(() => runSimulation({ creditCeilingPct: bad })).toThrow(/creditCeilingPct/);
+    }
+  });
+
   it('Chilean and Swedish modes count as reforms: the counterfactual switches them off', () => {
     const cf = buildCounterfactualParams({ ...DEFAULT_CONFIG, chileMode: true, swedenMode: true, leveragedInjection: 50 });
     expect([cf.chileMode, cf.swedenMode, cf.leveragedInjection]).toEqual([false, false, 0]);

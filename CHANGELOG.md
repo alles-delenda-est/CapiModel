@@ -37,7 +37,11 @@ Aligns the macro-financial base with budget_fr_sim_test and policyengine-fr
   of either setting throw. Also `rpSlopeReform`, `reformMaterialityPp`,
   `buildNoReformParams`, row fields `reformCredited` / `premiumCredited_t`. The credit is
   re-examined every year: it applies only if, over the previous year, debt grew
-  by less than GDP or by fewer euros than the capitalisation fund. Chilean and
+  by less than GDP or by fewer euros than the capitalisation fund, and — above
+  `creditCeilingPct` = 200 % of GDP — only if transition debt is covered by the
+  fund's surplus over the reserve for pensions in payment (new row field
+  `freeFund_t`). Without this ceiling the unfunded switch (« Capi pur ») kept the
+  credit at 308 % of GDP and repaid, once wage growth moves to COR central. Chilean and
   Swedish modes are reforms (switched off in the counterfactual). Expert-simulator
   switches « Réaction des marchés à la dette » (Centrale / Stress) and « Les
   marchés reconnaissent une réforme crédible ». `r_d_cap` 20 % → 15 %;

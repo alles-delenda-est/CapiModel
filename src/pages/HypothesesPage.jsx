@@ -281,6 +281,7 @@ export default function HypothesesPage() {
             <tr><td><strong>Centrale</strong> (défaut, littérature)</td><td>{C.rpThreshold1}&nbsp;% (niveau de départ)</td><td>{bp(C.rpSlope1)}&nbsp;pb/pt</td><td>{bp(C.rpSlopeReform)}&nbsp;pb/pt</td><td><Kind k="S" /></td></tr>
             <tr><td><strong>Stress</strong> (crise de confiance)</td><td>{S.rpThreshold1}&nbsp;%</td><td>{bp(S.rpSlope1)}&nbsp;pb/pt</td><td>{bp(S.rpSlopeReform)}&nbsp;pb/pt</td><td><Kind k="C" /></td></tr>
             <tr><td>Seuil de crédibilité</td><td colSpan={3}>dette moyenne inférieure d’au moins {d.reformMaterialityPp}&nbsp;points de PIB au statu quo</td><td><Kind k="C" /></td></tr>
+            <tr><td>Plafond du crédit</td><td colSpan={3}>au-delà de {d.creditCeilingPct}&nbsp;% du PIB, seulement si la dette de transition est couverte par la part du fonds non engagée pour les pensions en cours</td><td><Kind k="C" /></td></tr>
             <tr><td>r_d_cap</td><td colSpan={3}>{fmtPct(d.r_d_cap)}</td><td><Kind k="M" /></td></tr>
           </tbody>
         </table>
@@ -301,7 +302,10 @@ export default function HypothesesPage() {
           de PIB par rapport au statu quo, comparaison faite à politique seule (sans prime de part et d’autre). Elle n’est
           <em> pas crédible</em> dans le statu quo ou si elle n’est pas financée. Le crédit est réexaminé chaque année&nbsp;: il
           ne s’applique que si, l’année précédente, la dette a progressé moins vite que le PIB ou de moins d’euros que le
-          fonds (nouvel emprunt couvert par de nouveaux actifs). La pente réduite reflète le bas de la fourchette de la
+          fonds (nouvel emprunt couvert par de nouveaux actifs) et, au-delà de {d.creditCeilingPct}&nbsp;% du PIB, si la dette de
+          transition reste couverte par la part du fonds qui n’est pas déjà engagée pour payer les pensions en cours&nbsp;:
+          l’épargne due aux retraités ne peut pas aussi rembourser les créanciers, et à ce niveau les marchés regardent le
+          refinancement de la dette brute. La pente réduite reflète le bas de la fourchette de la
           littérature&nbsp;: les marchés regardent largement à travers une dette adossée à des actifs liquides ou à des
           engagements de retraite réduits (dette nette&nbsp;: Hadzi-Vaskov et Ricci 2016&nbsp;; règles budgétaires crédibles&nbsp;:
           Iara et Wolff 2014).
