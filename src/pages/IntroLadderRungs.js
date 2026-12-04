@@ -115,7 +115,7 @@ export const LADDER_RUNGS = [
     label: 'Rééquilibrage Équinoxe',
     short: 'Équinoxe',
     headline: 'On rééquilibre : moins de pression sur le budget général',
-    summary: "Le rééquilibrage proposé par Équinoxe réduit progressivement les retraites élevées, supprime l'abattement de 10 %, et restaure la CSG/CRDS à taux plein, sans toucher aux petites retraites. Cela réduit le trou annuel et repousse nettement l'échéance — mais ne l'annule pas : les retraites restent structurellement dépendantes des transferts du budget général et de la démographie, et la dette (héritée + nouvelle) continue de s'accumuler jusqu'au mur : dans le modèle, la restructuration forcée intervient vers 2072, contre ~2059 sans réforme. Une douzaine d'années gagnées — précieuses — mais pas un retour à l'équilibre.",
+    summary: "Le rééquilibrage proposé par Équinoxe réduit progressivement les retraites élevées, supprime l'abattement de 10 %, et restaure la CSG/CRDS à taux plein, sans toucher aux petites retraites. Cela réduit le trou annuel et repousse nettement l'échéance — mais ne l'annule pas : les retraites restent structurellement dépendantes des transferts du budget général et de la démographie, et la dette (héritée + nouvelle) continue de s'accumuler jusqu'au mur : dans le modèle, la restructuration forcée intervient vers 2069, contre ~2057 sans réforme. Une douzaine d'années gagnées — précieuses — mais pas un retour à l'équilibre.",
     closestPreset: 'equinoxeOnly',
     color: '#e9c53d',
     greekCollapse: REFORMS.equinoxe.greekCollapse,
@@ -225,9 +225,9 @@ export const MECHANISMS = {
     tagline: 'Comment ça marche, concrètement, pour vous',
     points: [
       { k: 'Le véhicule', v: "Identique au Mode Chilien pour vous : un compte de capitalisation individuel, cotisations intégralement investies à votre nom, droits acquis convertis en obligations de reconnaissance indexées sur l'inflation." },
-      { k: 'Ce qui change', v: "La différence est au niveau de l'État, pas du vôtre. La dette de transition est affichée honnêtement comme dette publique (pic ~1 200 Md€ vers 2047) plutôt que cachée." },
+      { k: 'Ce qui change', v: "La différence est au niveau de l'État, pas du vôtre. La dette de transition est affichée honnêtement comme dette publique (pic ~2 100 Md€ vers 2068) plutôt que cachée." },
       { k: 'Comment la dette est remboursée', v: "Par un prélèvement de 2,5 %/an sur le fonds capitalisé, pris sur la croissance du fonds de capitalisation ainsi créé et jamais sur la santé, l'éducation, et la justice, au-delà du plancher de solvabilité. Concrètement : on ne ponctionne que le surplus de performance, jamais le capital nécessaire à votre pension." },
-      { k: 'Votre pension', v: "Elle n'est jamais amputée. La dette est soldée vers 2060 et le fonds reste autonome ensuite, jusqu'à la fin de l'horizon." },
+      { k: 'Votre pension', v: "Elle n'est jamais amputée. La dette est soldée vers 2078 et le fonds reste autonome ensuite, jusqu'à la fin de l'horizon." },
     ],
   },
   capi_pur: {
