@@ -2198,12 +2198,37 @@ describe('PR #24 Sweden mode — NDC + Automatic Balance Mechanism', () => {
     }
   });
 
-  it('swedenMode + ABM: abmFactor_t bounded by [swedenABMFloor, 1] every period', () => {
+  it('swedenMode + ABM: abmFactor_t in (0, 1] every period, no floor parameter any more', () => {
     const rows = runSimulation(SWEDEN_CFG);
+    expect(DEFAULT_CONFIG.swedenABMFloor).toBeUndefined();
+    expect(DEFAULT_CONFIG.swedenABMDamping).toBeCloseTo(1 / 3, 15);
     for (const r of rows) {
-      expect(r.abmFactor_t, `t=${r.t}`).toBeGreaterThanOrEqual(SWEDEN_CFG.swedenABMFloor - 1e-12);
+      expect(r.abmFactor_t, `t=${r.t}`).toBeGreaterThan(0);
       expect(r.abmFactor_t, `t=${r.t}`).toBeLessThanOrEqual(1 + 1e-12);
     }
+  });
+
+  it('swedenMode + ABM: out-of-range damping is clamped (no negative or NaN index)', () => {
+    for (const d of [5, -1, 1, 0]) {
+      for (const r of runSimulation({ ...SWEDEN_CFG, swedenABMDamping: d })) {
+        expect(Number.isFinite(r.abmFactor_t), `damping ${d} t=${r.t}`).toBe(true);
+        expect(r.abmFactor_t).toBeGreaterThan(0);
+        expect(r.abmFactor_t).toBeLessThanOrEqual(1 + 1e-12);
+      }
+    }
+  });
+
+  it('swedenMode + ABM: damped like Sweden — at most 1/3 of an imbalance per year, so no year cuts more than 1/3', () => {
+    // index_t = index_{t-1} × (1 + (BR − 1)/3) with BR ≥ 0  ⇒  index_t ≥ (2/3) × index_{t-1}
+    const rows = runSimulation(SWEDEN_CFG);
+    for (let i = 1; i < rows.length; i++) {
+      expect(rows[i].abmFactor_t, `t=${i}`).toBeGreaterThanOrEqual((2 / 3) * rows[i - 1].abmFactor_t - 1e-12);
+    }
+    // undamped (damping = 1) reaches a deeper first-year cut than the damped default
+    const undamped = runSimulation({ ...SWEDEN_CFG, swedenABMDamping: 1 });
+    const firstCut = (rs) => rs.find(r => r.abmFactor_t < 0.999);
+    const fd = firstCut(rows), fu = firstCut(undamped);
+    if (fd && fu && fd.t === fu.t) expect(fu.abmFactor_t).toBeLessThan(fd.abmFactor_t);
   });
 
   it('swedenMode + ABM: PAYG never borrows in deficit (D_t never grows from PAYG)', () => {

@@ -247,16 +247,25 @@ export const DEFAULT_CONFIG = {
   // §5.13a Canonical reform modes (PR #21 — engine flags; PR #24 — Sweden logic).
   chileMode: false,    // recognition bonds for pre-reform PAYG contributions (indexed to French inflation)
   swedenMode: false,   // NDC PAYG with Automatic Balance Mechanism + small funded pillar
-  // §5.16 Swedish mode (PR #24) — calibrated against Inkomstpension + Premiepension.
-  // Sweden splits 18.5% total contributions as 16% NDC + 2.5% PPM = 13.5% to funded.
-  // For France's ~28% total rate, 4% wages ≈ 14% of contributions to capi.
-  // swedenCapiRate: fraction of WAGES (not contributions) routed to capi pillar.
+  // §5.16 « Modèle suédois (NDC + capitalisation obligatoire) » — Inkomstpension +
+  // Premiepension. Sweden: 18.5 % of the pension base = 16 pts NDC + 2.5 pts funded,
+  // i.e. 13.5 % of total contributions go to the funded pillar.
+  // swedenCapiRate: fraction of WAGES routed to the funded pillar. 4 % of wages =
+  // 14.4 % of France's ~27.8 % total payroll rate (≈ Sweden's 13.5 % share); the
+  // slice is taken from employee contributions only, where it is ≈ 35 % of tau_s.
+  // Matching Sweden's 2.5 pts of wages instead would be swedenCapiRate = 0.025.
   // Slider range 0.01–0.06 in UI; >tau_s would draw from employer side (capped).
   swedenCapiRate: 0.04,
-  // ABM: automatic indexation/benefit haircut when PAYG resources < outflows.
-  // Floor caps the haircut so pensions never fall below `swedenABMFloor × pre-cut`.
+  // ABM (Swedish « bromsen »): when PAYG resources fall short of outflows, a
+  // cumulative balance index cuts indexation. Like Sweden's damped balance ratio
+  // (« dämpat balanstal », in force since the 2009–2010 smoothing), only
+  // `swedenABMDamping` (1/3) of each year's imbalance is applied; the index
+  // catches up (never above 1) when resources exceed outflows. No floor — Sweden
+  // has none (was a 50 % floor; cross-repo audit §3.1 e, Gemini 4 Neon review).
+  // Simplification (disclosed): pensions in payment stay CPI-indexed (iota);
+  // Sweden indexes them on average-wage growth minus a 1.6 pt norm.
   swedenABM: true,
-  swedenABMFloor: 0.50,
+  swedenABMDamping: 1 / 3,
 
   // §5.X Leveraged injection (PR pure-capi): state borrows this amount each year
   // and invests it directly in the capi fund. Adds symmetrically to D_t and K inflow.
@@ -678,6 +687,8 @@ export function runSimulation(userConfig = {}) {
   // diversion deficit. Result: D_t runs away exponentially against the r_d
   // cap. Force the legacy waterfall whenever chileMode is on; preserve the
   // user's cashFlowMode choice for non-chile runs.
+  // §5.16 Swedish ABM cumulative balance index (≤ 1), persisted across years.
+  let abmIndex = 1;
   for (let t = 0; t < cfg.N; t++) {
     const K_start_t = K_t;                  // snapshot before any this-year mutations
 
@@ -755,10 +766,9 @@ export function runSimulation(userConfig = {}) {
     // rest of the engine is unchanged. Capped at 1 if swedenCapiRate > tau_s.
     //
     // Calibration note: with default swedenCapiRate=0.04 and tau_s≈0.1131, sigma_capi
-    // ≈ 35% of employee contributions route to the funded pillar. Sweden's actual PPM
-    // is ~13.5% (2.5/18.5). The higher French value reflects the smaller payroll base
-    // (tau_s vs Sweden's 18.5%) and stronger funded-pillar ambition; users can lower
-    // swedenCapiRate to mirror Sweden's split more closely.
+    // ≈ 35 % of EMPLOYEE contributions route to the funded pillar — but 0.04 / 0.278 ≈
+    // 14.4 % of TOTAL contributions, close to Sweden's 13.5 % (2.5 / 18.5). In wage
+    // terms Sweden's PPM is 2.5 % of the pension base (swedenCapiRate = 0.025).
     const sigma_capi_t = cfg.chileMode
       ? 1
       : cfg.swedenMode
@@ -984,9 +994,10 @@ export function runSimulation(userConfig = {}) {
 
     // §5.9b §5.16 Automatic Balance Mechanism (Sweden NDC) — PR #24.
     // Inspired by the Inkomstpension "balansindex": if projected outflows exceed
-    // available PAYG resources, indexation is haircut proportionally so the
-    // system stays solvent without borrowing. Floor capped at swedenABMFloor
-    // (default 0.5) to avoid degenerate near-zero pension outcomes.
+    // available PAYG resources, a cumulative balance index cuts indexation,
+    // damped to 1/3 of each year's imbalance (Sweden's « dämpat balanstal »), with
+    // catch-up to 1 when resources recover. No floor; the lag is bridged by a small
+    // buffer borrowing (the role of Sweden's AP funds).
     //
     // Resource base is STRICTLY PAYG contributions (employee PAYG + employer
     // available). Excludes fund return, HLM proceeds, abatement, CSG, and fiscal
@@ -1006,9 +1017,17 @@ export function runSimulation(userConfig = {}) {
     let abmCut_t = 0;
     if (cfg.swedenMode && cfg.swedenABM && totalLegacyOutflow_t > 1e-9) {
       const paygResources_t = C_s_payg_t + emplrAvail_t;
-      if (totalLegacyOutflow_t > paygResources_t) {
-        const rawRatio = paygResources_t / totalLegacyOutflow_t;
-        abmFactor_t = Math.max(cfg.swedenABMFloor ?? 0.5, rawRatio);
+      // Balance ratio against what the system pays at the current index; apply
+      // only `swedenABMDamping` of the gap (Sweden: 1 + (BR − 1)/3). Brake when
+      // BR < 1; catch-up when BR > 1 while the index is below 1.
+      const balanceRatio = paygResources_t / (totalLegacyOutflow_t * abmIndex);
+      if (balanceRatio < 1 || abmIndex < 1) {
+        // Clamped to [0, 1]: > 1 would overshoot and could drive the index ≤ 0.
+        const damping = Math.min(1, Math.max(0, cfg.swedenABMDamping ?? 1 / 3));
+        abmIndex = Math.min(1, Math.max(1e-6, abmIndex * (1 + (balanceRatio - 1) * damping)));
+      }
+      if (abmIndex < 1) {
+        abmFactor_t = abmIndex;
         abmCut_t = totalLegacyOutflow_t * (1 - abmFactor_t);
         legacyExp_t *= abmFactor_t;
         transitionalPaygExp_t *= abmFactor_t;
