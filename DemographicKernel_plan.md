@@ -15,7 +15,7 @@
 | 5 | UI — Démographie panel (mode radio, COR scenario dropdown, Tier-B mortality-mix slider) | ✅ Done |
 | 6 | Tests + fixtures — structural + per-cohort-mask tests; `v2.0-actuarial-cor-central-trace.json` | ✅ Done |
 | §6.5 | Per-cohort population mask for `legacyShareAvg_t` | ✅ Done (actuarial mode only; parametric stays held-flat) |
-| §9.5 | Monte Carlo scenario alignment | ⛔ N/A — the active root build has no Monte Carlo module (`monte-carlo-worker.js` exists only in the legacy `app/` build, which is not used) |
+| §9.5 | Monte Carlo scenario alignment | ⛔ N/A — the active root build has no Monte Carlo module (`monte-carlo-worker.js` existed only in the legacy `app/` build, removed on 4 Dec 2026) |
 
 `demoMode` defaults to `'parametric'`; actuarial mode is opt-in until the placeholder demographic tables are replaced with primary-source data.
 
