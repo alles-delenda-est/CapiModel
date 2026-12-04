@@ -59,7 +59,7 @@ describe('IntroPage data contract — v1_finance preset (financed base case)', (
     it('r_c = 4.5 % real (matches risk-panel prose)', () => {
       expect(params.r_c).toBe(0.045);
     });
-    it('w_r = 0.4 % real', () => expect(params.w_r).toBe(0.004));
+    it('w_r = 0.7 % real (COR central)', () => expect(params.w_r).toBe(0.007));
     it('rho = 5 %/yr (matches HLM risk-panel prose)', () => {
       expect(params.rho).toBe(0.05);
     });
@@ -89,12 +89,12 @@ describe('IntroPage data contract — v1_finance preset (financed base case)', (
       expect(kpis.peakDebtYear).toBeLessThanOrEqual(2096);
     });
 
-    it('peakDebtYear under v1_finance is 2068', () => {
-      expect(kpis.peakDebtYear).toBe(2068);
+    it('peakDebtYear under v1_finance is 2048', () => {
+      expect(kpis.peakDebtYear).toBe(2048);
     });
 
-    it('debtFreeYear (gold ReferenceLine) = 2078 — the financed reform clears its debt', () => {
-      expect(kpis.debtFreeYear).toBe(2078);
+    it('debtFreeYear (gold ReferenceLine) = 2071 — the financed reform clears its debt', () => {
+      expect(kpis.debtFreeYear).toBe(2071);
     });
 
     it('every chart row has a finite D_t', () => {
@@ -118,24 +118,24 @@ describe('IntroPage data contract — v1_finance preset (financed base case)', (
       }
     });
 
-    it('Dette pic ≈ 2 086 Md€ (±0.5 %)', () => {
-      expectClose(kpis.peakDebt, 2085.8);
+    it('Dette pic ≈ 1 260 Md€ (±0.5 %)', () => {
+      expectClose(kpis.peakDebt, 1260.2);
     });
 
-    it('Intérêts cumulés ≈ 2 876 Md€ (±0.5 %)', () => {
-      expectClose(kpis.totalInterest, 2876.0);
+    it('Intérêts cumulés ≈ 1 671 Md€ (±0.5 %)', () => {
+      expectClose(kpis.totalInterest, 1671.0);
     });
 
-    it('Pot capi (fin) nominal ≈ 80 590 Md€ (±0.5 %)', () => {
-      expectClose(kpis.finalCapi, 80589.9);
+    it('Pot capi (fin) nominal ≈ 107 048 Md€ (±0.5 %)', () => {
+      expectClose(kpis.finalCapi, 107047.9);
     });
 
-    it('Pot capi (fin) real (2027 €) ≈ 20 553 Md€ (±0.5 %)', () => {
-      expectClose(kpis.finalCapiReal, 20552.7);
+    it('Pot capi (fin) real (2027 €) ≈ 27 300 Md€ (±0.5 %)', () => {
+      expectClose(kpis.finalCapiReal, 27300.2);
     });
 
-    it('Spread minimum ≈ +2.2 % (sign is OK → is-ok class)', () => {
-      expectClose(kpis.minSpread, 0.0223, 0.02);
+    it('Spread minimum ≈ +2.25 % (sign is OK → is-ok class)', () => {
+      expectClose(kpis.minSpread, 0.0225, 0.02);
       expect(kpis.minSpread).toBeGreaterThan(0);
     });
 
@@ -170,16 +170,16 @@ describe('IntroPage data contract — v1_finance preset (financed base case)', (
     // absolute level is highly sensitive to inputs. The robust guards are the
     // order-of-magnitude invariants below (≫ reform peak; ratio large); this
     // exact pin just tracks the current base.
-    it('counterfactual final D_t ≈ 578 245 Md€ (±0.5 %)', () => {
-      expectClose(cfFinalDebt, 578245.4);
+    it('counterfactual final D_t ≈ 143 661 Md€ (±0.5 %)', () => {
+      expectClose(cfFinalDebt, 143661.3);
     });
 
     it('counterfactual final D_t materially exceeds the reform peak (page narrative)', () => {
       expect(cfFinalDebt).toBeGreaterThan(kpis.peakDebt * 10);
     });
 
-    it('cfRatio (displayed ×N multiplier) ≈ 277', () => {
-      expect(cfRatio).toBe(277);
+    it('cfRatio (displayed ×N multiplier) ≈ 114', () => {
+      expect(cfRatio).toBe(114);
     });
 
     it('cfRatio is large (≥ 50) so the rhetorical footnote stays meaningful', () => {

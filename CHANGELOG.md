@@ -47,8 +47,18 @@ Aligns the macro-financial base with budget_fr_sim_test and policyengine-fr
   switches « Réaction des marchés à la dette » (Centrale / Stress) and « Les
   marchés reconnaissent une réforme crédible ». `r_d_cap` 20 % → 15 %;
   collapse-overlay trigger tied to `r_d_cap − 50 bp`.
-- **Real wage growth** `w_r` stays 0.4 % (COR low-productivity variant), now
-  documented as the shared default.
+- **Real wage growth** `w_r` 0.4 % → **0.7 %** (COR central scenario, June 2026;
+  the same central path as budget_fr_sim_test). The COR low-productivity variant
+  (0.4 %) is a named condition: « Productivité basse » in the expert simulator
+  (`CONDITIONS.cor_low`, deep-linkable) and « Productivité basse (COR 0,4 %) » in
+  the simplified view (`MACRO_CONDITIONS.cor_bas`). Patrick reversed the same-day
+  0.4 % choice: a below-central productivity default widens the gap between
+  funded returns and the pay-as-you-go return, which flatters the case for
+  capitalisation.
+  Effect (central premium): « Transition financée » / « Chili financé » peak
+  ≈ 1 260 Md€ in 2048, debt-free 2071; Équinoxe alone reaches forced
+  restructuring ~2090 instead of ~2069; no reform ~2064 instead of ~2057; the
+  unfunded switch still ends far above no reform (thanks to the credit ceiling).
 
 Effect (central calibration): « Transition financée » peak 1 272 → 2 086 Md€,
 debt-free 2074 → 2078 (stress calibration: 2 003 Md€, 2077 — it peaks at 146 %,

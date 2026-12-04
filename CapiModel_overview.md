@@ -146,7 +146,7 @@ The Simulateur UI includes a **Modes canoniques** panel with three toggle groups
 | Annuity discount rate | `r_f_annuity` | 1.5 % real | French OATi-equivalent inflation-linked sovereign rate, used to price the guaranteed annuity floor. This is a **liability discount rate**, not an expected return. |
 | Sovereign borrowing rate | `r_d(t)` | 4.0 % base (nominal) | Long-run marginal rate on new long-term debt (EC long-run anchor); endogenous premium on combined debt/GDP. |
 | Inflation | `π` | 2 % | Used for Fisher conversions and benefit indexation. |
-| Wage growth | `w_r` | 0.4 % **real** | Real wage growth; converted to nominal for contributions. |
+| Wage growth | `w_r` | 0.7 % **real** | Real wage growth = productivity; COR central scenario (June 2026). COR low variant 0.4 % available as the « Productivité basse » condition. Converted to nominal for contributions. |
 
 A 4.5 % real expected return on a long-horizon public fund is defensible as a diversified-equity-heavy projection but is sensitive to return sequencing. Two scenarios with the same 70-year average return can have very different solvency outcomes if poor returns occur early in the transition (sequence risk). Stochastic return analysis is a v2.1 priority (see roadmap).
 

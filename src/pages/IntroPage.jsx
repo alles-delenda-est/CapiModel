@@ -853,8 +853,9 @@ export default function IntroPage({ navigateTo }) {
             </p>
             <p className="cc-cadrage-traj-note">
               Hypothèses macro centrales : inflation 2 %/an, démographie COR,
-              salaires réels +0,4 %/an (la variante <em>prudente</em> du COR ; son
-              scénario central, contre toute évidence, retient 0,7 %). Ces montants sont des projections
+              salaires réels +0,7 %/an (le scénario central du COR ; sa
+              variante basse, à 0,4 %, est proposée comme condition « Productivité
+              basse »). Ces montants sont des projections
               sous ce scénario — sensibles aux hypothèses, en premier lieu la
               productivité — et non des prévisions. Au-delà de {cadrage.year2050},
               l'horizon devient trop incertain pour des chiffres précis : on cadre
