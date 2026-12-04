@@ -121,7 +121,7 @@ export const LADDER_RUNGS = [
   {
     id: 'suede',
     num: 3,
-    label: 'Mode Suédois',
+    label: 'Modèle suédois (NDC + capitalisation obligatoire)',
     short: 'Suède',
     headline: 'Suède : équilibrage automatique + petit pilier capi',
     summary: [
