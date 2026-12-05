@@ -61,7 +61,7 @@ The model boundary is the **pension-system cash balance**: it covers pension exp
   2. *IR-deduction abolition* — 5 Md€/yr at t = 0, decays with cohort size.
   3. *CSG/CRDS restoration* — 5 Md€/yr at t = 0, grows with retiree index (all retirees including capi).
 - **Retirement age** — two modes: `fixed` (default: 64) or `indexed` (rises by half the gain in life expectancy at 65, mirroring Swedish NDC). Hard floor 60, ceiling 70.
-- **Residual deficits** are covered by sovereign borrowing at the endogenous rate `r_d(t)`, with a linear premium on combined debt/GDP (central: +3 bp per point above the 2027 starting ratio, +1 bp with a credible reform; stress: +25 / +5 bp above 150 %), capped at 15 %. This function is a **reduced-form heuristic** for fiscal-stress pricing, not a sovereign-debt model. Sovereign crises are nonlinear; the smooth cap is a conservative bound.
+- **Residual deficits** are covered by sovereign borrowing at the endogenous rate `r_d(t)`, with a linear premium on combined debt/GDP (central: +3 bp per point above the 2027 starting ratio of 119 %, +1 bp with a credible reform; stress: +25 / +5 bp above 150 %), capped at 15 %. This function is a **reduced-form heuristic** for fiscal-stress pricing, not a sovereign-debt model. Sovereign crises are nonlinear; the smooth cap is a conservative bound.
 
 ---
 
@@ -188,10 +188,13 @@ A 4.5 % real expected return on a long-horizon public fund is defensible as a di
 > declines, and is never repaid within the horizon.
 >
 > **That result rests on markets crediting the reform.** `v1_default` is
-> classed as a credible, funded reform because its transition debt is covered
-> by the capitalisation fund — mostly workers' accumulating pots, which the
-> 200 % credit ceiling still counts as free assets (an open question, see
-> PR #65). Without the credit, or under the stress calibration, the same preset
+> classed as credible because it lowers average debt/GDP by more than 10
+> points against the no-reform counterfactual (`reformMaterialityPp`). The
+> credit then applies year by year while debt grows more slowly than GDP or
+> by fewer euros than the fund. Above the 200 % ceiling (2051–2077 here) it is
+> kept only because the transition debt is covered by the fund's free
+> assets, which are mostly workers' accumulating pots (whether those should
+> count is an open question, see PR #65). Without the credit, or under the stress calibration, the same preset
 > spirals again (sensitivity table below). Only the financed variant
 > (`v1_finance`, "Transition financée") is solvent under every calibration
 > tested, which is why the public-facing pedagogy remains based on it.
@@ -228,7 +231,7 @@ All values come from the live engine at the head of PR #67, via `node scripts/in
 | `v1_finance` | 1 260 (2048) | 144 % (2034) | 2071 | 1 671 | 107 048 | +2.25 % | Solvent: the financed base case |
 | `v1_optimiste` | 6 536 (2061) | 193 % (2058) | never | 12 620 | 189 494 | +2.26 % | Bounded deficit, tail not cleared |
 | `v1_stress` | 6 079 764 (2096) | ≫ 1 000 % | never | 6 092 940 | 63 808 | −10.50 % | Catastrophic (beyond model validity) |
-| `equinoxeOnly` | 127 045 (2096) | ≫ 1 000 % | never | 122 767 | 0 | −8.50 % | Catastrophic (pedagogical) |
+| `equinoxeOnly` | 127 045 (2096) | 784 % (2096) | never | 122 767 | 0 | −8.50 % | Catastrophic (pedagogical) |
 | `labourHousingOnly` | 32 363 (2096) | 319 % (2079) | never | 56 214 | 123 912 | +0.50 % | Insolvent at horizon: debt still rising (177 % of GDP in 2096) |
 | `equinoxeAndLabour` | 901 (2079) | 127 % (2077) | 2090 | 768 | 0 | +2.26 % | Solvent, late: small deficit cleared in 2090 |
 | `pureCapi` | 1 313 391 (2096) | ≫ 1 000 % | never | 1 351 417 | 49 093 | −8.50 % | Catastrophic |

@@ -79,8 +79,8 @@ console.table({
   rd_max_pct: (peakRdRow.r_d_t ?? 0) * 100,
   S0_total_t0: results[0].S0_total,
   csgcrds_t0: results[0].S0_csg ?? results[0].csgRevenue_t,
-  peakCombinedDebt: peakCombined.v,
-  peakCombinedYear: peakCombined.year,
+  peakCombinedDebt_nominal_Md: peakCombined.v,
+  peakCombinedDebt_nominal_year: peakCombined.year,
   capiAssetShare_Y69: last.capiAssetShare_t,
   totalCapiShortfall: kpis.totalCapiShortfall,
 })
@@ -104,7 +104,6 @@ const summary = Object.entries(PRESETS).map(([name, preset]) => {
   }
 })
 console.table(summary)
-
 
 // Peak combined public debt (D_ext + D) as % of GDP, per preset (overview "Peak debt/GDP")
 console.log('\n=== Peak combined debt/GDP per preset ===')
