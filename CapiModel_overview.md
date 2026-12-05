@@ -61,7 +61,7 @@ The model boundary is the **pension-system cash balance**: it covers pension exp
   2. *IR-deduction abolition* — 5 Md€/yr at t = 0, decays with cohort size.
   3. *CSG/CRDS restoration* — 5 Md€/yr at t = 0, grows with retiree index (all retirees including capi).
 - **Retirement age** — two modes: `fixed` (default: 64) or `indexed` (rises by half the gain in life expectancy at 65, mirroring Swedish NDC). Hard floor 60, ceiling 70.
-- **Residual deficits** are covered by sovereign borrowing at the endogenous rate `r_d(t)`, with a linear premium on combined debt/GDP (central: +3 bp per point above the 2027 starting ratio, +1 bp with a credible reform; stress: +25 / +5 bp above 150 %), capped at 15 %. This function is a **reduced-form heuristic** for fiscal-stress pricing, not a sovereign-debt model. Sovereign crises are nonlinear; the smooth cap is a conservative bound.
+- **Residual deficits** are covered by sovereign borrowing at the endogenous rate `r_d(t)`, with a linear premium on combined debt/GDP (central: +3 bp per point above the 2027 starting ratio of 119 %, +1 bp with a credible reform; stress: +25 / +5 bp above 150 %), capped at 15 %. This function is a **reduced-form heuristic** for fiscal-stress pricing, not a sovereign-debt model. Sovereign crises are nonlinear; the smooth cap is a conservative bound.
 
 ---
 
@@ -169,67 +169,95 @@ A 4.5 % real expected return on a long-horizon public fund is defensible as a di
 - **Introduction page** (`#/intro`) — Direction-D landing aimed at general-public readers: hero, read-only sidebar of central-scenario parameters, debt-trajectory chart with peak-debt marker, 4-cell KPI strip (peak debt, cumulative interest, final capi pot in real €, minimum spread), `Approfondir` row linking to the deeper pages, four cardinal virtues and four major risks. All KPI and chart values are computed live from `runSimulation(PRESETS.v1_default.params)` and `extractKPIs` — the page does not embed pre-computed numbers, so engine drift surfaces immediately. See `tests/introPage-data.test.js` for the contract.
 - **Simplified view** (`#/simple`) — 3 scenarios, 5 sliders, narrative cards for lay audiences.
 - **Hypotheses page** (`#/hypotheses`) — every §3 parameter with default, kind, and rationale.
-- **359 tests** — unit invariants, fiscal-transfer invariants, recognition bond invariants (coupon service + issuance), reference-trace regression against `tests/fixtures/v1.1-default-trace.json`, and 1000-config property-based suite (all passing).
+- **374 tests** — unit invariants, fiscal-transfer invariants, recognition bond invariants (coupon service + issuance), reference-trace regression against `tests/fixtures/v1.1-default-trace.json`, and 1000-config property-based suite (all passing).
 
 ---
 
 ## Default scenario results (`v1_default` preset, v2.1 balanced cascade, `fiscalTransferMode: 'none'`)
 
-> **June-2026 recalibration ("PR B") — read this first.** Re-anchoring the
-> demographic tables on the INSEE-2026 / COR-RA2026 vintages (working-age
-> population 42.6M → 37.2M by horizon end; retirees rising to 22.3M) flipped
-> this model's headline result. Before PR B, the minimal balanced cascade
-> (`v1_default`) showed a *manageable* transition deficit (peak ≈ 7 573 Md€
-> in 2064, declining thereafter). Under the 2026-vintage demographics the
-> same preset is an **unambiguous debt spiral**: debt never declines, the
-> endogenous borrowing rate pins at its 20 % cap, and carry inverts
-> (min spread −13.5 %). The honest headline is now: *an unfinanced switch is
-> a debt spiral; only the financed variant (`v1_finance`, "Transition
-> financée") survives* — which is why the public-facing pedagogy is based on
-> `v1_finance`. Earlier revisions of this document reported the pre-PR-B
-> numbers while claiming they were live at HEAD; the tables below are
-> regenerated from the live engine.
+> **December-2026 recalibration — read this first.** Two calibration PRs
+> changed this model's headline again: #65 (base rate 4.0 %; sovereign premium
+> calibrated on the literature — +3 bp per point of debt/GDP above 119 % when
+> the reform is not credible, +1 bp when it is — capped at 15 %; credit
+> ceiling above 200 % of GDP) and #67 (real wage growth 0.7 %, the COR central
+> scenario). Under the June-2026 demographics ("PR B") with the old premium
+> rule, the minimal balanced cascade (`v1_default`) was a debt spiral (peak =
+> final `D_t` ≈ 164 000 Md€, rate pinned at a 20 % cap). Under the central
+> calibration it is a **bounded but uncleared deficit**: transition debt peaks
+> at 9 545 Md€ in 2068 (combined public debt 234 % of GDP in 2063), then
+> declines, and is never repaid within the horizon.
+>
+> **That result rests on markets crediting the reform.** `v1_default` is
+> classed as credible because it lowers average debt/GDP by more than 10
+> points against the no-reform counterfactual (`reformMaterialityPp`). The
+> credit then applies year by year while debt grows more slowly than GDP or
+> by fewer euros than the fund. Above the 200 % ceiling (2051–2077 here) it is
+> kept only because the transition debt is covered by the fund's free
+> assets, which are mostly workers' accumulating pots (whether those should
+> count is an open question, see PR #65). Without the credit, or under the stress calibration, the same preset
+> spirals again (sensitivity table below). Only the financed variant
+> (`v1_finance`, "Transition financée") is solvent under every calibration
+> tested, which is why the public-facing pedagogy remains based on it.
 
-Under the UI default — balanced cascade *without* fiscal transfers — the model now surfaces a debt spiral: `D_t` grows monotonically to the horizon end, with the borrowing rate pinned at the 20 % cap for decades. All values from the live engine at current `HEAD`; reproducible via `node scripts/intropage-snapshot.mjs`.
+All values come from the live engine at the head of PR #67 (`cal/wage-growth-cor-central`). Reproduce them with `node scripts/intropage-snapshot.mjs`.
 
 | KPI | Value | Notes |
 |---|---|---|
-| Peak sovereign transition debt | **164 355 Md€** (2096) | Peak = horizon end: the debt never declines |
-| Debt-free year (transition) | **never** | Debt spiral — see PR B note above |
-| Final transition debt `D_t[69]` | **164 355 Md€** | ≈ 1 045 % of GDP — far beyond model validity |
-| Cumulative interest cost (70 yr) | **185 802 Md€** | Endogenous rate pinned at the 20 % cap |
-| Capitalisation pot, nominal, Y69 | **106 455 Md€** | `K_t[69]` |
-| Capitalisation pot, real (2027 €), Y69 | **27 149 Md€** | `K_t[69] / (1+π)^69` |
+| Peak sovereign transition debt | **9 545 Md€** (2068) | 109 % of that year's GDP; declines thereafter |
+| Peak combined debt `D_ext + D` | **234 % of GDP** (2063) | Above the 200 % ceiling; the credit is kept because the fund (workers' pots included) covers the transition debt |
+| Debt-free year (transition) | **never** | Debt falls but is not repaid by 2096 |
+| Final transition debt `D_t[69]` | **6 897 Md€** | ≈ 38 % of 2096 GDP |
+| Cumulative interest cost (70 yr) | **20 211 Md€** | |
+| Capitalisation pot, nominal, Y69 | **135 656 Md€** | `K_t[69]` |
+| Capitalisation pot, real (2027 €), Y69 | **34 596 Md€** | `K_t[69] / (1+π)^69` |
 | Final legacy fund balance | **1 360 Md€** | `F_t[69]` |
-| Cumulative capi state guarantee calls | **0 Md€** | `CK_t[69]` — floor structurally covered |
-| Sovereign rate range | **3.50 % → 20.00 %** | Endogenous premium hits the hard cap |
+| Cumulative capi state guarantee calls | **0 Md€** | `CK_t[69]`: floor structurally covered |
+| Sovereign rate range | **4.00 % → 5.15 %** | Base rate plus the credited (+1 bp/pt) premium; the 15 % cap is never reached |
 | Équinoxe aggregate effect at t=0 | **27.68 Md€/yr** | `S0_total` pre-phasing |
-| Peak combined debt `D_ext + D` | **182 087 Md€** (2096) | Transition debt now dominates the background stock |
-| `capiAssetShare_t` at Y69 | **0.242** | Accounting identity (contributions/K_t) |
-| Minimum spread `σ_t` | **−13.50 %** | Carry inverts: borrowing cost far exceeds portfolio return |
+| `capiAssetShare_t` at Y69 | **0.316** | Accounting identity (contributions/K_t) |
+| Minimum spread `σ_t` | **+1.35 %** | Carry stays positive: the portfolio return exceeds the borrowing cost throughout |
 
-*The solvent base case is `v1_finance` ("Transition financée"): peak `D_t` 1 272 Md€ (2065), debt-free 2074, min spread +3.00 % — see the preset summary below.*
-
-*Note for users comparing prior versions of this document:* revisions before the June-2026 PR B recalibration reported peak `D_t` = 7 573 Md€ (2064), final debt 4 997 Md€ and min spread +1.51 % for this preset; still earlier revisions (with `fiscalTransferMode: 'full'`) reported peak `D_t = 0`. Neither describes the engine at HEAD.
+*Note for users comparing prior versions of this document:* the June-2026 (PR B) revision reported peak `D_t` = 164 355 Md€ (2096), a 20 % rate cap and min spread −13.50 % for this preset. Earlier revisions reported peak `D_t` = 7 573 Md€ (2064) and, earlier still, with `fiscalTransferMode: 'full'`, peak `D_t = 0`. None of these describes the engine at the head of PR #67.
 
 ---
 
 ## Preset summary (v2.1 balanced cascade, `fiscalTransferMode: 'none'`)
 
-All values from the live engine at current `HEAD` (re-extracted via `node scripts/intropage-snapshot.mjs`, post-PR-B demographics). K_t Y69 is nominal Md€. `Debt-free` now means *permanently* cleared (a transient zero-debt window no longer counts — see `extractKPIs`).
+All values come from the live engine at the head of PR #67, via `node scripts/intropage-snapshot.mjs`. Debt figures are nominal Md€. `Peak debt/GDP` is the peak of combined public debt (`D_ext + D`) as a share of GDP. `Debt-free` means the debt is *permanently* cleared: a transient zero-debt window does not count (see `extractKPIs`).
 
-| Preset | Peak D_t (yr) | Debt-free | CI total | K_t Y69 nominal | Min spread | Disposition |
+| Preset | Peak D_t (yr) | Peak debt/GDP (yr) | Debt-free | CI total | K_t Y69 nominal | Min spread | Disposition |
+|---|---|---|---|---|---|---|---|
+| `v1_default` | 9 545 (2068) | 234 % (2063) | never | 20 211 | 135 656 | +1.35 % | Bounded deficit, not cleared; rests on the reform credit |
+| `v1_finance` | 1 260 (2048) | 144 % (2034) | 2071 | 1 671 | 107 048 | +2.25 % | Solvent: the financed base case |
+| `v1_optimiste` | 6 536 (2061) | 193 % (2058) | never | 12 620 | 189 494 | +2.26 % | Bounded deficit, tail not cleared |
+| `v1_stress` | 6 079 764 (2096) | ≫ 1 000 % | never | 6 092 940 | 63 808 | −10.50 % | Catastrophic (beyond model validity) |
+| `equinoxeOnly` | 127 045 (2096) | 784 % (2096) | never | 122 767 | 0 | −8.50 % | Catastrophic (pedagogical) |
+| `labourHousingOnly` | 32 363 (2096) | 319 % (2079) | never | 56 214 | 123 912 | +0.50 % | Insolvent at horizon: debt still rising (177 % of GDP in 2096) |
+| `equinoxeAndLabour` | 901 (2079) | 127 % (2077) | 2090 | 768 | 0 | +2.26 % | Solvent, late: small deficit cleared in 2090 |
+| `pureCapi` | 1 313 391 (2096) | ≫ 1 000 % | never | 1 351 417 | 49 093 | −8.50 % | Catastrophic |
+
+The disposition labels refer to cash-flow and debt-stock solvency only, not the five-dimension assessment in `THEORY.md`. A negative `minSpread` means the endogenous borrowing rate exceeded the portfolio's real return at some point, i.e. carry inverted. Values beyond a few hundred percent of GDP have no economic meaning: they mark *insolvency*, not a forecast (a uniform validity rule is an open item).
+
+### Sensitivity of the three headline presets
+
+The same engine, changing one assumption at a time. "No credit" sets `premiumRegime: 'noCredit'`, so markets never credit the reform (+3 bp per point). "Stress" sets `premiumCalibration: 'stress'` (25 / 5 bp per point above 150 %). "Productivité basse" sets `w_r` = 0.4 %, the COR low variant.
+
+| Preset | Assumption | Peak D_t (yr) | Peak debt/GDP | Debt-free | Max rate | Min spread |
 |---|---|---|---|---|---|---|
-| `v1_default` | 164 355 (2096) | never | 185 802 | 106 455 | −13.50 % | Debt spiral |
-| `v1_finance` | 1 272 (2065) | 2074 | 1 689 | 85 592 | +3.00 % | Solvent — the financed base case |
-| `v1_optimiste` | 4 780 (2058) | never | 7 628 | 192 444 | +2.96 % | Bounded deficit, tail not cleared |
-| `v1_stress` | 26 218 517 (2096) | never | 26 232 341 | 63 864 | −15.50 % | Catastrophic (beyond model validity) |
-| `equinoxeOnly` | 318 871 (2096) | never | 308 091 | 0 | −13.50 % | Catastrophic (pedagogical) |
-| `labourHousingOnly` | 9 457 092 (2096) | never | 9 475 671 | 106 268 | −13.50 % | Catastrophic |
-| `equinoxeAndLabour` | 13 326 (2096) | never | 8 305 | 0 | +1.84 % | Insolvent at horizon (pre-PR-B: "clean"; debt clears 2033–2040, then respirals) |
-| `pureCapi` | 6 299 296 (2096) | never | 6 325 596 | 47 932 | −13.50 % | Catastrophic |
+| `v1_default` | Central (default) | 9 545 (2068) | 234 % | never | 5.15 % | +1.35 % |
+| `v1_default` | No credit | 854 608 (2096) | ≫ 1 000 % | never | 15.00 % | −8.50 % |
+| `v1_default` | Stress | 1 365 998 (2096) | ≫ 1 000 % | never | 15.00 % | −8.50 % |
+| `v1_default` | Productivité basse | 17 329 (2086) | 286 % | never | 5.67 % | +0.83 % |
+| `v1_finance` | Central (default) | 1 260 (2048) | 144 % | 2071 | 4.25 % | +2.25 % |
+| `v1_finance` | No credit | 1 279 (2048) | 144 % | 2072 | 4.75 % | +1.75 % |
+| `v1_finance` | Stress | 1 251 (2048) | 144 % | 2071 | 4.00 % | +2.50 % |
+| `v1_finance` | Productivité basse | 2 086 (2068) | 146 % | 2078 | 4.27 % | +2.23 % |
+| `v1_optimiste` | Central (default) | 6 536 (2061) | 193 % | never | 4.74 % | +2.26 % |
+| `v1_optimiste` | No credit | 10 067 (2068) | 215 % | never | 6.87 % | +0.13 % |
+| `v1_optimiste` | Stress | 8 699 (2066) | 206 % | never | 6.78 % | +0.22 % |
+| `v1_optimiste` | Productivité basse | 9 434 (2067) | 227 % | never | 5.08 % | +1.92 % |
 
-The disposition labels refer to cash-flow and debt-stock solvency only — not the five-dimension assessment described in `THEORY.md`. Negative `minSpread` rows indicate the endogenous borrowing rate exceeded the portfolio's real return at some point during the horizon, i.e. carry inverted. Values beyond a few hundred percent of GDP have no economic meaning — they mark *insolvency*, not a forecast (a uniform validity rule is an open item).
+Reading: `v1_finance` survives every variant, with debt cleared between 2071 and 2078. `v1_default` stays bounded only with the central calibration *and* the reform credit; take either away and it spirals.
 
 ---
 
