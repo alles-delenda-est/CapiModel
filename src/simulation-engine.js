@@ -818,7 +818,13 @@ function runSimulationCore(userConfig = {}) {
   // reform keeps the gentler premium slope in year t only if, over the previous
   // year, debt grew by less than GDP (debt/GDP did not rise) OR by fewer euros
   // than the capitalisation fund (new borrowing covered by new assets).
-  const reformRateCfg = { ...cfg, rpSlope1: cfg.rpSlopeReform, rpSlope2: cfg.rpSlopeReform, rpSlope3: cfg.rpSlopeReform };
+  // Credit never raises the slope, even if a caller overrides rpSlope1–3 below rpSlopeReform.
+  const reformRateCfg = {
+    ...cfg,
+    rpSlope1: Math.min(cfg.rpSlopeReform, cfg.rpSlope1),
+    rpSlope2: Math.min(cfg.rpSlopeReform, cfg.rpSlope2),
+    rpSlope3: Math.min(cfg.rpSlopeReform, cfg.rpSlope3),
+  };
   let prevDebtRatio = null, prevD = 0, prevK = 0;
   // Previous year-end fund surplus over the reserve for pensions in payment.
   let prevFreeFund = 0;

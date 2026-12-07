@@ -73,7 +73,7 @@ export const CALIBRATION = [
   {
     key: 'rpSlope1', value: 0.0003, unit: 'par pt de PIB', label: 'Pente de la prime sans réforme crédible', kind: 'S',
     source: 'Kirpson et Staehr 2025 (≈ 3 pb/pt, zone euro) ; Pamies, Carnot et Pătărău 2021 (2,9 pb) ; Laubach 2009 (3–4 pb par point de dette)',
-    note: '+3 pb par point de dette/PIB au-dessus du seuil, comme budget_fr_sim_test. Calibration « stress » (crise de confiance) : 25 pb/pt au-delà de 150 %.',
+    note: '+3 pb par point de dette/PIB au-dessus du seuil, comme le simulateur budgétaire. Calibration « stress » (crise de confiance) : 25 pb/pt au-delà de 150 %.',
   },
   {
     key: 'rpSlopeReform', value: 0.0001, unit: 'par pt de PIB', label: 'Pente de la prime avec réforme crédible', kind: 'M',
@@ -115,7 +115,7 @@ export const CALIBRATION = [
   {
     key: 'E0', value: 423, unit: 'Md€/an', label: 'Dépense retraite totale (base 2027, E0)', kind: 'S',
     source: 'COR, rapport annuel de juin 2026 : dépenses de retraites 14,1 % du PIB',
-    note: '= 14,1 % × 3 000 Md€ ; cohérent avec budget_fr_sim_test (421,7) et policyengine-fr (422,0). Était 413 (13,8 %) (audit inter-dépôts du 4 déc. 2026, §3.1).',
+    note: '= 14,1 % × 3 000 Md€ ; cohérent avec le simulateur budgétaire (421,7) et policyengine-fr (422,0). Était 413 (13,8 %) (audit inter-dépôts du 4 déc. 2026, §3.1).',
   },
   {
     key: 'W0', value: 1320, unit: 'Md€', label: 'Masse salariale (base 2027, W0)', kind: 'S',
