@@ -291,7 +291,7 @@ export default function HypothesesPage() {
           En calibrage central, rien au niveau de départ ({C.rpThreshold1}&nbsp;% du PIB en 2027), puis {bp(C.rpSlope1)}&nbsp;pb
           par point de dette que le scénario ajoute&nbsp;: c’est l’estimation centrale de la littérature pour la zone euro
           (Kirpson et Staehr 2025 ≈ 3&nbsp;pb/pt&nbsp;; Pamies, Carnot et Pătărău 2021&nbsp;: 2,9&nbsp;pb, 4 à 6&nbsp;pb au-delà
-          de 100&nbsp;% du PIB&nbsp;; Laubach 2009&nbsp;: 3 à 4&nbsp;pb par point de dette), la même que budget_fr_sim_test.
+          de 100&nbsp;% du PIB&nbsp;; Laubach 2009&nbsp;: 3 à 4&nbsp;pb par point de dette), la même que le simulateur budgétaire.
           Le calibrage «&nbsp;stress&nbsp;» ({bp(S.rpSlope1)}&nbsp;pb/pt au-delà de {S.rpThreshold1}&nbsp;%) représente une crise de
           confiance&nbsp;: environ huit fois la pente estimée par point de dette (25&nbsp;pb est l’ordre de grandeur de Laubach
           par point de <em>déficit</em>), plafond de taux atteint vers {Math.round(S.rpThreshold1 + (d.r_d_cap - d.r_d_base) / S.rpSlope1)}&nbsp;% du PIB.
