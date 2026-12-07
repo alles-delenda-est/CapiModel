@@ -6,7 +6,7 @@ import { MACRO_CONDITIONS } from '../reforms.js'
 // lever — e.g. Équilibre 2070's employment — displays correctly on a locked slider).
 const SLIDERS = [
   { key: 'w_r', label: 'Croissance (productivité)', min: 0, max: 0.02, step: 0.001,
-    format: v => `${(v * 100).toFixed(1)}%`, cor: 'COR central : 0,7 %/an',
+    format: v => `${(v * 100).toFixed(1)}%`, cor: 'COR : 0,7 %/an (central) ; variantes 0,4 % et 1,0 %',
     desc: 'De combien les salaires progressent au-delà de l’inflation chaque année.' },
   { key: 'retirementAgeBase', label: 'Âge de départ', min: 60, max: 70, step: 1,
     format: v => `${v} ans`, cor: 'COR : 64 ; 67,6 pour équilibrer en 2070',

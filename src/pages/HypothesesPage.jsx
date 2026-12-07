@@ -74,7 +74,7 @@ export default function HypothesesPage() {
             </tr>
             <tr>
               <td>Croissance salariale w<sub>r</sub></td><td>{fmtPct(d.w_r)}</td><td><Kind k="S" /></td>
-              <td>SMPT (salaire moyen par tête) — moyenne INSEE 2014–2024 ; le 2024–2026 a été plus haut (~0,5–0,7%) post-inflation, mais la BdF Avril 2026 voit ~0,2% réel attendu pour 2026. <strong>Note :</strong> l'hypothèse de long terme du COR est 0,7 %/an (scénario central, 2026) — notre valeur de 0,4 % est donc plus conservatrice que le COR central.</td>
+              <td>SMPT (salaire moyen par tête) — moyenne INSEE 2014–2024 ; le 2024–2026 a été plus haut (~0,5–0,7%) post-inflation, mais la BdF Avril 2026 voit ~0,2% réel attendu pour 2026. Valeur retenue : <strong>0,7 %/an, scénario central du COR</strong> (rapport annuel juin 2026), comme le simulateur budgétaire. La variante basse du COR (0,4 %/an) est proposée comme condition « Productivité basse » ; elle porte les dépenses de retraite à 16,1 % du PIB en 2070 au lieu de 15,3 %.</td>
             </tr>
             <tr>
               <td>r_f_portfolio</td><td>{fmtPct(d.r_f_portfolio)}</td><td><Kind k="S" /></td>

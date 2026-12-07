@@ -63,8 +63,8 @@ describe('reforms.js — SimplifiedView presentation layer', () => {
       expect(REFORMS[id].blurb, `${id} blurb`).toBeTruthy();
     }
   });
-  it('exposes the three macro conditions', () => {
-    expect(Object.keys(MACRO_CONDITIONS).sort()).toEqual(['neutre', 'optimiste', 'prudent']);
+  it('exposes the four macro conditions', () => {
+    expect(Object.keys(MACRO_CONDITIONS).sort()).toEqual(['neutre', 'optimiste', 'productivite_basse', 'prudent']);
   });
   it('SIMPLE_BASE layers condition over reform over UI_CONFIG', () => {
     const cfg = SIMPLE_BASE('actuel', 'optimiste');
