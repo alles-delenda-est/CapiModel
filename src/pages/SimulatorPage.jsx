@@ -209,10 +209,9 @@ function ChartsTab({ rows, params, rung }) {
           Au-delà de ce point, les montants bruts du moteur (dette, intérêts) n'ont plus
           de sens économique : ils marquent une insolvabilité, pas une prévision.
           {rung?.greekCollapse && (
-            <>{' '}Cela est, évidemment, sans tenir compte de toutes les autres parties de la société
-            sacrifiées pour financer les retraites que nous ne pouvons plus nous permettre :
-            des profs encore plus sous-payés et encore plus en sous-effectif, la justice encore
-            plus lente faute de moyens, les routes encore moins bien entretenues, et encore.</>
+            <>{' '}À cela s'ajoute le coût d'opportunité : les ressources du budget général
+            affectées aux retraites ne financent pas d'autres politiques publiques
+            (éducation, santé, justice, investissement public).</>
           )}
           <div style={{ marginTop: 6, fontWeight: 600 }}>
             Restructuration déclenchée, au plus tard, en {collapse.collapseYear}
@@ -335,9 +334,9 @@ function KpisTab({ k, collapse }) {
       sub: collapse ? 'Au-delà de la limite de validité (insolvabilité)' : 'Coût total de la transition',
     },
     {
-      label: 'Sacrifices budgétaires', value: fmt(k.totalFiscalTransferReal, 0), unit: 'Md€',
+      label: 'Transferts du budget général', value: fmt(k.totalFiscalTransferReal, 0), unit: 'Md€',
       cls: k.totalFiscalTransferReal > 0 ? 'is-bad' : '',
-      sub: 'Investissements renoncés : éducation, justice, solidarité (€ 2027)',
+      sub: 'Ressources du budget général affectées aux retraites, indisponibles pour d\'autres politiques publiques (€ 2027)',
     },
     { label: 'Pot capi (final, réel)', value: fmt(k.finalCapiReal, 0), unit: 'Md€', sub: '€ constants 2027' },
     {
@@ -637,7 +636,7 @@ function ParamsTab({ params, setTweak, mode }) {
         <div className="sim-param-row">
           <label>
             Les marchés reconnaissent une réforme crédible
-            <span className="sim-param-row-tip">Réforme crédible : réforme financée (dette de transition adossée à un fonds qui grossit ; modes chilien et suédois) ou baisse des pensions (âge, Équinoxe), qui abaisse la dette moyenne d’au moins {DEFAULT_CONFIG.reformMaterialityPp} points de PIB par rapport au statu quo, à politique seule — et seulement les années où la dette progresse moins vite que le PIB ou de moins d’euros que le fonds ; au-delà de {DEFAULT_CONFIG.creditCeilingPct} % du PIB, il faut en plus que la dette soit couverte par la part du fonds non engagée pour les pensions en cours. Pas crédible : statu quo, ou réforme non financée qui n’abaisse pas la dette. « Non » : tarification du statu quo dans tous les cas.</span>
+            <span className="sim-param-row-tip">Réforme crédible : réforme financée (dette de transition adossée à un fonds qui grossit ; modes chilien et suédois) ou baisse des pensions (âge, Équinoxe), qui abaisse la dette moyenne d’au moins {DEFAULT_CONFIG.reformMaterialityPp} points de PIB par rapport au statu quo, à politique seule — et seulement les années où la dette progresse moins vite que le PIB ou de moins d’euros que le fonds ; au-delà de {DEFAULT_CONFIG.creditCeilingPct} % du PIB, il faut en plus que la dette soit couverte par la part du fonds non engagée pour les pensions en cours (l’épargne des actifs compte comme libre). Pas crédible : statu quo, ou réforme non financée qui n’abaisse pas la dette. « Non » : tarification du statu quo dans tous les cas.</span>
           </label>
           <Seg value={getEff('premiumRegime') === 'noCredit' ? 'noCredit' : 'auto'}
             onChange={v => setTweak('premiumRegime', v)}
