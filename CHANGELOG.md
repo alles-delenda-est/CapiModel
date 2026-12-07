@@ -19,7 +19,7 @@ Aligns the macro-financial base with budget_fr_sim_test and policyengine-fr
 - **Base sovereign rate** `r_d_base` 3.5 % → **4.0 %** (EC DSM / Ageing Report
   long-run anchor, 2 % real + 2 % inflation), documented as a long-run marginal
   rate on new long-term debt, not a spot rate. AFT references corrected: OAT
-  medium/long-term issuance 3.14 % in 2025 (not 3.35 %), 3.71 % in 2026 to 30 Nov;
+  medium/long-term issuance 3.14 % in 2025 (not 3.35 %), 3.61 % in Jan–Oct 2026 (nominal OATs, same basis as budget_fr_sim_test);
   all issuance incl. BTF 2.73 % in 2025.
 - **Sovereign premium — two separate settings.**
   *How strongly markets price extra debt* (`premiumCalibration`, exported
@@ -60,7 +60,7 @@ Aligns the macro-financial base with budget_fr_sim_test and policyengine-fr
   restructuring ~2090 instead of ~2069; no reform ~2064 instead of ~2057; the
   unfunded switch still ends far above no reform (thanks to the credit ceiling).
 
-Effect (central calibration): « Transition financée » peak 1 272 → 2 086 Md€,
+Effect (central calibration, at w_r 0.4 % — before the wage-growth change below): « Transition financée » peak 1 272 → 2 086 Md€,
 debt-free 2074 → 2078 (stress calibration: 2 003 Md€, 2077 — it peaks at 146 %,
 below the stress threshold, so the central slope from 119 % costs it slightly
 more);

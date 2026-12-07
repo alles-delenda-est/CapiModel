@@ -42,7 +42,7 @@ export const CALIBRATION = [
   {
     key: 'w_r', value: 0.007, unit: '/an', label: 'Croissance réelle du salaire (w_r)', kind: 'S',
     source: 'COR, rapport annuel de juin 2026 : scénario central (productivité 0,7 %/an)',
-    note: 'Même trajectoire centrale que budget_fr_sim_test (dépenses de retraites 15,3 % du PIB en 2070). La variante basse du COR (0,4 %/an, 16,1 % en 2070 ; proche de la moyenne INSEE SMPT 2014–2024) est la condition « Productivité basse ». Décision de Patrick du 4 déc. 2026.',
+    note: 'Même trajectoire centrale que le simulateur budgétaire (dépenses de retraites 15,3 % du PIB en 2070). La variante basse du COR (0,4 %/an, 16,1 % en 2070 ; proche de la moyenne INSEE SMPT 2014–2024) est la condition « Productivité basse ». Décision de Patrick du 4 déc. 2026.',
   },
   {
     key: 'r_c', value: 0.045, unit: '/an réel', label: 'Rendement réel attendu de la capitalisation (r_c)', kind: 'S',
@@ -73,7 +73,7 @@ export const CALIBRATION = [
   {
     key: 'rpSlope1', value: 0.0003, unit: 'par pt de PIB', label: 'Pente de la prime sans réforme crédible', kind: 'S',
     source: 'Kirpson et Staehr 2025 (≈ 3 pb/pt, zone euro) ; Pamies, Carnot et Pătărău 2021 (2,9 pb) ; Laubach 2009 (3–4 pb par point de dette)',
-    note: '+3 pb par point de dette/PIB au-dessus du seuil, comme budget_fr_sim_test. Calibration « stress » (crise de confiance) : 25 pb/pt au-delà de 150 %.',
+    note: '+3 pb par point de dette/PIB au-dessus du seuil, comme le simulateur budgétaire. Calibration « stress » (crise de confiance) : 25 pb/pt au-delà de 150 %.',
   },
   {
     key: 'rpSlopeReform', value: 0.0001, unit: 'par pt de PIB', label: 'Pente de la prime avec réforme crédible', kind: 'M',
@@ -115,7 +115,7 @@ export const CALIBRATION = [
   {
     key: 'E0', value: 423, unit: 'Md€/an', label: 'Dépense retraite totale (base 2027, E0)', kind: 'S',
     source: 'COR, rapport annuel de juin 2026 : dépenses de retraites 14,1 % du PIB',
-    note: '= 14,1 % × 3 000 Md€ ; cohérent avec budget_fr_sim_test (421,7) et policyengine-fr (422,0). Était 413 (13,8 %) (audit inter-dépôts du 4 déc. 2026, §3.1).',
+    note: '= 14,1 % × 3 000 Md€ ; cohérent avec le simulateur budgétaire (421,7) et policyengine-fr (422,0). Était 413 (13,8 %) (audit inter-dépôts du 4 déc. 2026, §3.1).',
   },
   {
     key: 'W0', value: 1320, unit: 'Md€', label: 'Masse salariale (base 2027, W0)', kind: 'S',

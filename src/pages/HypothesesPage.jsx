@@ -74,7 +74,7 @@ export default function HypothesesPage() {
             </tr>
             <tr>
               <td>Croissance salariale w<sub>r</sub></td><td>{fmtPct(d.w_r)}</td><td><Kind k="S" /></td>
-              <td>SMPT (salaire moyen par tête) — moyenne INSEE 2014–2024 ; le 2024–2026 a été plus haut (~0,5–0,7%) post-inflation, mais la BdF Avril 2026 voit ~0,2% réel attendu pour 2026. Valeur retenue : <strong>0,7 %/an, scénario central du COR</strong> (rapport annuel juin 2026), comme budget_fr_sim_test. La variante basse du COR (0,4 %/an) est proposée comme condition « Productivité basse » ; elle porte les dépenses de retraite à 16,1 % du PIB en 2070 au lieu de 15,3 %.</td>
+              <td>SMPT (salaire moyen par tête) — moyenne INSEE 2014–2024 ; le 2024–2026 a été plus haut (~0,5–0,7%) post-inflation, mais la BdF Avril 2026 voit ~0,2% réel attendu pour 2026. Valeur retenue : <strong>0,7 %/an, scénario central du COR</strong> (rapport annuel juin 2026), comme le simulateur budgétaire. La variante basse du COR (0,4 %/an) est proposée comme condition « Productivité basse » ; elle porte les dépenses de retraite à 16,1 % du PIB en 2070 au lieu de 15,3 %.</td>
             </tr>
             <tr>
               <td>r_f_portfolio</td><td>{fmtPct(d.r_f_portfolio)}</td><td><Kind k="S" /></td>
@@ -90,7 +90,7 @@ export default function HypothesesPage() {
             </tr>
             <tr>
               <td>r_d_base</td><td>{fmtPct(d.r_d_base)}</td><td><Kind k="S" /></td>
-              <td>Ancrage de long terme de la Commission européenne (Debt Sustainability Monitor, Ageing Report 2027)&nbsp;: 2&nbsp;% réel + 2&nbsp;% d’inflation = 4&nbsp;% nominal. C’est un <strong>taux marginal de long terme</strong> sur la dette nouvelle à long terme, et non un taux du jour&nbsp;: le modèle applique un seul taux à toute la dette de transition pendant des décennies. Repères (AFT)&nbsp;: taux moyen pondéré des émissions d’OAT à moyen et long terme 3,14&nbsp;% en 2025, 3,71&nbsp;% en 2026 (au 30 nov.)&nbsp;; ensemble des émissions, BTF compris, 2,73&nbsp;% en 2025&nbsp;; taux apparent sur le stock ≈ 2,0&nbsp;% en 2025&nbsp;; OAT 10&nbsp;ans 4,89&nbsp;% en moyenne en octobre 2026 (pic). Avant la prime de risque endogène (§7).</td>
+              <td>Ancrage de long terme de la Commission européenne (Debt Sustainability Monitor, Ageing Report 2027)&nbsp;: 2&nbsp;% réel + 2&nbsp;% d’inflation = 4&nbsp;% nominal. C’est un <strong>taux marginal de long terme</strong> sur la dette nouvelle à long terme, et non un taux du jour&nbsp;: le modèle applique un seul taux à toute la dette de transition pendant des décennies. Repères (AFT)&nbsp;: taux moyen pondéré des émissions d’OAT à moyen et long terme 3,14&nbsp;% en 2025, 3,61&nbsp;% en 2026 (janvier–octobre, OAT nominales, même base que le simulateur budgétaire)&nbsp;; ensemble des émissions, BTF compris, 2,73&nbsp;% en 2025&nbsp;; taux apparent sur le stock ≈ 2,0&nbsp;% en 2025&nbsp;; OAT 10&nbsp;ans 4,89&nbsp;% en moyenne en octobre 2026 (pic). Avant la prime de risque endogène (§7).</td>
             </tr>
             <tr>
               <td>existingDebt</td><td>{fmtN(d.existingDebt)} Md€</td><td><Kind k="S" /></td>
@@ -291,7 +291,7 @@ export default function HypothesesPage() {
           En calibrage central, rien au niveau de départ ({C.rpThreshold1}&nbsp;% du PIB en 2027), puis {bp(C.rpSlope1)}&nbsp;pb
           par point de dette que le scénario ajoute&nbsp;: c’est l’estimation centrale de la littérature pour la zone euro
           (Kirpson et Staehr 2025 ≈ 3&nbsp;pb/pt&nbsp;; Pamies, Carnot et Pătărău 2021&nbsp;: 2,9&nbsp;pb, 4 à 6&nbsp;pb au-delà
-          de 100&nbsp;% du PIB&nbsp;; Laubach 2009&nbsp;: 3 à 4&nbsp;pb par point de dette), la même que budget_fr_sim_test.
+          de 100&nbsp;% du PIB&nbsp;; Laubach 2009&nbsp;: 3 à 4&nbsp;pb par point de dette), la même que le simulateur budgétaire.
           Le calibrage «&nbsp;stress&nbsp;» ({bp(S.rpSlope1)}&nbsp;pb/pt au-delà de {S.rpThreshold1}&nbsp;%) représente une crise de
           confiance&nbsp;: environ huit fois la pente estimée par point de dette (25&nbsp;pb est l’ordre de grandeur de Laubach
           par point de <em>déficit</em>), plafond de taux atteint vers {Math.round(S.rpThreshold1 + (d.r_d_cap - d.r_d_base) / S.rpSlope1)}&nbsp;% du PIB.
@@ -301,7 +301,8 @@ export default function HypothesesPage() {
           financée (dette de transition adossée à un fonds capitalisé qui grossit&nbsp;; modes chilien et suédois) ou si
           elle baisse les pensions (âge, Équinoxe), et qu’elle abaisse la dette moyenne d’au moins {d.reformMaterialityPp}&nbsp;points
           de PIB par rapport au statu quo, comparaison faite à politique seule (sans prime de part et d’autre). Elle n’est
-          <em> pas crédible</em> dans le statu quo ou si elle n’est pas financée. Le crédit est réexaminé chaque année&nbsp;: il
+          <em> pas crédible</em> dans le statu quo, ou si, non financée, elle n’abaisse pas la dette (une bascule non
+          financée qui l’abaisse, comme « Capi pur », est créditée jusqu’au plafond de dette brute). Le crédit est réexaminé chaque année&nbsp;: il
           ne s’applique que si, l’année précédente, la dette a progressé moins vite que le PIB ou de moins d’euros que le
           fonds (nouvel emprunt couvert par de nouveaux actifs) et, au-delà de {d.creditCeilingPct}&nbsp;% du PIB, si la dette de
           transition reste couverte par la part du fonds qui n’est pas déjà engagée pour payer les pensions en cours&nbsp;:
