@@ -43,10 +43,12 @@ const v1_default = {
  * v1_finance — financed funded transition (PR B). A Chilean-style switch whose
  * transition debt is honestly financed: a tauK 2.5 %/yr sweep on fund growth
  * above the solvency floor + existing budget-general transfers. Under the
- * INSEE-2026 / COR-RA2026 demographics this stays SOLVENT (peak ~1 280 Md€ around
- * 2065, debt cleared ~2074, fund autonomous thereafter) — whereas the minimal
- * balanced cascade (v1_default) now tips into a debt spiral. This is the
- * "reform that works" base case the pedagogy now leans on.
+ * INSEE-2026 / COR-RA2026 demographics this stays SOLVENT (peak ~2 086 Md€ in
+ * 2068, debt cleared 2078 under the PR #65 calibration — central premium,
+ * reform credit; was ~1 280 / 2065 / 2074 before it), fund autonomous
+ * thereafter — whereas the minimal balanced cascade (v1_default) is never
+ * repaid within the horizon (debt peaks near 285 % of GDP around 2070). This
+ * is the "reform that works" base case the pedagogy now leans on.
  */
 const v1_finance = {
   label: 'Transition financée',
@@ -80,6 +82,10 @@ const v1_finance = {
  * 60/40 mandate and the capi pot's similar mandate). r_f_annuity is NOT
  * overridden: OATi yield is a separate market and not directly correlated
  * with diversified-portfolio return.
+ *
+ * w_r 1.0 % = the COR high-productivity variant (rapport annuel juin 2026:
+ * 0.4 / 0.7 / 1.0 %), symmetric with « Productivité basse » (0.4 %) around the
+ * 0.7 % central path (Patrick, 7 Dec 2026; was 0.8 %).
  */
 const v1_optimiste = {
   label: 'Optimiste',
@@ -88,7 +94,7 @@ const v1_optimiste = {
     ...UI_CONFIG,
     r_c: 0.05,
     r_f_portfolio: 0.05,
-    w_r: 0.008,
+    w_r: 0.010,
     employmentRateTarget: 0.80,
     demoProfile: 'reformed',
   },

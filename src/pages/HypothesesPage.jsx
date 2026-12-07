@@ -1,6 +1,12 @@
-import { DEFAULT_CONFIG, DEMOGRAPHIC_PROFILES, DREES_DECILES, equinoxeRate, runSimulation } from '../simulation-engine.js'
+import { DEFAULT_CONFIG, PREMIUM_CALIBRATIONS, DEMOGRAPHIC_PROFILES, DREES_DECILES, equinoxeRate, runSimulation } from '../simulation-engine.js'
 import { extractKPIs } from '../presets.js'
+import { CALIBRATION } from '../calibration.js'
 import './HypothesesPage.css'
+
+const C = PREMIUM_CALIBRATIONS.central
+const S = PREMIUM_CALIBRATIONS.stress
+/** Slope as a fraction per point of debt/GDP → basis points, one decimal. */
+const bp = (x) => Math.round(x * 1e5) / 10
 
 // Sample points illustrating the Équinoxe step function
 const EQUINOXE_POINTS = [1500, 1900, 2250, 2750, 3500, 5000, 7000]
@@ -68,7 +74,7 @@ export default function HypothesesPage() {
             </tr>
             <tr>
               <td>Croissance salariale w<sub>r</sub></td><td>{fmtPct(d.w_r)}</td><td><Kind k="S" /></td>
-              <td>SMPT (salaire moyen par tête) — moyenne INSEE 2014–2024 ; le 2024–2026 a été plus haut (~0,5–0,7%) post-inflation, mais la BdF Avril 2026 voit ~0,2% réel attendu pour 2026. <strong>Note :</strong> l'hypothèse de long terme du COR est 0,7 %/an (scénario central, 2026) — notre valeur de 0,4 % est donc plus conservatrice que le COR central.</td>
+              <td>SMPT (salaire moyen par tête) — moyenne INSEE 2014–2024 ; le 2024–2026 a été plus haut (~0,5–0,7%) post-inflation, mais la BdF Avril 2026 voit ~0,2% réel attendu pour 2026. Valeur retenue : <strong>0,7 %/an, scénario central du COR</strong> (rapport annuel juin 2026), comme le simulateur budgétaire. La variante basse du COR (0,4 %/an) est proposée comme condition « Productivité basse » ; elle porte les dépenses de retraite à 16,1 % du PIB en 2070 au lieu de 15,3 %.</td>
             </tr>
             <tr>
               <td>r_f_portfolio</td><td>{fmtPct(d.r_f_portfolio)}</td><td><Kind k="S" /></td>
@@ -80,11 +86,11 @@ export default function HypothesesPage() {
             </tr>
             <tr>
               <td>r_c</td><td>{fmtPct(d.r_c)}</td><td><Kind k="S" /></td>
-              <td>Norvège GPFG 1998–2025 (~6,64% nominal, ~4,5% réel) ; Ontario Teachers' 7% nominal cible long terme.</td>
+              <td>Norvège GPFG (NBIM) 1998–2025 : ~4,3 % réel/an (~6,6 % nominal) ; Ontario Teachers' ~7 % nominal cible long terme. La valeur du modèle (4,5 %) est légèrement au-dessus de ce repère — à exposer comme curseur.</td>
             </tr>
             <tr>
               <td>r_d_base</td><td>{fmtPct(d.r_d_base)}</td><td><Kind k="S" /></td>
-              <td>OAT 10&nbsp;ans ~3,4–3,7% début 2026 (BdF). 3,5% est une projection prudente conditionnelle à un plan crédible de réforme.</td>
+              <td>Ancrage de long terme de la Commission européenne (Debt Sustainability Monitor, Ageing Report 2027)&nbsp;: 2&nbsp;% réel + 2&nbsp;% d’inflation = 4&nbsp;% nominal. C’est un <strong>taux marginal de long terme</strong> sur la dette nouvelle à long terme, et non un taux du jour&nbsp;: le modèle applique un seul taux à toute la dette de transition pendant des décennies. Repères (AFT)&nbsp;: taux moyen pondéré des émissions d’OAT à moyen et long terme 3,14&nbsp;% en 2025, 3,61&nbsp;% en 2026 (janvier–octobre, OAT nominales, même base que le simulateur budgétaire)&nbsp;; ensemble des émissions, BTF compris, 2,73&nbsp;% en 2025&nbsp;; taux apparent sur le stock ≈ 2,0&nbsp;% en 2025&nbsp;; OAT 10&nbsp;ans 4,89&nbsp;% en moyenne en octobre 2026 (pic). Avant la prime de risque endogène (§7).</td>
             </tr>
             <tr>
               <td>existingDebt</td><td>{fmtN(d.existingDebt)} Md€</td><td><Kind k="S" /></td>
@@ -96,7 +102,7 @@ export default function HypothesesPage() {
             </tr>
             <tr>
               <td>R0</td><td>{d.R0} M</td><td><Kind k="S" /></td>
-              <td>Retraités droits directs — DREES Édition 2025, projeté à fin 2026. Le COR recense 17,2 M retraités fin 2024 ; la croissance de ~150–200 k/an amène ~17,6–17,7 M fin 2026. La valeur de 18,0 M inclut les ayants-droit (pensions de réversion) dans le périmètre — à recalibrer si le périmètre est resserré aux droits propres uniquement.</td>
+              <td>Retraités droits directs — DREES Édition 2025, projeté à fin 2026. Le COR recense ~17,2 M retraités fin 2023 ; la croissance de ~150–200 k/an amène ~17,7–17,8 M fin 2026. La valeur de 18,0 M inclut les ayants-droit (pensions de réversion) dans le périmètre — à recalibrer si le périmètre est resserré aux droits propres uniquement.</td>
             </tr>
           </tbody>
         </table>
@@ -205,8 +211,8 @@ export default function HypothesesPage() {
         <table className="hyp-table">
           <thead><tr><th>Paramètre</th><th>Valeur</th><th>Type</th><th>Source / rationale</th></tr></thead>
           <tbody>
-            <tr><td>E₀ (dép. pension totale)</td><td>{d.E0} Md€/an</td><td><Kind k="S" /></td>
-              <td>COR 2026 confirme 13,9 % PIB en 2024 (≈ 370 Md€) ; trajectoire vers 15,3 % en 2070 (RA2026, révisé depuis 14,2 %). Projeté à ~413 Md€ (13,8 % de 3 000 Md€) en Y0=2027 — cohérent avec la fourchette COR. Périmètre&nbsp;: tous retraités (cf. note R₀/E₀ §10.14).</td></tr>
+            <tr><td>E₀ (dépenses brutes du système de retraite)</td><td>{d.E0} Md€/an</td><td><Kind k="S" /></td>
+              <td>COR, rapport annuel de juin 2026&nbsp;: 422,2 Md€ en 2025, soit 14,1&nbsp;% du PIB, stable jusqu’en 2045 puis 15,3&nbsp;% en 2070 (16,1&nbsp;% à productivité 0,4&nbsp;%). E₀ = 14,1&nbsp;% × 3 000 Md€ = 423 Md€ en Y0=2027, aligné sur le simulateur budgétaire et policyengine-fr. Ressources du système 13,9&nbsp;% du PIB (transferts fiscaux 50 Md€ en plus des cotisations), solde −0,2&nbsp;%. Périmètre&nbsp;: dépenses <strong>brutes</strong> (avant CSG, CRDS et Casa) de tout le système, y compris ≈ 21&nbsp;Md€ qui ne sont pas des pensions versées (gestion, action sociale, minimum vieillesse)&nbsp;; les pensions elles-mêmes (base et complémentaires, droits directs et réversion) font ≈ 401&nbsp;Md€, ≈ 394&nbsp;Md€ nettes de prélèvements. 423 Md€ est une convention en part de PIB (14,1&nbsp;% × 3 000), pas une prévision en euros de 2027. Tous retraités (cf. note R₀/E₀ §10.14).</td></tr>
             <tr><td>useEquinoxe</td><td>{String(d.useEquinoxe)}</td><td><Kind k="M" /></td>
               <td>Master toggle réforme Équinoxe.</td></tr>
             <tr><td>equinoxePhasing</td><td><code>{d.equinoxePhasing}</code></td><td><Kind k="M" /></td>
@@ -271,17 +277,46 @@ export default function HypothesesPage() {
       <section className="hyp-section">
         <h2>7. Prime de risque endogène (§3.7)</h2>
         <table className="hyp-table">
-          <thead><tr><th>Paramètre</th><th>Valeur</th><th>Type</th></tr></thead>
+          <thead><tr><th>Calibrage</th><th>Seuil</th><th>Sans réforme crédible</th><th>Avec réforme crédible</th><th>Type</th></tr></thead>
           <tbody>
-            <tr><td>rpThreshold1 / Slope1</td><td>{d.rpThreshold1}% / {(d.rpSlope1 * 10000)} bps/pp</td><td><Kind k="C" /></td></tr>
-            <tr><td>rpThreshold2 / Slope2</td><td>{d.rpThreshold2}% / {(d.rpSlope2 * 10000)} bps/pp</td><td><Kind k="C" /></td></tr>
-            <tr><td>rpThreshold3 / Slope3</td><td>{d.rpThreshold3}% / {(d.rpSlope3 * 10000)} bps/pp</td><td><Kind k="C" /></td></tr>
-            <tr><td>r_d_cap</td><td>{fmtPct(d.r_d_cap)}</td><td><Kind k="M" /></td></tr>
+            <tr><td><strong>Centrale</strong> (défaut, littérature)</td><td>{C.rpThreshold1}&nbsp;% (niveau de départ)</td><td>{bp(C.rpSlope1)}&nbsp;pb/pt</td><td>{bp(C.rpSlopeReform)}&nbsp;pb/pt</td><td><Kind k="S" /></td></tr>
+            <tr><td><strong>Stress</strong> (crise de confiance)</td><td>{S.rpThreshold1}&nbsp;%</td><td>{bp(S.rpSlope1)}&nbsp;pb/pt</td><td>{bp(S.rpSlopeReform)}&nbsp;pb/pt</td><td><Kind k="C" /></td></tr>
+            <tr><td>Seuil de crédibilité</td><td colSpan={3}>dette moyenne inférieure d’au moins {d.reformMaterialityPp}&nbsp;points de PIB au statu quo</td><td><Kind k="C" /></td></tr>
+            <tr><td>Plafond du crédit</td><td colSpan={3}>au-delà de {d.creditCeilingPct}&nbsp;% du PIB, seulement si la dette de transition est couverte par la part du fonds non engagée pour les pensions en cours</td><td><Kind k="C" /></td></tr>
+            <tr><td>r_d_cap</td><td colSpan={3}>{fmtPct(d.r_d_cap)}</td><td><Kind k="M" /></td></tr>
           </tbody>
         </table>
         <p>
-          Aucune prime sous le seuil 1 (150% PIB). Pente progressive ensuite&nbsp;; au-delà
-          de r_d_cap = 20%, le souverain est en sortie de marché (modèle non applicable).
+          Deux questions distinctes. <strong>Combien les marchés font-ils payer la dette supplémentaire&nbsp;?</strong>{' '}
+          En calibrage central, rien au niveau de départ ({C.rpThreshold1}&nbsp;% du PIB en 2027), puis {bp(C.rpSlope1)}&nbsp;pb
+          par point de dette que le scénario ajoute&nbsp;: c’est l’estimation centrale de la littérature pour la zone euro
+          (Kirpson et Staehr 2025 ≈ 3&nbsp;pb/pt&nbsp;; Pamies, Carnot et Pătărău 2021&nbsp;: 2,9&nbsp;pb, 4 à 6&nbsp;pb au-delà
+          de 100&nbsp;% du PIB&nbsp;; Laubach 2009&nbsp;: 3 à 4&nbsp;pb par point de dette), la même que le simulateur budgétaire.
+          Le calibrage «&nbsp;stress&nbsp;» ({bp(S.rpSlope1)}&nbsp;pb/pt au-delà de {S.rpThreshold1}&nbsp;%) représente une crise de
+          confiance&nbsp;: environ huit fois la pente estimée par point de dette (25&nbsp;pb est l’ordre de grandeur de Laubach
+          par point de <em>déficit</em>), plafond de taux atteint vers {Math.round(S.rpThreshold1 + (d.r_d_cap - d.r_d_base) / S.rpSlope1)}&nbsp;% du PIB.
+        </p>
+        <p>
+          <strong>Les marchés reconnaissent-ils la réforme&nbsp;?</strong> Une réforme est <em>crédible</em> si elle est
+          financée (dette de transition adossée à un fonds capitalisé qui grossit&nbsp;; modes chilien et suédois) ou si
+          elle baisse les pensions (âge, Équinoxe), et qu’elle abaisse la dette moyenne d’au moins {d.reformMaterialityPp}&nbsp;points
+          de PIB par rapport au statu quo, comparaison faite à politique seule (sans prime de part et d’autre). Elle n’est
+          <em> pas crédible</em> dans le statu quo, ou si, non financée, elle n’abaisse pas la dette (une bascule non
+          financée qui l’abaisse, comme « Capi pur », est créditée jusqu’au plafond de dette brute). Le crédit est réexaminé chaque année&nbsp;: il
+          ne s’applique que si, l’année précédente, la dette a progressé moins vite que le PIB ou de moins d’euros que le
+          fonds (nouvel emprunt couvert par de nouveaux actifs) et, au-delà de {d.creditCeilingPct}&nbsp;% du PIB, si la dette de
+          transition reste couverte par la part du fonds qui n’est pas déjà engagée pour payer les pensions en cours&nbsp;:
+          l’épargne due aux retraités ne peut pas aussi rembourser les créanciers, et à ce niveau les marchés regardent le
+          refinancement de la dette brute. <strong>Choix explicite&nbsp;:</strong> l’épargne accumulée des actifs (pots
+          pas encore convertis en rente) compte comme actif libre. Ce sont des actifs financiers détenus dans un fonds
+          public et exigibles seulement au départ en retraite, et c’est ainsi que les marchés lisent une dette nette.
+          Conséquence&nbsp;: « Hypothèses de base » garde le crédit bien au-delà de {d.creditCeilingPct}&nbsp;% du PIB de dette
+          brute. Une lecture plus stricte, où tous les pots sont engagés envers leurs futurs retraités, lui retirerait
+          ce crédit. La pente réduite reflète le bas de la fourchette de la
+          littérature&nbsp;: les marchés regardent largement à travers une dette adossée à des actifs liquides ou à des
+          engagements de retraite réduits (dette nette&nbsp;: Hadzi-Vaskov et Ricci 2016&nbsp;; règles budgétaires crédibles&nbsp;:
+          Iara et Wolff 2014).
+          Au-delà de r_d_cap = {fmtPct(d.r_d_cap)}, le souverain est en sortie de marché (modèle non applicable).
         </p>
       </section>
 
@@ -306,7 +341,7 @@ export default function HypothesesPage() {
           <thead><tr><th>Paramètre</th><th>Valeur</th><th>Type</th><th>Source / rationale</th></tr></thead>
           <tbody>
             <tr><td>F₀ (fonds initial)</td><td>{d.F0} Md€</td><td><Kind k="C" /></td>
-              <td>CDC propre (220) + FRR (~36) + Agirc-Arrco (~85).</td></tr>
+              <td>CDC (~170–220) + FRR (~20) + Agirc-Arrco (~85,6). L’allocation CDC exacte n’est pas indépendamment vérifiable ; voir le registre des constantes.</td></tr>
             <tr><td>A₀ (récup. abattements)</td><td>{d.A0} Md€/an</td><td><Kind k="C" /></td>
               <td>Année 0.</td></tr>
             <tr><td>demoProfile</td><td><code>{d.demoProfile}</code></td><td><Kind k="M" /></td>
@@ -365,6 +400,51 @@ export default function HypothesesPage() {
             <tr><td>Économies pension S₀ (t=0, pré-phasing)</td><td>{liveKPIs.S0.toFixed(2)} Md€/an</td></tr>
           </tbody>
         </table>
+      </section>
+
+      {/* --- Registre des constantes sourcées (S2) --- */}
+      <section className="hyp-section">
+        <h2>Registre des constantes sourcées</h2>
+        <p>
+          Chaque constante externe avec sa valeur, la clé du moteur qu'elle
+          alimente, et sa source documentée. Rendu en direct depuis{' '}
+          <code>src/calibration.js</code> (source de référence unique ; un test
+          vérifie l'accord avec <code>DEFAULT_CONFIG</code> du moteur).
+          <em> S</em> = sourcé, <em>C</em> = calibré, <em>M</em> = hypothèse de modélisation.
+        </p>
+        <table className="hyp-table">
+          <thead><tr><th>Constante</th><th>Valeur</th><th>Clé</th><th>Type</th><th>Source &amp; note</th></tr></thead>
+          <tbody>
+            {CALIBRATION.map((c, i) => (
+              <tr key={i}>
+                <td>{c.label}</td>
+                <td>{c.value}{c.unit ? ` ${c.unit}` : ''}</td>
+                <td><code>{c.key}</code></td>
+                <td><Kind k={c.kind} /></td>
+                <td><strong>{c.source}</strong>{c.note ? ` — ${c.note}` : ''}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      {/* --- Retours & confidentialité (S6) --- */}
+      <section className="hyp-section">
+        <h2>Retours &amp; confidentialité</h2>
+        <p>
+          Une erreur, une source à corriger, une hypothèse à discuter ? Ouvrez un
+          ticket sur le dépôt GitHub (gabarit « erreur de modèle » fourni) ou
+          utilisez le formulaire de retour du site.
+        </p>
+        <p className="hyp-footnote">
+          <strong>Confidentialité du formulaire de retour.</strong> Le formulaire
+          enregistre le message et, si vous les fournissez, un nom et un e-mail,
+          dans une base Supabase gérée par le projet, à seule fin de répondre et
+          de suivre les corrections. La politique d'accès est en insertion seule
+          (aucune lecture publique). Les données ne sont ni revendues ni
+          utilisées à d'autres fins ; demande de suppression possible via le
+          dépôt. Aucune donnée n'est requise pour utiliser le simulateur.
+        </p>
       </section>
 
       {/* --- Glossaire des sigles --- */}

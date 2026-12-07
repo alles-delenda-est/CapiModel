@@ -83,7 +83,7 @@ The model implements 60 numbered equations over a 70-year horizon (Y0 = 2027), t
 
 1. **Cohort-routing by `cutoffAge`** — Workers aged ≤ `cutoffAge` in 2027 migrate to capi; older workers retain 100 % of their PAYG rights. Workers below the cutoff retain a proportional legacy entitlement for contributions already made (eq 15a — the v1.1 accrued-rights correction; see below). The share of contributions routed to capitalisation, `σ_capi(t)`, grows linearly anchored to the baseline career length. At default `cutoffAge = 50`, the first capi cohort retires at year 14 (eq 14), and capi activation ramps over 28 years.
 
-2. **Endogenous borrowing rate** — `r_d(t)` is a piecewise-linear premium over `r_d_base` (eq 34) kicking in at 150 % combined debt/GDP and steepening at 200 % and 300 %, capped at 20 %. The function is a **reduced-form stress heuristic for fiscal-risk pricing**, not a sovereign-debt model. Real sovereign crises are nonlinear; the smooth cap is an engineering bound. The premium responds to combined `D^{ext}_t + D_t` (not transition debt alone), a common implementation pitfall.
+2. **Endogenous borrowing rate** — `r_d(t)` is a linear premium over `r_d_base` (eq 34), capped at 15 %. Two separate settings: how strongly markets price extra debt (central calibration from the literature: +3 bp per point of debt/GDP above the 2027 starting ratio of 119 %; stress calibration: +25 bp per point above 150 %) and whether they credit the reform (a funded reform or pension cuts that lower average debt by ≥ 10 points get a gentler slope — 1 bp central, 5 bp stress — in each year where debt grows less than GDP or less than the fund, and above 200 % of GDP only if the transition debt is covered by fund assets not already committed to pensions in payment — workers' accumulating pots count as free, an explicit choice; the status quo and unfunded reforms that do not lower the debt get no credit — credibility is an outcome test, so an unfunded switch that does lower it, like « Capi pur », is credited up to the gross-debt ceiling). The function is a **reduced-form stress heuristic for fiscal-risk pricing**, not a sovereign-debt model. Real sovereign crises are nonlinear; the smooth cap is an engineering bound. The premium responds to combined `D^{ext}_t + D_t` (not transition debt alone), a common implementation pitfall.
 
 3. **v2.1 balanced cascade waterfall** — the current UI default (`cashFlowMode: 'balanced'`). Tracks a separate **K_retirees_bal** pot (retirees' accumulated stake) and distributes through seven ordered steps: (1) K_retirees_bal nominal return preservation → (2) new retiree transfer → (3) guaranteed annuity floor from K_retirees_bal → (4) solvency buffer top-up → (5) debt sweep, capped at 75 % of surplus above floor (`debtSweepSurplusFrac: 0.75`) → (6) actuarial bonus, bounded by `K_retirees_bal × (annuityRate_t − annuityFloorRate) − capiDebtRepaid_t × retireeFrac_t` → (7) K_close reinvestment. The transition levy (λ) and stock levy (τ_K) are no longer user-facing parameters; their effects are incorporated structurally into steps 5 and 7 respectively. The v2.0 overlapping cascade remains available as `cashFlowMode: 'overlapping'` for comparison; legacy mode is `cashFlowMode: 'legacy'`. See `CapiModel_overview.md` for the full step table.
 
@@ -221,7 +221,7 @@ The retiree-headcount kernel (eqs 7a–7c) is **parametric**, not actuarial. `T_
 
 The most important improvement is `cohIdx_actuarial`: the parametric `1 − smoothstep(t, 0, 45)` is symmetric around t=22, overstating late-horizon `transitionalPaygExp_t` by accumulating ~45 % bias relative to peak debt by t=69 (conservative direction). Real T60 mortality is concave — most 2027 retirees survive to 80 but few reach 90+. The T60-based replacement corrects this without any downstream equation change. Male and female `qx` are blended at the **survival-curve level** (not at `qx`), so the increasingly-female surviving cohort is represented correctly.
 
-**Data status:** the arrays in `src/demographic-tables.js` now contain primary-source transcriptions (INSEE-2026 projections / COR RA2026, with sheet-and-column provenance comments in the file) — the earlier synthetic placeholders (Makeham mortality, Gaussian age pyramid) are gone, and `demoMode: 'actuarial'` is the engine default. **This June-2026 re-anchoring ("PR B") flipped the headline result**: under the 2026-vintage demographics the minimal balanced cascade (`v1_default`) tips into a debt spiral (peak = final D_t ≈ 164 000 Md€, never declining), and only the financed variant `v1_finance` ("Transition financée": tauK sweep + budget transfers) stays solvent (peak ≈ 1 272 Md€ in 2065, debt-free 2074). The public-facing pedagogy is based on `v1_finance` accordingly. See `CapiModel_overview.md` for the regenerated results tables.
+**Data status:** the arrays in `src/demographic-tables.js` now contain primary-source transcriptions (INSEE-2026 projections / COR RA2026, with sheet-and-column provenance comments in the file) — the earlier synthetic placeholders (Makeham mortality, Gaussian age pyramid) are gone, and `demoMode: 'actuarial'` is the engine default. **This June-2026 re-anchoring ("PR B") flipped the headline result**: under the 2026-vintage demographics and the old premium rule, the minimal balanced cascade (`v1_default`) tipped into a debt spiral (peak = final D_t ≈ 164 000 Md€). After the December-2026 calibration (PR #65: literature premium, 3 bp/pt not credible, 1 bp/pt credible; PR #67: w_r 0.7 %) it is a bounded but uncleared deficit (peak 9 545 Md€ in 2068; combined debt peaks at 234 % of GDP in 2063), **but only because markets credit the reform**: with `premiumRegime: 'noCredit'` or the stress calibration it spirals again. The financed variant `v1_finance` ("Transition financée": tauK sweep + budget transfers) is solvent under every calibration tested (peak ≈ 1 260 Md€ in 2048, debt-free 2071). The public-facing pedagogy is based on `v1_finance` accordingly. See `CapiModel_overview.md` for the regenerated results tables.
 
 Backward compatibility: `demoMode: 'parametric'` reproduces bit-identical v1.x output. The existing `v1.1-default-trace.json` fixture remains the parametric regression contract; `v2.0-actuarial-cor-central-trace.json` locks the actuarial engine path. Monte Carlo scenario alignment (§9.5 of the spec) is not applicable to the active root build, which has no Monte Carlo module.
 
@@ -255,7 +255,7 @@ Backward compatibility: `demoMode: 'parametric'` reproduces bit-identical v1.x o
 - **Six redundant levers removed from UI** (alpha, lambda, Tlambda, phiF, thetaBuffer, tauK): their effects are now structural in the cascade or hardcoded to their natural values.
 
 ### v2.1
-- **Balanced cascade waterfall (§5.13).** The new UI default. Adds K_retirees_bal state variable tracking only retirees' accumulated stake; prevents cross-subsidisation between worker savings and pension payouts. Key invariant (scoped): capi payout is monotonically non-decreasing after the capi cohort first retires **while the system is solvent** — it holds on the financed base case (`v1_finance`) but is violated in spiral regimes (under post-PR-B demographics, `v1_default`'s capi payout erodes ~0.1–1.2 %/yr over 2080–2096 as the GE penalty compresses returns while debt spirals). No test currently enforces the solvent-case invariant.
+- **Balanced cascade waterfall (§5.13).** The new UI default. Adds K_retirees_bal state variable tracking only retirees' accumulated stake; prevents cross-subsidisation between worker savings and pension payouts. Key invariant (scoped): capi payout is monotonically non-decreasing after the capi cohort first retires **while the system is solvent** — it holds on the financed base case (`v1_finance`) but is violated on `v1_default`: at the December-2026 calibration its capi payout still erodes by ~0.1–1.2 %/yr over 2084–2096 as the GE penalty compresses returns, even though its debt is by then declining (it also erodes in the no-credit variant, where debt spirals). No test currently enforces the solvent-case invariant.
 - **Actuarial bonus cap.** Bonus bounded by `K_retirees_bal × (annuityRate_t − annuityFloorRate) − capiDebtRepaid_t × retireeFrac_t`. This was the root cause of the late-horizon capi payout decline observed in v2.0: without a cap tied to the annuity rate, the bonus could over-distribute from the real-return cascade, depleting K_retirees_bal.
 - **75 % surplus sweep cap** (`debtSweepSurplusFrac`). Prevents debt repayment from crowding out the capi bonus when D_t > 0. The remaining 25 % of surplus above floor is preserved for capi retirees regardless of debt level.
 - **GE recalibration.** UI_CONFIG uses geKneeRatio = 3.0 / geFloorRatio = 8.0 (Norway SWF precedent); DEFAULT_CONFIG unchanged (2.0/4.0) for test-fixture backward-compatibility. The v1.x 4× floor created an implausible scenario where a fund at K/GDP = 4 earned 0 % real return.
@@ -288,14 +288,25 @@ Other calibrations could make different factors the binding constraint: return a
 - Monte Carlo stochastic return paths; headline KPIs as P50/P90/P95 distributions
 - Guarantee fair-value KPIs (expected PV, P95 annual maximum)
 
+### v3.1 — Distributional "who pays" view (prioritised next after v3.0)
+
+**Decision (2026-07):** distributional outputs by income decile are pulled
+**forward** of the rest of v4.0. Rationale: the burden of the Équinoxe package is
+already defined over the DREES decile table (`equinoxeRate` / `computeS0Brackets`
+operate decile by decile), so a per-decile "who pays / who gains" view is closer
+to shipping and more central to the project's argument than the ALM / balance-
+sheet machinery. It should follow Monte Carlo (v3.0) so each decile's outcome
+carries an uncertainty band rather than a false-precision point. Spec:
+`docs/specs/0005-distributional-by-decile.md`.
+
 ### v4.0 — Policy realism
 
-- Legal-feasibility toggles per lever (Agirc-Arrco included/partial/excluded; CDC net equity / gross / none; HLM pace)
+- Legal-feasibility toggles per lever (Agirc-Arrco included/partial/excluded; CDC net equity / gross / none; HLM pace) — the Agirc-Arrco/FRR/CDC component split is also forced by the F₀-provenance uncertainty (see the calibration register)
 - Duration-matched asset-liability framework
 - Contingent-liability balance sheet (explicit pension liability PV + guarantee fair value + transition debt)
 - Labour-market behavioural responses (retirement-age employment elasticity, contribution-cut hiring response)
 - GE completeness (wages, savings crowd-out, housing prices, tax-base feedback)
-- Distributional outputs by cohort and income decile
+- Distributional outputs by cohort (the income-decile half is pulled forward to v3.1 above)
 
 ---
 

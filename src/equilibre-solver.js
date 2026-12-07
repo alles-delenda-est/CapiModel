@@ -40,12 +40,20 @@ export function solveEquilibreEmployment(baseConfig, {
     return { employmentRate: floor, feasible: true, netFund: netAtFloor, config: runAt(floor) };
   }
 
-  let lo = floor, hi = ceiling, mid = ceiling, net = netAtCeiling;
+  // `hi` is always a known-feasible point (net ≥ −tol): the ceiling passed the
+  // check above, and hi only moves to a mid whose net was ≥ 0.
+  let lo = floor, hi = ceiling, hiNet = netAtCeiling, mid = ceiling, net = netAtCeiling;
   for (let i = 0; i < maxIter; i++) {
     mid = (lo + hi) / 2;
     net = netFundAtYear(runAt(mid), targetYear);
     if (Math.abs(net) <= tol) break;
-    if (net < 0) lo = mid; else hi = mid;   // need more employment ⇒ raise lo
+    if (net < 0) lo = mid; else { hi = mid; hiNet = net; }   // need more employment ⇒ raise lo
+  }
+  // A premium-credit jump can make netFund discontinuous, so bisection may end
+  // with the last mid just below the jump (net < −tol) while hi, a hair higher,
+  // is feasible. Report hi then rather than a spurious "infeasible".
+  if (net < -tol) {
+    return { employmentRate: hi, feasible: true, netFund: hiNet, config: runAt(hi) };
   }
   return { employmentRate: mid, feasible: true, netFund: net, config: runAt(mid) };
 }

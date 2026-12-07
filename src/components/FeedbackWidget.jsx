@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import './FeedbackWidget.css'
 
 // Both values are public by design — the anon key can only INSERT into the
@@ -13,6 +13,7 @@ export default function FeedbackWidget({ currentPage }) {
   const [name, setName]       = useState('')
   const [email, setEmail]     = useState('')
   const [status, setStatus]   = useState('idle') // idle | loading | success | error
+  const closeTimerRef = useRef(null)
 
   const reset = useCallback(() => {
     setMessage(''); setName(''); setEmail(''); setStatus('idle')
@@ -20,16 +21,29 @@ export default function FeedbackWidget({ currentPage }) {
 
   const close = useCallback(() => {
     setOpen(false)
-    setTimeout(reset, 300)
+    clearTimeout(closeTimerRef.current)
+    closeTimerRef.current = setTimeout(reset, 300)
   }, [reset])
+
+  useEffect(() => () => {
+    clearTimeout(closeTimerRef.current)
+  }, [])
+
+  // Reopening the dialog cancels a pending reset so it cannot wipe a fresh form.
+  useEffect(() => {
+    if (open) clearTimeout(closeTimerRef.current)
+  }, [open])
 
   const submit = useCallback(async (e) => {
     e.preventDefault()
     if (!message.trim()) return
     setStatus('loading')
+    const controller = new AbortController()
+    const timeoutId = setTimeout(() => controller.abort(), 10_000)
     try {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/feedback`, {
         method: 'POST',
+        signal: controller.signal,
         headers: {
           'Content-Type': 'application/json',
           'apikey': SUPABASE_ANON_KEY,
@@ -47,6 +61,8 @@ export default function FeedbackWidget({ currentPage }) {
       setStatus('success')
     } catch {
       setStatus('error')
+    } finally {
+      clearTimeout(timeoutId)
     }
   }, [message, name, email, currentPage])
 
@@ -111,6 +127,7 @@ export default function FeedbackWidget({ currentPage }) {
                     value={email}
                     onChange={e => setEmail(e.target.value)}
                     placeholder="votre@email.fr"
+                    maxLength={254}
                     disabled={status === 'loading'}
                   />
                 </label>

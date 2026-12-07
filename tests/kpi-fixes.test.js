@@ -93,8 +93,8 @@ describe('B8 — debtFreeYear means permanently debt-free', () => {
     }
   });
 
-  it('v1_finance still reports debt-free 2074 (genuinely permanent clearance)', () => {
+  it('v1_finance still reports debt-free 2071 (genuinely permanent clearance)', () => {
     const kpis = extractKPIs(runSimulation(PRESETS.v1_finance.params));
-    expect(kpis.debtFreeYear).toBe(2074);
+    expect(kpis.debtFreeYear).toBe(2071);
   });
 });

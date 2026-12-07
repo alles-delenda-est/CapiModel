@@ -5,6 +5,73 @@ All notable changes to CapiModel are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to semantic versioning where appropriate.
 
+## [Unreleased] — Cross-repo calibration alignment and reform-dependent sovereign premium (4 Dec 2026)
+
+Aligns the macro-financial base with budget_fr_sim_test and policyengine-fr
+(cross-repo audit 2026-12-04 §3.1) and adopts a reform-dependent sovereign premium:
+
+- **Pension expenditure** `E0` 413 → **423 Md€** (14.1 % of the 3 000 Md€ base, COR
+  June 2026: 422.2 Md€ in 2025; gross spending of the whole system, including
+  ≈ 21 Md€ of management, social action and minimum vieillesse — pensions paid
+  ≈ 401 Md€) and `fiscalTransferBase` 40 → **50 Md€** so that
+  resources = 13.9 % of GDP and the balance stays at COR's −0.2 % when the
+  fiscal transfer is on (UI 'full' mode; the engine default 'none' excludes it).
+- **Base sovereign rate** `r_d_base` 3.5 % → **4.0 %** (EC DSM / Ageing Report
+  long-run anchor, 2 % real + 2 % inflation), documented as a long-run marginal
+  rate on new long-term debt, not a spot rate. AFT references corrected: OAT
+  medium/long-term issuance 3.14 % in 2025 (not 3.35 %), 3.61 % in Jan–Oct 2026 (nominal OATs, same basis as budget_fr_sim_test);
+  all issuance incl. BTF 2.73 % in 2025.
+- **Sovereign premium — two separate settings.**
+  *How strongly markets price extra debt* (`premiumCalibration`, exported
+  `PREMIUM_CALIBRATIONS`): **'central'** (default, literature) — nothing at the
+  2027 starting ratio (119 %), then **+3 bp per point** of added debt/GDP when the
+  reform is not credible and **+1 bp** when it is (Kirpson & Staehr 2025; Pamies,
+  Carnot & Pătărău 2021; Laubach 2009 per point of debt; same slope as
+  budget_fr_sim_test); **'stress'** (confidence crisis, Patrick's 4 Dec rule) —
+  nothing up to 150 %, then +25 / +5 bp per point.
+  *Whether markets credit the reform* (`premiumRegime`): credible = a funded reform
+  or pension cuts that lower average
+  debt/GDP by at least 10 points versus the no-reform counterfactual, judged on
+  policy content alone (both runs without premium); not credible = status quo or
+  unfunded reform. Values 'auto' (default) / 'noCredit' / 'credit'; unknown values
+  of either setting throw. Also `rpSlopeReform`, `reformMaterialityPp`,
+  `buildNoReformParams`, row fields `reformCredited` / `premiumCredited_t`. The credit is
+  re-examined every year: it applies only if, over the previous year, debt grew
+  by less than GDP or by fewer euros than the capitalisation fund, and — above
+  `creditCeilingPct` = 200 % of GDP — only if transition debt is covered by the
+  part of the fund not owed to retirees (K minus the retirees' pot, or the
+  reserve for pensions in payment where the pot is not tracked; new row field
+  `freeFund_t`). Without this ceiling the unfunded switch (« Capi pur ») kept the
+  credit at 308 % of GDP and repaid, once wage growth moves to COR central. Chilean and
+  Swedish modes are reforms (switched off in the counterfactual). Expert-simulator
+  switches « Réaction des marchés à la dette » (Centrale / Stress) and « Les
+  marchés reconnaissent une réforme crédible ». `r_d_cap` 20 % → 15 %;
+  collapse-overlay trigger tied to `r_d_cap − 50 bp`.
+- **Real wage growth** `w_r` 0.4 % → **0.7 %** (COR central scenario, June 2026;
+  the same central path as budget_fr_sim_test). The COR low-productivity variant
+  (0.4 %) is a named condition: « Productivité basse » in the expert simulator
+  (`CONDITIONS.productivite_basse`, deep-linkable) and « Productivité basse (COR 0,4 %) » in
+  the simplified view (`MACRO_CONDITIONS.productivite_basse`). Patrick reversed the same-day
+  0.4 % choice: a below-central productivity default widens the gap between
+  funded returns and the pay-as-you-go return, which flatters the case for
+  capitalisation. The « Optimiste » condition and preset move from 0.8 % to
+  **1.0 %**, the COR high-productivity variant, so the low and high conditions
+  sit symmetrically around the central path (Patrick, 7 Dec 2026). Effect on
+  `v1_optimiste` (central premium): peak 6 536 → 5 538 Md€, still not repaid.
+  Effect (central premium): « Transition financée » / « Chili financé » peak
+  ≈ 1 260 Md€ in 2048, debt-free 2071; Équinoxe alone reaches forced
+  restructuring ~2090 instead of ~2069; no reform ~2064 instead of ~2057; the
+  unfunded switch still ends far above no reform (thanks to the credit ceiling).
+
+Effect (central calibration, at w_r 0.4 % — before the wage-growth change below): « Transition financée » peak 1 272 → 2 086 Md€,
+debt-free 2074 → 2078 (stress calibration: 2 003 Md€, 2077 — it peaks at 146 %,
+below the stress threshold, so the central slope from 119 % costs it slightly
+more);
+« Chili financé » still repaid; « Optimiste » and the Chilean balanced
+transition stuck (no spiral); the overlapping cascade loses the credit in the
+2040s (debt outgrows GDP and its fund) and spirals; no-reform, « Capi pur » and
+Équinoxe alone spiral — the ladder's « financing is the point » holds.
+
 ## [Unreleased] — Review fixes: KPI defects + documentation truth-reconciliation
 
 Fixes from the 2026-07 external review (weekend-review, CapiModel BUGS.md).
