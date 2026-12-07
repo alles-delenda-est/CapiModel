@@ -229,7 +229,7 @@ All values come from the live engine at the #65/#67 calibration (current `HEAD`)
 |---|---|---|---|---|---|---|---|
 | `v1_default` | 9 545 (2068) | 234 % (2063) | never | 20 211 | 135 656 | +1.35 % | Bounded deficit, not cleared; rests on the reform credit |
 | `v1_finance` | 1 260 (2048) | 144 % (2034) | 2071 | 1 671 | 107 048 | +2.25 % | Solvent: the financed base case |
-| `v1_optimiste` | 6 536 (2061) | 193 % (2058) | never | 12 620 | 189 494 | +2.26 % | Bounded deficit, tail not cleared |
+| `v1_optimiste` | 5 538 (2059) | 181 % (2056) | never | 10 528 | 214 302 | +2.38 % | Bounded deficit, tail not cleared |
 | `v1_stress` | 6 079 764 (2096) | ≫ 1 000 % | never | 6 092 940 | 63 808 | −10.50 % | Catastrophic (beyond model validity) |
 | `equinoxeOnly` | 127 045 (2096) | 784 % (2096) | never | 122 767 | 0 | −8.50 % | Catastrophic (pedagogical) |
 | `labourHousingOnly` | 32 363 (2096) | 319 % (2079) | never | 56 214 | 123 912 | +0.50 % | Insolvent at horizon: transition debt still rising (`D_t` alone = 177 % of GDP in 2096) |
@@ -252,9 +252,9 @@ The same engine, changing one assumption at a time. "No credit" sets `premiumReg
 | `v1_finance` | No credit | 1 279 (2048) | 144 % | 2072 | 4.75 % | +1.75 % |
 | `v1_finance` | Stress | 1 251 (2048) | 144 % | 2071 | 4.00 % | +2.50 % |
 | `v1_finance` | Productivité basse | 2 086 (2068) | 146 % | 2078 | 4.27 % | +2.23 % |
-| `v1_optimiste` | Central (default) | 6 536 (2061) | 193 % | never | 4.74 % | +2.26 % |
-| `v1_optimiste` | No credit | 10 067 (2068) | 215 % | never | 6.87 % | +0.13 % |
-| `v1_optimiste` | Stress | 8 699 (2066) | 206 % | never | 6.78 % | +0.22 % |
+| `v1_optimiste` | Central (default) | 5 538 (2059) | 181 % | never | 4.62 % | +2.38 % |
+| `v1_optimiste` | No credit | 7 289 (2062) | 193 % | never | 6.23 % | +0.77 % |
+| `v1_optimiste` | Stress | 6 220 (2060) | 185 % | never | 5.77 % | +1.23 % |
 | `v1_optimiste` | Productivité basse | 9 434 (2067) | 227 % | never | 5.08 % | +1.92 % |
 
 `v1_finance` looks slightly better under Stress than Central: it peaks at 144 % of GDP, below the stress threshold (150 %), so it pays no premium there, whereas the central slope starts at 119 %.
