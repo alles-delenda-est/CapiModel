@@ -42,7 +42,7 @@ export const CALIBRATION = [
   {
     key: 'w_r', value: 0.007, unit: '/an', label: 'Croissance réelle du salaire (w_r)', kind: 'S',
     source: 'COR, rapport annuel de juin 2026 : scénario central (productivité 0,7 %/an)',
-    note: 'Même trajectoire centrale que budget_fr_sim_test (dépenses de retraites 15,3 % du PIB en 2070). La variante basse du COR (0,4 %/an, 16,1 % en 2070 ; proche de la moyenne INSEE SMPT 2014–2024) est la condition « Productivité basse ». Décision de Patrick du 4 déc. 2026.',
+    note: 'Même trajectoire centrale que le simulateur budgétaire (dépenses de retraites 15,3 % du PIB en 2070). La variante basse du COR (0,4 %/an, 16,1 % en 2070 ; proche de la moyenne INSEE SMPT 2014–2024) est la condition « Productivité basse ». Décision de Patrick du 4 déc. 2026.',
   },
   {
     key: 'r_c', value: 0.045, unit: '/an réel', label: 'Rendement réel attendu de la capitalisation (r_c)', kind: 'S',

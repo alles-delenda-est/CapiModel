@@ -60,7 +60,7 @@ Aligns the macro-financial base with budget_fr_sim_test and policyengine-fr
   restructuring ~2090 instead of ~2069; no reform ~2064 instead of ~2057; the
   unfunded switch still ends far above no reform (thanks to the credit ceiling).
 
-Effect (central calibration): « Transition financée » peak 1 272 → 2 086 Md€,
+Effect (central calibration, at w_r 0.4 % — before the wage-growth change below): « Transition financée » peak 1 272 → 2 086 Md€,
 debt-free 2074 → 2078 (stress calibration: 2 003 Md€, 2077 — it peaks at 146 %,
 below the stress threshold, so the central slope from 119 % costs it slightly
 more);
