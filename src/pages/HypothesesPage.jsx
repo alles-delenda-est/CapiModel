@@ -306,7 +306,12 @@ export default function HypothesesPage() {
           fonds (nouvel emprunt couvert par de nouveaux actifs) et, au-delà de {d.creditCeilingPct}&nbsp;% du PIB, si la dette de
           transition reste couverte par la part du fonds qui n’est pas déjà engagée pour payer les pensions en cours&nbsp;:
           l’épargne due aux retraités ne peut pas aussi rembourser les créanciers, et à ce niveau les marchés regardent le
-          refinancement de la dette brute. La pente réduite reflète le bas de la fourchette de la
+          refinancement de la dette brute. <strong>Choix explicite&nbsp;:</strong> l’épargne accumulée des actifs (pots
+          pas encore convertis en rente) compte comme actif libre. Ce sont des actifs financiers détenus dans un fonds
+          public et exigibles seulement au départ en retraite, et c’est ainsi que les marchés lisent une dette nette.
+          Conséquence&nbsp;: « Hypothèses de base » garde le crédit bien au-delà de {d.creditCeilingPct}&nbsp;% du PIB de dette
+          brute. Une lecture plus stricte, où tous les pots sont engagés envers leurs futurs retraités, lui retirerait
+          ce crédit. La pente réduite reflète le bas de la fourchette de la
           littérature&nbsp;: les marchés regardent largement à travers une dette adossée à des actifs liquides ou à des
           engagements de retraite réduits (dette nette&nbsp;: Hadzi-Vaskov et Ricci 2016&nbsp;; règles budgétaires crédibles&nbsp;:
           Iara et Wolff 2014).

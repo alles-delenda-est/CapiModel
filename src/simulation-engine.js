@@ -114,7 +114,8 @@ export const DEFAULT_CONFIG = {
   // Sustainability Monitor and Ageing Report (2 % real + 2 % inflation, reached
   // ~T+30), consistent with pi = 2 %. Not a spot rate. For reference (AFT): weighted
   // average rate on medium/long-term fixed-rate OAT issuance 3.14 % in 2025 (AFT
-  // annual report 2025) and 3.71 % in 2026 to 30 Nov; on ALL issuance including
+  // annual report 2025) and 3.61 % in Jan–Oct 2026 (nominal OATs only, same basis
+  // as budget_fr_sim_test); on ALL issuance including
   // short-term BTF bills 2.73 % in 2025; apparent rate on the existing stock
   // ≈ 2.0 % in 2025. budget_fr_sim_test's i* ≈ 4.39 % is an October-2026 snapshot of
   // the issuance mix (BTF + medium + long), right for its near-term horizon but not
@@ -1651,6 +1652,12 @@ function runSimulationCore(userConfig = {}) {
     // is only ≈ 30 % of the pot), else K_floor_t (overlapping: retirees' share of
     // K; legacy: present value of pensions in payment). K_floor_t unset → treat
     // the whole fund as committed (no free assets).
+    // Explicit choice (Patrick, 7 Dec 2026): workers' accumulating pots (not yet
+    // annuitised) count as FREE — they are financial assets in a public fund,
+    // payable only at retirement, which is how a net-debt market reading sees
+    // them. Consequence: « Hypothèses de base » keeps the credit well above the
+    // creditCeilingPct gross-debt level. Stricter reading (all pots committed):
+    // committedK_t = K_t, which would withdraw that credit.
     const committedK_t = Number.isFinite(K_floor_t) ? Math.max(K_floor_t, K_retirees_bal) : K_t;
     const freeFund_t = Math.max(0, K_t - committedK_t);
     prevFreeFund = freeFund_t;
