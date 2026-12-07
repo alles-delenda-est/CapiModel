@@ -60,9 +60,40 @@ export const CALIBRATION = [
     note: 'Tarife l’annuité indexée du pot capi (eq 53). Distinct de r_f_portfolio: couverture au taux souverain indexé, pas au rendement diversifié.',
   },
   {
-    key: 'r_d_base', value: 0.035, unit: '/an', label: 'Taux d’emprunt de base (r_d_base)', kind: 'S',
-    source: 'OAT 10 ans 2026 (~3,25–3,88 %)',
-    note: 'Hors prime de risque endogène (qui monte avec la dette/PIB). À exposer comme curseur (spec 0002).',
+    key: 'r_d_base', value: 0.04, unit: '/an', label: 'Taux d’emprunt de base (r_d_base)', kind: 'S',
+    source: 'Commission européenne, Debt Sustainability Monitor et Ageing Report : ancre de long terme 2 % réel + 2 % d’inflation',
+    note: 'Taux marginal de long terme sur la dette de transition, hors prime de risque endogène (le moteur applique un seul taux à toute la dette pendant des décennies, sans structure par échéance). Repères AFT : 3,14 % (2025) et 3,61 % (janv.–oct. 2026) sur les OAT nominales à moyen et long terme ; le i* ≈ 4,39 % du simulateur budgétaire est une photographie d’octobre 2026 du mix d’émission. Était 3,5 % (audit inter-dépôts du 4 déc. 2026, §3.1).',
+  },
+  // --- sovereign risk premium (central calibration; stress values in PREMIUM_CALIBRATIONS) ---
+  {
+    key: 'rpThreshold1', value: 119, unit: '% du PIB', label: 'Seuil de la prime de risque', kind: 'M',
+    source: 'Ratio de départ 2027 (existingDebt / baseGDP)',
+    note: 'Aucune prime sur le ratio de 2027 ; la prime porte sur les points de dette que le scénario ajoute. Repère de marché fixe : il ne bouge pas si l’utilisateur modifie existingDebt ou baseGDP. Calibration « stress » : 150 %.',
+  },
+  {
+    key: 'rpSlope1', value: 0.0003, unit: 'par pt de PIB', label: 'Pente de la prime sans réforme crédible', kind: 'S',
+    source: 'Kirpson et Staehr 2025 (≈ 3 pb/pt, zone euro) ; Pamies, Carnot et Pătărău 2021 (2,9 pb) ; Laubach 2009 (3–4 pb par point de dette)',
+    note: '+3 pb par point de dette/PIB au-dessus du seuil, comme le simulateur budgétaire. Calibration « stress » (crise de confiance) : 25 pb/pt au-delà de 150 %.',
+  },
+  {
+    key: 'rpSlopeReform', value: 0.0001, unit: 'par pt de PIB', label: 'Pente de la prime avec réforme crédible', kind: 'M',
+    source: 'Bas de la fourchette de la littérature ; dette nette : Hadzi-Vaskov et Ricci 2016 ; règles crédibles : Iara et Wolff 2014',
+    note: '+1 pb/pt quand les marchés créditent la réforme, réexaminé chaque année (dette en hausse moins vite que le PIB ou de moins d’euros que le fonds). Calibration « stress » : 5 pb/pt.',
+  },
+  {
+    key: 'reformMaterialityPp', value: 10, unit: 'pts de PIB', label: 'Seuil de matérialité de la réforme', kind: 'M',
+    source: 'Choix de modélisation (décision de Patrick, 4 déc. 2026)',
+    note: 'Une réforme n’est créditée que si elle abaisse la dette/PIB moyenne d’au moins 10 points par rapport au statu quo, comparaison faite à politique seule (sans prime de part et d’autre).',
+  },
+  {
+    key: 'creditCeilingPct', value: 200, unit: '% du PIB', label: 'Plafond de dette brute pour le crédit', kind: 'M',
+    source: 'Choix de modélisation (décision de Patrick, 4 déc. 2026) ; dette nette : Hadzi-Vaskov et Ricci 2016',
+    note: 'Au-delà, le crédit ne continue que si la dette de transition est couverte par la part du fonds non engagée pour les pensions en cours. Choix explicite (7 déc. 2026) : l’épargne accumulée des actifs (pots non encore liquidés) compte comme actif libre — lecture « dette nette » ; une lecture plus stricte (tous les pots engagés) retirerait le crédit à « Hypothèses de base ».',
+  },
+  {
+    key: 'r_d_cap', value: 0.15, unit: '/an', label: 'Plafond du taux d’emprunt', kind: 'M',
+    source: 'Choix de modélisation : seuil d’exclusion des marchés (était 20 %)',
+    note: 'Au-delà, le modèle n’est plus applicable (restructuration) ; le scénario est signalé comme effondrement.',
   },
   // --- sovereign stocks (2027 basis; only the ratio enters the model) ---
   {
@@ -82,9 +113,9 @@ export const CALIBRATION = [
     note: 'Le COR recense ~17,2 M retraités FIN 2023; +150–200 k/an → ~17,7–17,8 M fin 2026. La valeur 18,0 M inclut les ayants-droit (réversion). À scinder en droits directs vs survivants si le périmètre est resserré (PENDING #9).',
   },
   {
-    key: 'E0', value: 413, unit: 'Md€/an', label: 'Dépense retraite totale (base 2027, E0)', kind: 'S',
-    source: 'COR juin 2025/2026, scénario central',
-    note: '≈ 13,8 % du PIB. = cotisations 367 + FSV/État 40 − solde (−6).',
+    key: 'E0', value: 423, unit: 'Md€/an', label: 'Dépense retraite totale (base 2027, E0)', kind: 'S',
+    source: 'COR, rapport annuel de juin 2026 : dépenses de retraites 14,1 % du PIB',
+    note: '= 14,1 % × 3 000 Md€ ; cohérent avec le simulateur budgétaire (421,7) et policyengine-fr (422,0). Était 413 (13,8 %) (audit inter-dépôts du 4 déc. 2026, §3.1).',
   },
   {
     key: 'W0', value: 1320, unit: 'Md€', label: 'Masse salariale (base 2027, W0)', kind: 'S',
