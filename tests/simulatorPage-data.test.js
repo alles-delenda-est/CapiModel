@@ -109,10 +109,13 @@ describe('SimulatorPage — Rung 2 (Équinoxe) partial rebalancing', () => {
 describe('SimulatorPage — Rung 3 (Suède) ABM self-balancing invariant', () => {
   const rows = runsByIdx[2];
 
-  it('D_t = 0 throughout the 70-year horizon (ABM prevents any PAYG borrowing)', () => {
+  it('D_t is only a small transitional buffer, fully repaid (damped ABM, like Sweden’s AP buffer funds)', () => {
+    // The brake applies 1/3 of each year's imbalance, so PAYG briefly borrows while it
+    // catches up (peak ≈ 190 Md€ ≈ 5.5 % of GDP in 2033 under default parameters).
     for (const row of rows) {
-      expect(row.D_t, `D_t at t=${row.t}`).toBeCloseTo(0, 3);
+      expect(row.D_t / row.GDP_t, `D_t/GDP at t=${row.t}`).toBeLessThan(0.10);
     }
+    expect(rows[rows.length - 1].D_t).toBeCloseTo(0, 3);
   });
 
   it('ABM fires in every year (constant demographic pressure)', () => {
@@ -120,10 +123,9 @@ describe('SimulatorPage — Rung 3 (Suède) ABM self-balancing invariant', () =>
     expect(abmYears).toBe(70);
   });
 
-  it('abmFactor_t stays within [swedenABMFloor, 1] every year', () => {
-    const floor = LADDER_RUNGS[2].paramOverrides.swedenABMFloor ?? 0.5;
+  it('abmFactor_t stays within (0, 1] every year (damped ABM, no floor)', () => {
     for (const row of rows) {
-      expect(row.abmFactor_t, `abmFactor_t at t=${row.t}`).toBeGreaterThanOrEqual(floor - 1e-9);
+      expect(row.abmFactor_t, `abmFactor_t at t=${row.t}`).toBeGreaterThan(0);
       expect(row.abmFactor_t, `abmFactor_t ≤ 1 at t=${row.t}`).toBeLessThanOrEqual(1 + 1e-9);
     }
   });

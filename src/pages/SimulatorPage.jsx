@@ -531,7 +531,7 @@ function ParamsTab({ params, setTweak, mode }) {
           <>
             <div className="sim-param-row">
               <label>
-                Mode Suédois (NDC + équilibrage automatique)
+                Modèle suédois (NDC + capitalisation obligatoire)
                 <span className="sim-param-row-tip">Pilier capi limité, comptes notionnels sur le reste</span>
               </label>
               <YesNo value={!!getEff('swedenMode')}
@@ -955,7 +955,7 @@ function DiagnosticsTab({ params, rows, baseRows }) {
         <div className="sim-chart-card is-wide">
           <div className="sim-chart-h">
             <h3>Équilibrage automatique (ABM) — indexation effective des retraites</h3>
-            <span className="sim-chart-h-unit">% · Mode Suédois</span>
+            <span className="sim-chart-h-unit">% · Modèle suédois</span>
           </div>
           <ResponsiveContainer width="100%" height={260}>
             <ComposedChart data={chartData} margin={{ top: 8, right: 16, bottom: 24, left: 8 }}>
@@ -963,7 +963,7 @@ function DiagnosticsTab({ params, rows, baseRows }) {
               <XAxis dataKey="year" tickLine={false} axisLine={{ stroke: 'rgba(5,193,173,0.2)' }}
                 tick={axisTickStyle} ticks={[2030, 2045, 2060, 2075, 2090]} />
               <YAxis yAxisId="left" tickLine={false} axisLine={false} width={48} tick={axisTickStyle}
-                domain={[Math.floor((params.swedenABMFloor ?? 0.5) * 100), 100]}
+                domain={[Math.min(90, Math.floor(Math.min(...chartData.map(d => d.abmFactorPct ?? 100)) / 5) * 5), 100]}
                 tickFormatter={v => v + '%'} />
               <YAxis yAxisId="right" orientation="right" tickLine={false} axisLine={false} width={56}
                 tick={axisTickStyle} tickFormatter={v => Math.round(v)} />
@@ -981,7 +981,11 @@ function DiagnosticsTab({ params, rows, baseRows }) {
             </ComposedChart>
           </ResponsiveContainer>
           <div className="sim-chart-card-foot">
-            Coupe d'indexation = ressources PAYG &lt; décaissements. Plancher de sécurité à {Math.round((params.swedenABMFloor ?? 0.5) * 100)} %.
+            Coupe d'indexation quand les ressources PAYG &lt; décaissements, lissée comme en Suède : un tiers de l'écart
+            est appliqué chaque année, puis rattrapage quand l'équilibre revient ; pas de plancher.
+            {Math.min(...chartData.map(d => d.abmFactorPct ?? 100)) < 85 && (
+              <> Coupe cumulée supérieure à 15 % : politiquement très difficile (la Suède a lissé son frein en 2009–2010).</>
+            )}
           </div>
         </div>
       )}
@@ -1040,7 +1044,7 @@ function DiagnosticsTab({ params, rows, baseRows }) {
           </div>
           <p style={{ fontSize: 13, color: 'var(--ink-3)', margin: '8px 0 0', lineHeight: 1.55 }}>
             <strong>Mode Chilien</strong> (rung 4 ou 5) ajoute deux graphiques : stock d'obligations vs fonds de remboursement et émissions/rachats annuels.<br/>
-            <strong>Mode Suédois</strong> (rung 3) ajoute un graphique de l'indexation effective des retraites sous le mécanisme d'équilibrage automatique.
+            <strong>Modèle suédois</strong> (rung 3) ajoute un graphique de l'indexation effective des retraites sous le mécanisme d'équilibrage automatique.
           </p>
         </div>
       )}
