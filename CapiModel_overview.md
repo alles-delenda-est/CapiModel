@@ -199,7 +199,7 @@ A 4.5 % real expected return on a long-horizon public fund is defensible as a di
 > (`v1_finance`, "Transition financée") is solvent under every calibration
 > tested, which is why the public-facing pedagogy remains based on it.
 
-All values come from the live engine at the head of PR #67 (`cal/wage-growth-cor-central`). Reproduce them with `node scripts/intropage-snapshot.mjs`.
+All values come from the live engine at the #65/#67 calibration (current `HEAD`). Reproduce them with `node scripts/intropage-snapshot.mjs`.
 
 | KPI | Value | Notes |
 |---|---|---|
@@ -223,7 +223,7 @@ All values come from the live engine at the head of PR #67 (`cal/wage-growth-cor
 
 ## Preset summary (v2.1 balanced cascade, `fiscalTransferMode: 'none'`)
 
-All values come from the live engine at the head of PR #67, via `node scripts/intropage-snapshot.mjs`. Debt figures are nominal Md€. `Peak debt/GDP` is the peak of combined public debt (`D_ext + D`) as a share of GDP. `Debt-free` means the debt is *permanently* cleared: a transient zero-debt window does not count (see `extractKPIs`).
+All values come from the live engine at the #65/#67 calibration (current `HEAD`), via `node scripts/intropage-snapshot.mjs`. Debt figures are nominal Md€. `Peak debt/GDP` is the peak of combined public debt (`D_ext + D`) as a share of GDP. `Debt-free` means the debt is *permanently* cleared: a transient zero-debt window does not count (see `extractKPIs`).
 
 | Preset | Peak D_t (yr) | Peak debt/GDP (yr) | Debt-free | CI total | K_t Y69 nominal | Min spread | Disposition |
 |---|---|---|---|---|---|---|---|
@@ -232,11 +232,11 @@ All values come from the live engine at the head of PR #67, via `node scripts/in
 | `v1_optimiste` | 6 536 (2061) | 193 % (2058) | never | 12 620 | 189 494 | +2.26 % | Bounded deficit, tail not cleared |
 | `v1_stress` | 6 079 764 (2096) | ≫ 1 000 % | never | 6 092 940 | 63 808 | −10.50 % | Catastrophic (beyond model validity) |
 | `equinoxeOnly` | 127 045 (2096) | 784 % (2096) | never | 122 767 | 0 | −8.50 % | Catastrophic (pedagogical) |
-| `labourHousingOnly` | 32 363 (2096) | 319 % (2079) | never | 56 214 | 123 912 | +0.50 % | Insolvent at horizon: debt still rising (177 % of GDP in 2096) |
+| `labourHousingOnly` | 32 363 (2096) | 319 % (2079) | never | 56 214 | 123 912 | +0.50 % | Insolvent at horizon: transition debt still rising (`D_t` alone = 177 % of GDP in 2096) |
 | `equinoxeAndLabour` | 901 (2079) | 127 % (2077) | 2090 | 768 | 0 | +2.26 % | Solvent, late: small deficit cleared in 2090 |
 | `pureCapi` | 1 313 391 (2096) | ≫ 1 000 % | never | 1 351 417 | 49 093 | −8.50 % | Catastrophic |
 
-The disposition labels refer to cash-flow and debt-stock solvency only, not the five-dimension assessment in `THEORY.md`. A negative `minSpread` means the endogenous borrowing rate exceeded the portfolio's real return at some point, i.e. carry inverted. Values beyond a few hundred percent of GDP have no economic meaning: they mark *insolvency*, not a forecast (a uniform validity rule is an open item).
+The disposition labels refer to cash-flow and debt-stock solvency only, not the five-dimension assessment in `THEORY.md`. A negative `minSpread` means the endogenous (nominal) borrowing rate exceeded the portfolio's nominal return (real return + 2 % inflation) at some point, i.e. carry inverted; in every row, max rate + min spread = that nominal return (6.50 %, or 7.00 % for `v1_optimiste`). Values beyond a few hundred percent of GDP have no economic meaning: they mark *insolvency*, not a forecast (a uniform validity rule is an open item).
 
 ### Sensitivity of the three headline presets
 
@@ -256,6 +256,8 @@ The same engine, changing one assumption at a time. "No credit" sets `premiumReg
 | `v1_optimiste` | No credit | 10 067 (2068) | 215 % | never | 6.87 % | +0.13 % |
 | `v1_optimiste` | Stress | 8 699 (2066) | 206 % | never | 6.78 % | +0.22 % |
 | `v1_optimiste` | Productivité basse | 9 434 (2067) | 227 % | never | 5.08 % | +1.92 % |
+
+`v1_finance` looks slightly better under Stress than Central: it peaks at 144 % of GDP, below the stress threshold (150 %), so it pays no premium there, whereas the central slope starts at 119 %.
 
 Reading: `v1_finance` survives every variant, with debt cleared between 2071 and 2078. `v1_default` stays bounded only with the central calibration *and* the reform credit; take either away and it spirals.
 
