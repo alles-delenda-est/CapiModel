@@ -20,6 +20,15 @@ demographics the financing schedule **is the difference between solvency and
 spiral** (`v1_default` spirals; `v1_finance`, which differs mainly in its
 financing profile, clears its debt by 2074).
 
+> **Revision 2026-12-07 (after issue #60 was checked against PR #65).** PR #65
+> (open, not yet merged) replaces the flat risk premium with a market-credit
+> rule and changes these anchors: on its branch `v1_finance` peaks at
+> ~2 086 Md€ (2068) and clears its debt in **2078**, the r_d cap is **15 %**
+> (20 % on `main`), and `v1_default` is no longer a spiral but is **never
+> repaid** within the horizon (debt near 285 % of GDP around 2070). §3.1, the
+> §4 credit items and the §8 risks below were added for that rule; re-anchor
+> every number in this spec on whatever `main` holds when Phase A starts.
+
 Deliverable shape: a reproducible **optimiser script + committed results table**
 first (Phase A), and a **robust, uncertainty-aware optimisation** integrated
 with Monte Carlo (Phase B). A UI "profil optimisé" preset only after Phase B —
@@ -64,6 +73,39 @@ change in Phase A:
 Keep the search space honest: 3–5 levers, coarse grids. This is a policy-shape
 search, not a hyperparameter fit — a 5-lever fine grid would overfit the model.
 
+### 3.1 Which levers are actually live (probe of 2026-12-07)
+
+Most of the table above does **nothing** in the modes users see. One-at-a-time
+probe on the PR #65 branch (commit `0abb340`), full `runSimulation`:
+
+| Lever | `v1_finance` (balanced + Chile) | `v1_default` (balanced) | overlapping cascade |
+|---|---|---|---|
+| `tauK` | live only above its 2.5 % preset (5 % → peak 2 086 → 1 735 Md€) | **inert** | **inert** |
+| `debtSweepSurplusFrac` (0.5 / 1.0) | inert | inert | inert |
+| `alpha` (0.25 / 0.5) | inert | inert | inert |
+| `lambda` / `Tlambda` | **strongly live** (λ = 0 → peak 6 605 Md€, credit lost 2069; λ = 0.5 → peak 1 183) | inert | inert |
+
+Reasons in the engine (`simulation-engine.js` on that branch):
+- Chilean and Swedish modes force the **legacy** cash-flow branch (~l. 830),
+  which is why τ_K works in `v1_finance`; the τ_K levy runs only there
+  (~l. 1620) and is zeroed in the balanced and overlapping branches.
+- `alpha` is read only in the legacy branch or with capi off (~l. 1220); in
+  `v1_finance` it had no effect at the tested values, presumably because the
+  PAYG net flow it splits is not positive — not verified.
+- `debtSweepSurplusFrac` is one of four caps on the balanced-mode debt sweep
+  (~l. 1541, the minimum of the four applies); at 0.5–1.0 another cap binds.
+
+Consequences for this spec:
+- Before building, list per cash-flow mode which levers the engine reads, and
+  search only those. A grid over inert levers just multiplies identical runs.
+- The headline question "can *any* profile save `v1_default`?" cannot be asked
+  with these levers — none of them reaches that preset. Either define levers
+  that do (e.g. a budget-transfer or levy schedule the balanced branch reads),
+  or drop the question. Adding such a lever is an engine change and needs its
+  own PR and Patrick's sign-off; it is not part of this optimiser.
+- The probe tested a few values per lever, not a grid; "inert" means
+  bit-identical KPIs at those values.
+
 ## 4. Objectives and constraints
 
 **Objective (lexicographic, in this order):**
@@ -87,6 +129,23 @@ search, not a hyperparameter fit — a 5-lever fine grid would overfit the model
 Report near-misses (profiles failing exactly one constraint) in the output
 table — the boundary is itself informative.
 
+**Market credit (added for PR #65's rule).** The interest rate now depends on
+whether markets credit the reform, re-checked every year: the reform keeps the
+low slope only if debt grew less than GDP or less (in euros) than the fund the
+year before, and a gross-debt ceiling (200 % of GDP unless covered by free fund
+assets) withdraws it. Losing the credit is a cliff, not a slope (`v1_finance`
+with λ = 0 loses it in 2069 and its peak debt triples; the overlapping cascade
+lost it by ~2 Md€ in one year). So, for every profile in the report:
+- report the **credit margin**: years credited, and the smallest yearly room
+  between debt growth and fund / GDP growth, plus the distance to the premium
+  threshold (119 % of GDP in the central calibration, 150 % in the stress one)
+  and to the 200 % ceiling;
+- score it under **both** `premiumRegime: 'auto'` and `'noCredit'`, and under
+  `premiumCalibration: 'central'` and `'stress'`. Credit is an assumption about
+  markets, so a profile that is best only with credit granted is not robust;
+- state in the report that "minimise cumulative interest" now partly means
+  "stay credited by the markets".
+
 ## 5. Design
 
 ### Phase A — deterministic optimiser (script + committed report)
@@ -95,8 +154,11 @@ table — the boundary is itself informative.
 
 1. **Stage 1 — coarse grid** over (τ_K × sweepFrac × λ/Tλ) on the `v1_finance`
    base (and optionally `v1_default` to show whether *any* profile saves the
-   unfinanced cascade — a headline-relevant question). ~10³–10⁴ runs; the
-   engine is a few ms/run, so minutes, not hours.
+   unfinanced cascade — a headline-relevant question; but see §3.1: none of
+   the listed levers reaches `v1_default`). Search only the levers §3.1 shows
+   live for the base's mode. ~10³–10⁴ runs; the engine is a few ms/run (with
+   `premiumRegime: 'auto'` each call runs the core three times — still
+   minutes), so minutes, not hours.
 2. **Stage 2 — coordinate refinement** around the top-k feasible points
    (halve step sizes, 2 passes). No fancy optimiser needed; the surfaces in the
    existing τ_K sweep are smooth and monotone-ish.
@@ -154,14 +216,20 @@ Re-score the Phase-A frontier under the Monte Carlo draws:
    constraint (or the report states the default *is* the optimum — also a
    valid, publishable outcome).
 4. **Phase B (with 0003):** common-random-number scoring — same seed set across
-   profiles; P(insolvency) monotone in τ_K→0 on `v1_default`.
+   profiles; P(insolvency) monotone in the levy (τ_K or λ, whichever §3.1
+   shows live) → 0 on the chosen base. Not on `v1_default`, where no listed
+   lever is live.
 5. Existing suite untouched (the optimiser adds no engine change); CI (0001)
    runs the optimiser's unit tests, not the full grid.
 
 ## 8. Risks & open questions
 
-- **Optimising into model artefacts.** The GE-penalty knee, the 20 % r_d cap
-  and the sweep caps create kinks; an optimiser will park solutions on them.
+- **Optimising into model artefacts.** The GE-penalty knee, the r_d cap
+  (20 % on `main`, 15 % with PR #65), the sweep caps and — with PR #65 — the
+  premium threshold (119 % central / 150 % stress), the 10-point materiality test, the yearly credit
+  condition and the 200 % gross-debt ceiling create kinks and cliffs; an
+  optimiser will park solutions on them (just keeping the credit is the
+  likeliest one).
   Mitigation: report each optimum's distance to every active cap, and treat
   "optimum sits exactly on an engine cap" as a red flag for interpretation.
 - **False precision.** A deterministic optimum under one demographic path is a
@@ -172,5 +240,10 @@ Re-score the Phase-A frontier under the Monte Carlo draws:
   taxpayers over capi savers relative to, say, maximising terminal K subject to
   debt-free-by-2075. State the objective in THEORY.md as a choice; optionally
   report the frontier for one alternative objective to show sensitivity.
+- **Which fund assets back the debt (open on PR #65).** Workers' accumulating
+  pots currently count as free assets, so `v1_default` keeps the market credit
+  at up to 285 % of GDP. If Patrick decides to count all pots as committed,
+  `v1_default` and possibly other presets lose the credit and the optimiser's
+  starting points change. Settle this before Phase A.
 - **Interaction with the employer-cut block** (v1.3) doubles the search space;
   keep it a separate, optional stage as the v1.3 study did.
