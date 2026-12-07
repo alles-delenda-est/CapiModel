@@ -54,7 +54,10 @@ Aligns the macro-financial base with budget_fr_sim_test and policyengine-fr
   the simplified view (`MACRO_CONDITIONS.productivite_basse`). Patrick reversed the same-day
   0.4 % choice: a below-central productivity default widens the gap between
   funded returns and the pay-as-you-go return, which flatters the case for
-  capitalisation.
+  capitalisation. The « Optimiste » condition and preset move from 0.8 % to
+  **1.0 %**, the COR high-productivity variant, so the low and high conditions
+  sit symmetrically around the central path (Patrick, 7 Dec 2026). Effect on
+  `v1_optimiste` (central premium): peak 6 536 → 5 538 Md€, still not repaid.
   Effect (central premium): « Transition financée » / « Chili financé » peak
   ≈ 1 260 Md€ in 2048, debt-free 2071; Équinoxe alone reaches forced
   restructuring ~2090 instead of ~2069; no reform ~2064 instead of ~2057; the

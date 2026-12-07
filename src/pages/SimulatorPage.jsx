@@ -86,7 +86,7 @@ const CONDITIONS = {
   optimist: {
     label: 'Optimiste',
     desc: 'Marchés porteurs, démographie réformée',
-    overrides: { r_c: 0.05, r_f_portfolio: 0.05, w_r: 0.008, demoProfile: 'reformed' },
+    overrides: { r_c: 0.05, r_f_portfolio: 0.05, w_r: 0.010, demoProfile: 'reformed' }, // w_r: COR high variant (1.0 %)
   },
   neutral: {
     label: 'Neutre',
