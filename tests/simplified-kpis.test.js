@@ -20,10 +20,19 @@ describe('extractSimplifiedKPIs', () => {
     expect(typeof k.fondsNet2070).toBe('number');
     expect(k.collapseYear === null || typeof k.collapseYear === 'number').toBe(true);
   });
-  it('a solvent reform reports NO collapse (→ "Système sain")', () => {
-    const rows = runReform('chili_finance');   // financed, solvent
+  it('equilibre2070 and suede report NO collapse (→ "Système sain")', () => {
+    for (const id of ['equilibre2070', 'suede']) {
+      const rows = runReform(id);
+      const k = extractSimplifiedKPIs(rows, { R0, baselinePerRetiree2027: baseline() });
+      expect(k.collapseYear, id).toBeNull();
+    }
+  });
+  it('chili_finance clears D_t by 2076 but trips collapse overlay at 2072 under unindexed transfers (158.4 % > 150 %)', () => {
+    const rows = runReform('chili_finance');
+    const last = rows[rows.length - 1];
+    expect(last.D_t).toBe(0);
     const k = extractSimplifiedKPIs(rows, { R0, baselinePerRetiree2027: baseline() });
-    expect(k.collapseYear).toBeNull();
+    expect(k.collapseYear).toBe(2072);
   });
   it('fondsNet2070 is the REAL (deflated) K_t − D_t at 2070', () => {
     const rows = runReform('chili_finance');
