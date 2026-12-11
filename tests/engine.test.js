@@ -2094,7 +2094,29 @@ describe('PR #21 fiscal transfer — diversification des moyens de financement',
     const rows = runSimulation(cfg);
     for (const r of rows) {
       expect(r.fiscalTransfer_t, `t=${r.t} non-negative`).toBeGreaterThanOrEqual(0);
-      expect(r.fiscalTransfer_t, `t=${r.t} ≤ base`).toBeLessThanOrEqual(cfg.fiscalTransferBase + 1e-9);
+      expect(r.fiscalTransfer_t, `t=${r.t} ≤ base`).toBeLessThanOrEqual(cfg.fiscalTransferBase * r.I_factor_t + 1e-9);
+    }
+  });
+
+  it('mode full & S0_csg_revenue_t: CPI-indexed real flows are π-invariant across π ∈ {0, 0.02, 0.05}', () => {
+    const pis = [0, 0.02, 0.05];
+    const runs = pis.map(pi => runSimulation({
+      ...BASE,
+      pi,
+      fiscalTransferMode: 'full',
+      fiscalTransferBase: 50,
+      useEquinoxe: true,
+      equinoxePhasing: 'phased-10y',
+    }));
+    for (let i = 1; i < runs.length; i++) {
+      for (let t = 0; t < runs[0].length; t++) {
+        const r0 = runs[0][t];
+        const ri = runs[i][t];
+        expect(ri.fiscalTransfer_t / ri.I_factor_t, `pi=${pis[i]} t=${t} fiscalTransfer/I`)
+          .toBeCloseTo(r0.fiscalTransfer_t / r0.I_factor_t, 9);
+        expect(ri.S0_csg_revenue_t / ri.I_factor_t, `pi=${pis[i]} t=${t} S0_csg/I`)
+          .toBeCloseTo(r0.S0_csg_revenue_t / r0.I_factor_t, 9);
+      }
     }
   });
 

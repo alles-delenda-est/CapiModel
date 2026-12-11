@@ -31,6 +31,12 @@ describe('extractSimplifiedKPIs', () => {
     const k = extractSimplifiedKPIs(rows, { R0, baselinePerRetiree2027: baseline() });
     expect(k.fondsNet2070).toBeCloseTo((r70.K_t - r70.D_t) / Math.pow(1.02, r70.t), 6);
   });
+  it('fondsNet2070 uses row2070.pi rather than hardcoded 2% (pi = 0.04)', () => {
+    const rows = runSimulation({ ...SIMPLE_BASE('chili_finance', 'neutre'), pi: 0.04 });
+    const r70 = rows.find(r => r.year === 2070);
+    const k = extractSimplifiedKPIs(rows, { R0, baselinePerRetiree2027: baseline() });
+    expect(k.fondsNet2070).toBeCloseTo((r70.K_t - r70.D_t) / Math.pow(1.04, r70.t), 6);
+  });
   it('sacrifices are zero when transfers are off (equilibre2070)', () => {
     const rows = runReform('equilibre2070');   // fiscalTransferMode: 'none'
     const k = extractSimplifiedKPIs(rows, { R0, baselinePerRetiree2027: baseline() });
