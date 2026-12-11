@@ -184,7 +184,7 @@ A 4.5 % real expected return on a long-horizon public fund is defensible as a di
 > rule, the minimal balanced cascade (`v1_default`) was a debt spiral (peak =
 > final `D_t` ≈ 164 000 Md€, rate pinned at a 20 % cap). Under the central
 > calibration it is a **bounded but uncleared deficit**: transition debt peaks
-> at 9 545 Md€ in 2068 (combined public debt 234 % of GDP in 2063), then
+> at 9 245 Md€ in 2067 (combined public debt 231 % of GDP in 2062), then
 > declines, and is never repaid within the horizon.
 >
 > **That result rests on markets crediting the reform.** `v1_default` is
@@ -203,19 +203,19 @@ All values come from the live engine at the #65/#67 calibration (current `HEAD`)
 
 | KPI | Value | Notes |
 |---|---|---|
-| Peak sovereign transition debt | **9 545 Md€** (2068) | 109 % of that year's GDP; declines thereafter |
-| Peak combined debt `D_ext + D` | **234 % of GDP** (2063) | Above the 200 % ceiling; the credit is kept because the fund (workers' pots included) covers the transition debt |
+| Peak sovereign transition debt | **9 245 Md€** (2067) | 108 % of that year's GDP; declines thereafter |
+| Peak combined debt `D_ext + D` | **231 % of GDP** (2062) | Above the 200 % ceiling; the credit is kept because the fund (workers' pots included) covers the transition debt |
 | Debt-free year (transition) | **never** | Debt falls but is not repaid by 2096 |
-| Final transition debt `D_t[69]` | **6 897 Md€** | ≈ 38 % of 2096 GDP |
-| Cumulative interest cost (70 yr) | **20 211 Md€** | |
-| Capitalisation pot, nominal, Y69 | **135 656 Md€** | `K_t[69]` |
-| Capitalisation pot, real (2027 €), Y69 | **34 596 Md€** | `K_t[69] / (1+π)^69` |
+| Final transition debt `D_t[69]` | **6 553 Md€** | ≈ 36 % of 2096 GDP |
+| Cumulative interest cost (70 yr) | **19 463 Md€** | |
+| Capitalisation pot, nominal, Y69 | **136 369 Md€** | `K_t[69]` |
+| Capitalisation pot, real (2027 €), Y69 | **34 778 Md€** | `K_t[69] / (1+π)^69` |
 | Final legacy fund balance | **1 360 Md€** | `F_t[69]` |
 | Cumulative capi state guarantee calls | **0 Md€** | `CK_t[69]`: floor structurally covered |
-| Sovereign rate range | **4.00 % → 5.15 %** | Base rate plus the credited (+1 bp/pt) premium; the 15 % cap is never reached |
+| Sovereign rate range | **4.00 % → 5.12 %** | Base rate plus the credited (+1 bp/pt) premium; the 15 % cap is never reached |
 | Équinoxe aggregate effect at t=0 | **27.68 Md€/yr** | `S0_total` pre-phasing |
-| `capiAssetShare_t` at Y69 | **0.316** | Accounting identity (contributions/K_t) |
-| Minimum spread `σ_t` | **+1.35 %** | Carry stays positive: the portfolio return exceeds the borrowing cost throughout |
+| `capiAssetShare_t` at Y69 | **0.320** | Accounting identity (contributions/K_t) |
+| Minimum spread `σ_t` | **+1.38 %** | Carry stays positive: the portfolio return exceeds the borrowing cost throughout |
 
 *Note for users comparing prior versions of this document:* the June-2026 (PR B) revision reported peak `D_t` = 164 355 Md€ (2096), a 20 % rate cap and min spread −13.50 % for this preset. Earlier revisions reported peak `D_t` = 7 573 Md€ (2064) and, earlier still, with `fiscalTransferMode: 'full'`, peak `D_t = 0`. None of these describes the engine at the head of PR #67.
 
@@ -227,14 +227,14 @@ All values come from the live engine at the #65/#67 calibration (current `HEAD`)
 
 | Preset | Peak D_t (yr) | Peak debt/GDP (yr) | Debt-free | CI total | K_t Y69 nominal | Min spread | Disposition |
 |---|---|---|---|---|---|---|---|
-| `v1_default` | 9 545 (2068) | 234 % (2063) | never | 20 211 | 135 656 | +1.35 % | Bounded deficit, not cleared; rests on the reform credit |
-| `v1_finance` | 1 260 (2048) | 144 % (2034) | 2071 | 1 671 | 107 048 | +2.25 % | Solvent: the financed base case |
-| `v1_optimiste` | 5 538 (2059) | 181 % (2056) | never | 10 528 | 214 302 | +2.38 % | Bounded deficit, tail not cleared |
-| `v1_stress` | 6 079 764 (2096) | ≫ 1 000 % | never | 6 092 940 | 63 808 | −10.50 % | Catastrophic (beyond model validity) |
-| `equinoxeOnly` | 127 045 (2096) | 784 % (2096) | never | 122 767 | 0 | −8.50 % | Catastrophic (pedagogical) |
+| `v1_default` | 9 245 (2067) | 231 % (2062) | never | 19 463 | 136 369 | +1.38 % | Bounded deficit, not cleared; rests on the reform credit |
+| `v1_finance` | 1 203 (2047) | 144 % (2033) | 2069 | 1 364 | 110 969 | +2.25 % | Solvent: the financed base case |
+| `v1_optimiste` | 5 412 (2058) | 180 % (2056) | never | 10 285 | 214 795 | +2.39 % | Bounded deficit, tail not cleared |
+| `v1_stress` | 6 034 465 (2096) | ≫ 1 000 % | never | 6 047 890 | 63 809 | −10.50 % | Catastrophic (beyond model validity) |
+| `equinoxeOnly` | 107 811 (2096) | 684 % (2096) | never | 104 030 | 0 | −8.50 % | Catastrophic (pedagogical) |
 | `labourHousingOnly` | 32 363 (2096) | 319 % (2079) | never | 56 214 | 123 912 | +0.50 % | Insolvent at horizon: transition debt still rising (`D_t` alone = 177 % of GDP in 2096) |
-| `equinoxeAndLabour` | 901 (2079) | 127 % (2077) | 2090 | 768 | 0 | +2.26 % | Solvent, late: small deficit cleared in 2090 |
-| `pureCapi` | 1 313 391 (2096) | ≫ 1 000 % | never | 1 351 417 | 49 093 | −8.50 % | Catastrophic |
+| `equinoxeAndLabour` | 538 (2076) | 124 % (2076) | 2086 | 382 | 0 | +2.35 % | Solvent, late: small deficit cleared in 2086 |
+| `pureCapi` | 1 210 132 (2096) | ≫ 1 000 % | never | 1 248 999 | 49 093 | −8.50 % | Catastrophic |
 
 The disposition labels refer to cash-flow and debt-stock solvency only, not the five-dimension assessment in `THEORY.md`. A negative `minSpread` means the endogenous (nominal) borrowing rate exceeded the portfolio's nominal return (real return + 2 % inflation) at some point, i.e. carry inverted; in every row, max rate + min spread = that nominal return (6.50 %, or 7.00 % for `v1_optimiste`). Values beyond a few hundred percent of GDP have no economic meaning: they mark *insolvency*, not a forecast (a uniform validity rule is an open item).
 
@@ -244,22 +244,22 @@ The same engine, changing one assumption at a time. "No credit" sets `premiumReg
 
 | Preset | Assumption | Peak D_t (yr) | Peak debt/GDP | Debt-free | Max rate | Min spread |
 |---|---|---|---|---|---|---|
-| `v1_default` | Central (default) | 9 545 (2068) | 234 % | never | 5.15 % | +1.35 % |
-| `v1_default` | No credit | 854 608 (2096) | ≫ 1 000 % | never | 15.00 % | −8.50 % |
-| `v1_default` | Stress | 1 365 998 (2096) | ≫ 1 000 % | never | 15.00 % | −8.50 % |
-| `v1_default` | Productivité basse | 17 329 (2086) | 286 % | never | 5.67 % | +0.83 % |
-| `v1_finance` | Central (default) | 1 260 (2048) | 144 % | 2071 | 4.25 % | +2.25 % |
-| `v1_finance` | No credit | 1 279 (2048) | 144 % | 2072 | 4.75 % | +1.75 % |
-| `v1_finance` | Stress | 1 251 (2048) | 144 % | 2071 | 4.00 % | +2.50 % |
-| `v1_finance` | Productivité basse | 2 086 (2068) | 146 % | 2078 | 4.27 % | +2.23 % |
-| `v1_optimiste` | Central (default) | 5 538 (2059) | 181 % | never | 4.62 % | +2.38 % |
-| `v1_optimiste` | No credit | 7 289 (2062) | 193 % | never | 6.23 % | +0.77 % |
-| `v1_optimiste` | Stress | 6 220 (2060) | 185 % | never | 5.77 % | +1.23 % |
-| `v1_optimiste` | Productivité basse | 9 434 (2067) | 227 % | never | 5.08 % | +1.92 % |
+| `v1_default` | Central (default) | 9 245 (2067) | 231 % | never | 5.12 % | +1.38 % |
+| `v1_default` | No credit | 786 773 (2096) | ≫ 1 000 % | never | 15.00 % | −8.50 % |
+| `v1_default` | Stress | 1 264 492 (2096) | ≫ 1 000 % | never | 15.00 % | −8.50 % |
+| `v1_default` | Productivité basse | 15 917 (2084) | 280 % | never | 5.61 % | +0.89 % |
+| `v1_finance` | Central (default) | 1 203 (2047) | 144 % | 2069 | 4.25 % | +2.25 % |
+| `v1_finance` | No credit | 1 220 (2047) | 144 % | 2069 | 4.74 % | +1.76 % |
+| `v1_finance` | Stress | 1 195 (2047) | 144 % | 2068 | 4.00 % | +2.50 % |
+| `v1_finance` | Productivité basse | 1 194 (2047) | 144 % | 2075 | 4.25 % | +2.25 % |
+| `v1_optimiste` | Central (default) | 5 412 (2058) | 180 % | never | 4.61 % | +2.39 % |
+| `v1_optimiste` | No credit | 7 048 (2062) | 192 % | never | 6.18 % | +0.82 % |
+| `v1_optimiste` | Stress | 6 021 (2060) | 184 % | never | 5.69 % | +1.31 % |
+| `v1_optimiste` | Productivité basse | 9 162 (2066) | 225 % | never | 5.06 % | +1.94 % |
 
 `v1_finance` looks slightly better under Stress than Central: it peaks at 144 % of GDP, below the stress threshold (150 %), so it pays no premium there, whereas the central slope starts at 119 %.
 
-Reading: `v1_finance` survives every variant, with debt cleared between 2071 and 2078. `v1_default` stays bounded only with the central calibration *and* the reform credit; take either away and it spirals.
+Reading: `v1_finance` survives every variant, with debt cleared between 2068 and 2075. `v1_default` stays bounded only with the central calibration *and* the reform credit; take either away and it spirals.
 
 ---
 
