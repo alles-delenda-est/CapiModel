@@ -27,6 +27,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { runSimulation } from '../src/simulation-engine.js';
+import { PRESETS } from '../src/presets.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FIXTURE_PATH = resolve(__dirname, 'fixtures/v1.1-default-trace.json');
@@ -245,6 +246,57 @@ describe('v2.0 actuarial-mode regression baseline against fixture', () => {
   it('actuarial fixture field set matches engine output', () => {
     const engineKeys = new Set(Object.keys(actRows[0]));
     const fixtureKeys = new Set(Object.keys(ACT_FIXTURE[0]));
+    const missingInFixture = [...engineKeys].filter(k => !fixtureKeys.has(k));
+    const missingInEngine = [...fixtureKeys].filter(k => !engineKeys.has(k));
+    expect(missingInFixture, `engine has fields not in fixture: ${missingInFixture.join(', ')}`)
+      .toEqual([]);
+    expect(missingInEngine, `fixture has fields not in engine: ${missingInEngine.join(', ')}`)
+      .toEqual([]);
+  });
+});
+
+// ============= v2.1 balanced-default (UI default) regression baseline =============
+
+const BAL_FIXTURE_PATH = resolve(__dirname, 'fixtures/v2.1-balanced-default-trace.json');
+const BAL_FIXTURE = JSON.parse(readFileSync(BAL_FIXTURE_PATH, 'utf8'));
+const balRows = runSimulation(PRESETS.v1_default.params);
+
+describe('v2.1 balanced-default (UI default) regression baseline', () => {
+  it('row count matches fixture (70 years)', () => {
+    expect(balRows.length).toBe(BAL_FIXTURE.length);
+    expect(balRows.length).toBe(70);
+  });
+
+  it('every numeric field of every row matches the balanced-default fixture to 1e-9', () => {
+    const failures = [];
+    for (let i = 0; i < balRows.length; i++) {
+      for (const key of Object.keys(BAL_FIXTURE[i])) {
+        const expected = BAL_FIXTURE[i][key];
+        const actual = balRows[i][key];
+        if (typeof expected === 'number' && Number.isFinite(expected)) {
+          const tol = Math.max(1e-9, Math.abs(expected) * 1e-9);
+          if (Math.abs(actual - expected) > tol) {
+            failures.push(`t=${i} ${key}: expected ${expected}, got ${actual}, diff ${actual - expected}`);
+          }
+        } else if (typeof expected !== 'number') {
+          if (actual !== expected) {
+            failures.push(`t=${i} ${key}: expected ${expected}, got ${actual}`);
+          }
+        }
+      }
+    }
+    if (failures.length > 0) {
+      throw new Error(
+        `${failures.length} field mismatch(es) vs balanced-default fixture.\n` +
+        failures.slice(0, 20).join('\n') +
+        (failures.length > 20 ? `\n... and ${failures.length - 20} more` : ''),
+      );
+    }
+  });
+
+  it('balanced-default fixture field set matches engine output', () => {
+    const engineKeys = new Set(Object.keys(balRows[0]));
+    const fixtureKeys = new Set(Object.keys(BAL_FIXTURE[0]));
     const missingInFixture = [...engineKeys].filter(k => !fixtureKeys.has(k));
     const missingInEngine = [...fixtureKeys].filter(k => !engineKeys.has(k));
     expect(missingInFixture, `engine has fields not in fixture: ${missingInFixture.join(', ')}`)

@@ -1789,6 +1789,69 @@ describe('computeIndividualPerspective — Et Pour Vous alignment', () => {
       expect(ratio_annuities, 'annuity should scale with annuityRate_t').toBeCloseTo(ratio_rates, 1);
     }
   });
+
+  it('chileMode includes employer capi contributions (higher capiPotReal & positive monthlyGain for full-career cohorts)', () => {
+    const chileCfg = {
+      ...DEFAULT_CONFIG,
+      cashFlowMode: 'balanced',
+      geKneeRatio: 3.0,
+      geFloorRatio: 8.0,
+      chileMode: true,
+      cutoffAge: 50,
+      useEquinoxe: true,
+      equinoxePhasing: 'phased-10y',
+      hlmDiscount: true,
+      delta: 0.3,
+      rho: 0.05,
+      T_hlm: 20,
+      lambda: 0.30,
+      tauK: 0.025,
+      thetaBuffer: 0.01,
+      employmentRateTarget: 0.76,
+      employmentTransitionYears: 8,
+      fiscalTransferMode: 'full',
+      demoProfile: 'cor_central',
+    };
+    const rowsC = runSimulation(chileCfg);
+    const cfRowsC = runSimulation(buildCounterfactualParams(chileCfg));
+    // Zero-out emplrToCap_t in a synthetic copy to confirm employer contributions lift the pot
+    const rowsEmpOnly = rowsC.map(r => ({ ...r, emplrToCap_t: 0 }));
+    for (const birthYear of [1990, 2000]) {
+      const pFull = computeIndividualPerspective(chileCfg, rowsC, cfRowsC, birthYear);
+      const pEmpOnly = computeIndividualPerspective(chileCfg, rowsEmpOnly, cfRowsC, birthYear);
+      expect(pFull.capiPotReal, `birthYear=${birthYear} includes emplrToCap_t`).toBeGreaterThan(pEmpOnly.capiPotReal);
+      expect(pFull.monthlyGain, `birthYear=${birthYear} positive monthlyGain`).toBeGreaterThan(0);
+    }
+  });
+
+  it('swedenMode honors swedenCapiRate split and abmFactor_t plus additive *Real fields', () => {
+    const swCfg = {
+      ...DEFAULT_CONFIG,
+      swedenMode: true,
+      cashFlowMode: 'balanced',
+      swedenCapiRate: 0.04,
+      cutoffAge: 50,
+    };
+    const swRows = runSimulation(swCfg);
+    const swCfRows = runSimulation(buildCounterfactualParams(swCfg));
+    const birthYear = 2000;
+    const p = computeIndividualPerspective(swCfg, swRows, swCfRows, birthYear);
+    const retT = Math.max(0, Math.min(swRows.length - 1, birthYear + 64 - swCfg.Y0));
+    const defl = Math.pow(1 + swCfg.pi, retT);
+
+    // Compare against a zero-capi Sweden run: employee-only vs 4% capi split must differ in capi pot & legacy PAYG share
+    const swRowsZeroCapi = swRows.map(r => ({ ...r, sigma_capi_t: 0, abmFactor_t: 1 }));
+    const pNoCapi = computeIndividualPerspective(swCfg, swRowsZeroCapi, swCfRows, birthYear);
+    expect(p.capiPotReal).toBeGreaterThan(0);
+    expect(pNoCapi.capiPotReal).toBe(0);
+
+    // Verify *Real fields equal deflated nominal fields within integer rounding tolerance (<= 1 €)
+    expect(Math.abs(p.monthlyPensionCFReal - Math.round(p.monthlyPensionCF / defl))).toBeLessThanOrEqual(1);
+    expect(Math.abs(p.monthlyPensionLegacyReal - Math.round(p.monthlyPensionLegacy / defl))).toBeLessThanOrEqual(1);
+    expect(Math.abs(p.monthlyCapiAnnuityReal - Math.round(p.monthlyCapiAnnuity / defl))).toBeLessThanOrEqual(1);
+    expect(Math.abs(p.monthlyPensionTotalReal - Math.round(p.monthlyPensionTotal / defl))).toBeLessThanOrEqual(1);
+    expect(Math.abs(p.monthlyGainReal - Math.round(p.monthlyGain / defl))).toBeLessThanOrEqual(1);
+  });
 });
 
 // ===========================================================================

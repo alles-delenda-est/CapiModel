@@ -1895,13 +1895,19 @@ export function computeIndividualPerspective(cfg, reformRows, cfRows, birthYear)
     const r = reformRows[t];
     if (age >= 22 && age < effectiveRetirementAge) {
       const wFactor = Math.pow(1 + w_n, t);
-      lastWorkingContribK = (cfg.W0 / N_WORKERS_M) * wFactor * cfg.tau_s;
+      const workerWageK = (cfg.W0 / N_WORKERS_M) * wFactor;
+      lastWorkingContribK = workerWageK * cfg.tau_s;
       if (inCapi) {
         const totalCapiIn = (r.C_s_capi_t ?? 0) + (r.emplrToCap_t ?? 0);
         const effLevy = totalCapiIn > 0
           ? Math.min(1, (r.levy_t ?? 0) / totalCapiIn)
           : 0;
-        const netContrib = lastWorkingContribK * (1 - effLevy);
+        const empCapiK = lastWorkingContribK * (cfg.swedenMode ? (r.sigma_capi_t ?? 0) : 1);
+        const emplrRateToCap = (r.W_t > 0 && (r.sigma_capi_t ?? 0) > 0)
+          ? Math.min(r.tau_e_eff ?? cfg.tau_e, (r.emplrToCap_t ?? 0) / (r.W_t * r.sigma_capi_t))
+          : 0;
+        const grossCapiContrib = empCapiK + workerWageK * emplrRateToCap;
+        const netContrib = grossCapiContrib * (1 - effLevy);
         const r_cn = r.r_cn_eff_t ?? 0;
         capiPot = capiPot * (1 + r_cn) + netContrib;
         yearsInCapi++;
@@ -1917,7 +1923,14 @@ export function computeIndividualPerspective(cfg, reformRows, cfRows, birthYear)
   // individual's PAYG portion.
   const r = reformRows[retT];
   const perCapitaLegacyKE = (r.E0_legacy_t * r.I_factor_t) / cfg.R0;
-  const monthlyPensionLegacy = perCapitaLegacyKE * legacyShare * KE_TO_EUR / 12;
+  let monthlyPensionLegacy;
+  if (cfg.swedenMode) {
+    const paygShare = legacyShare + (1 - legacyShare) * (1 - (r.sigma_capi_t ?? 0));
+    const abmMult = r.abmFactor_t ?? 1;
+    monthlyPensionLegacy = perCapitaLegacyKE * paygShare * abmMult * KE_TO_EUR / 12;
+  } else {
+    monthlyPensionLegacy = perCapitaLegacyKE * legacyShare * KE_TO_EUR / 12;
+  }
 
   // CF: full PAYG career, no Équinoxe, enableCapi=false → legacyShareOfCohort
   // returns 1.0 by construction. Use cfRows directly.
@@ -1945,7 +1958,8 @@ export function computeIndividualPerspective(cfg, reformRows, cfRows, birthYear)
                           * cfg.tau_e * KE_TO_EUR / 12;
 
   // Personal capi pot in real Y0 € (deflate by inflation only).
-  const capiPotReal = capiPotAtRet / Math.pow(1 + cfg.pi, retT) * KE_TO_EUR;
+  const deflator = Math.pow(1 + cfg.pi, retT);
+  const capiPotReal = capiPotAtRet / deflator * KE_TO_EUR;
 
   // Diagnostic: yearsInPayg under §5.6.1 boundary discipline.
   const careerYears = Math.max(1, effectiveRetirementAge - 22);
@@ -1967,5 +1981,10 @@ export function computeIndividualPerspective(cfg, reformRows, cfRows, birthYear)
     monthlyPensionCF: Math.round(monthlyPensionCF),
     monthlyGain: Math.round(monthlyGain),
     capiPotReal: Math.round(capiPotReal),
+    monthlyPensionCFReal: Math.round(monthlyPensionCF / deflator),
+    monthlyPensionLegacyReal: Math.round(monthlyPensionLegacy / deflator),
+    monthlyCapiAnnuityReal: Math.round(monthlyCapiAnnuity / deflator),
+    monthlyPensionTotalReal: Math.round(monthlyPensionTotal / deflator),
+    monthlyGainReal: Math.round(monthlyGain / deflator),
   };
 }
