@@ -961,7 +961,7 @@ function runSimulationCore(userConfig = {}) {
     // legacyRetirees → 0 in the long tail.
     const E0_legacy_t = cfg.E0 - S0_legacy_t / Math.max(legacyRetirees_t, 1e-9); // (21b)
     // (22): tax-side CSG revenue (phased), added to revenue stream in eq (38).
-    const S0_csg_revenue_t = S0_csg_t * phaseFactor_t;                          // (22)
+    const S0_csg_revenue_t = S0_csg_t * phaseFactor_t * I_factor_t;             // (22)
 
     // Diagnostics retained for backwards-comparison with v1.0:
     const S0_total = S0_brackets_t + S0_irDeduction_t + S0_csg_t;
@@ -1139,7 +1139,7 @@ function runSimulationCore(userConfig = {}) {
         ? Math.min(1, legacyRetirees_t / retireeIdx_t)
         : 0;
       capiCoverage_t   = 1 - legacyFrac_t;
-      fiscalTransfer_t = (cfg.fiscalTransferBase ?? 50) * legacyFrac_t;
+      fiscalTransfer_t = (cfg.fiscalTransferBase ?? 50) * legacyFrac_t * I_factor_t;
     }
 
     const nonEmplrNet_t = fundReturn_t + H_t_proceeds + abatement_t
