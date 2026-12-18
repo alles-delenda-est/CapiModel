@@ -1232,6 +1232,7 @@ function runSimulationCore(userConfig = {}) {
     // then incremented by capi shortfall in §5.13.
     let borrowed_t = 0;
     let fiscalGap_t = 0;   // shortfall blocked from becoming debt in 'no-debt' mode
+    let paygSurplusForRepay_t = 0;
     if (netFlow_t < 0) {
       borrowed_t = -netFlow_t;
       if (cfg.fiscalTransferMode === 'no-debt') {
@@ -1253,8 +1254,16 @@ function runSimulationCore(userConfig = {}) {
           ? 0 : (cfg.alpha ?? 1);
       const repaid_t = Math.min(alpha_eff * netFlow_t, D_t);
       D_t = D_t - repaid_t;
-      if (cfg.enableCapi) {
-        F_t = F_t * (1 + cfg.pi) + (netFlow_t - repaid_t);                     // (43) v1.2
+      const residualSurplus_t = netFlow_t - repaid_t;
+      if (cfg.chileMode) {
+        // One-pocket conservation: residual PAYG surplus (after any debt
+        // repayment) feeds the recognition-bond repayment fund, never F_t.
+        paygSurplusForRepay_t = residualSurplus_t;
+        if (cfg.enableCapi) {
+          F_t = F_t * (1 + cfg.pi);
+        }
+      } else if (cfg.enableCapi) {
+        F_t = F_t * (1 + cfg.pi) + residualSurplus_t;                           // (43) v1.2
       }
       // else: no reform fund — PAYG surplus beyond debt repayment is a fiscal
       // improvement not tracked as a separate stock.
@@ -1341,6 +1350,19 @@ function runSimulationCore(userConfig = {}) {
     // annual pension cash flow for that cohort (consistent with B₀ = Σ ai/(1+iota)^t).
     // Credited to K_t so the capi pot covers the transitional pension from here on.
     //
+    // Repayment fund (single-pocket conservation in chileMode):
+    // Inflows are strictly unspent PAYG surplus after debt repayment (`netFlow_t - repaid_t`),
+    // avoiding double-counting fundReturn_t / H_t_proceeds / Équinoxe savings already
+    // consumed in §5.6 / §5.9 (and removing the duplicate legacyRetirees_t scaling on S0_legacy_t).
+    // Inflows are added to the spendable balance first; draws happen at redemption below.
+    const repayFund_t = cfg.chileMode
+      ? Math.max(0, paygSurplusForRepay_t)
+      : 0;
+    if (cfg.chileMode) {
+      repayFundBalance += repayFund_t;
+      cumRepayFund += repayFund_t;
+    }
+
     // PR #26 accounting fix: redemptions must be funded from the repayment fund balance.
     // Any shortfall is debt-financed (D_t ↑), so the net position is correctly stated.
     let bondRedemption_t = 0;
@@ -1348,7 +1370,7 @@ function runSimulationCore(userConfig = {}) {
     let debtFinancedRedemption_t = 0;
     if (cfg.chileMode && transitionalPaygExpGross_t > 0) {
       bondRedemption_t = transitionalPaygExpGross_t;
-      // First: draw from accumulated repay-fund balance (CDC returns, HLM, Équinoxe).
+      // First: draw from accumulated repay-fund balance (unspent PAYG surplus).
       drawnFromRepayFund_t = Math.min(bondRedemption_t, repayFundBalance);
       repayFundBalance -= drawnFromRepayFund_t;
       // Remainder: state borrows to cover the unfunded portion.
@@ -1361,19 +1383,6 @@ function runSimulationCore(userConfig = {}) {
     // Bond stock: starts at chileB0, grows at iota (CPI), shrinks at each redemption.
     if (cfg.chileMode) {
       BR_t = Math.max(0, BR_t * (1 + iota) - bondRedemption_t);
-    }
-
-    // Repayment fund: CDC returns + HLM proceeds + Équinoxe savings.
-    // Inflows are added to the spendable balance first; draws happen at redemption above.
-    const equinoxeSavings_t = cfg.chileMode
-      ? S0_legacy_t * Math.max(legacyRetirees_t, 0) + S0_csg_revenue_t
-      : 0;
-    const repayFund_t = cfg.chileMode
-      ? Math.max(0, fundReturn_t + H_t_proceeds + equinoxeSavings_t)
-      : 0;
-    if (cfg.chileMode) {
-      repayFundBalance += repayFund_t;
-      cumRepayFund += repayFund_t;
     }
 
     // Accumulate net capi contributions for the accounting-identity asset share.
