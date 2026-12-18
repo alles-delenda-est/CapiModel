@@ -89,12 +89,13 @@ describe('IntroPage data contract — v1_finance preset (financed base case)', (
       expect(kpis.peakDebtYear).toBeLessThanOrEqual(2096);
     });
 
-    it('peakDebtYear under v1_finance is 2048', () => {
-      expect(kpis.peakDebtYear).toBe(2048);
+    // Repay-fund double count removed (Dec 2026): every bond redemption is borrowed.
+    it('peakDebtYear under v1_finance is 2071', () => {
+      expect(kpis.peakDebtYear).toBe(2071);
     });
 
-    it('debtFreeYear (gold ReferenceLine) = 2071 — the financed reform clears its debt', () => {
-      expect(kpis.debtFreeYear).toBe(2071);
+    it('debtFreeYear (gold ReferenceLine) = 2076 — the financed reform clears its debt', () => {
+      expect(kpis.debtFreeYear).toBe(2076);
     });
 
     it('every chart row has a finite D_t', () => {
@@ -118,24 +119,24 @@ describe('IntroPage data contract — v1_finance preset (financed base case)', (
       }
     });
 
-    it('Dette pic ≈ 1 260 Md€ (±0.5 %)', () => {
-      expectClose(kpis.peakDebt, 1260.2);
+    it('Dette pic ≈ 3 643 Md€ (±0.5 %)', () => {
+      expectClose(kpis.peakDebt, 3642.8);
     });
 
-    it('Intérêts cumulés ≈ 1 671 Md€ (±0.5 %)', () => {
-      expectClose(kpis.totalInterest, 1671.0);
+    it('Intérêts cumulés ≈ 3 681 Md€ (±0.5 %)', () => {
+      expectClose(kpis.totalInterest, 3681.1);
     });
 
-    it('Pot capi (fin) nominal ≈ 107 048 Md€ (±0.5 %)', () => {
-      expectClose(kpis.finalCapi, 107047.9);
+    it('Pot capi (fin) nominal ≈ 97 547 Md€ (±0.5 %)', () => {
+      expectClose(kpis.finalCapi, 97547.4);
     });
 
-    it('Pot capi (fin) real (2027 €) ≈ 27 300 Md€ (±0.5 %)', () => {
-      expectClose(kpis.finalCapiReal, 27300.2);
+    it('Pot capi (fin) real (2027 €) ≈ 24 877 Md€ (±0.5 %)', () => {
+      expectClose(kpis.finalCapiReal, 24877.3);
     });
 
-    it('Spread minimum ≈ +2.25 % (sign is OK → is-ok class)', () => {
-      expectClose(kpis.minSpread, 0.0225, 0.02);
+    it('Spread minimum ≈ +2.11 % (sign is OK → is-ok class)', () => {
+      expectClose(kpis.minSpread, 0.0211, 0.02);
       expect(kpis.minSpread).toBeGreaterThan(0);
     });
 
@@ -178,12 +179,14 @@ describe('IntroPage data contract — v1_finance preset (financed base case)', (
       expect(cfFinalDebt).toBeGreaterThan(kpis.peakDebt * 10);
     });
 
-    it('cfRatio (displayed ×N multiplier) ≈ 114', () => {
-      expect(cfRatio).toBe(114);
+    it('cfRatio (displayed ×N multiplier) ≈ 39', () => {
+      expect(cfRatio).toBe(39);
     });
 
-    it('cfRatio is large (≥ 50) so the rhetorical footnote stays meaningful', () => {
-      expect(cfRatio).toBeGreaterThanOrEqual(50);
+    // Guard lowered from 50 to 20 when the double count was removed (ratio 114 → 39):
+    // the footnote's point (no reform ends far deeper in debt) still holds by an order of magnitude.
+    it('cfRatio is large (≥ 20) so the rhetorical footnote stays meaningful', () => {
+      expect(cfRatio).toBeGreaterThanOrEqual(20);
     });
   });
 

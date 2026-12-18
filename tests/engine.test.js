@@ -2310,6 +2310,18 @@ describe('PR #21b/c recognition bonds — chileMode invariants', () => {
     }
   });
 
+  it('double-count fix: every redemption is borrowed; earmarked resources are never drawn a second time', () => {
+    const rows = runSimulation(CHILE_CFG);
+    let redeemed = 0;
+    for (const r of rows) {
+      expect(r.drawnFromRepayFund_t, `t=${r.t}`).toBe(0);
+      expect(r.repayFundBalance_t, `t=${r.t}`).toBe(0);
+      expect(r.debtFinancedRedemption_t, `t=${r.t}`).toBeCloseTo(r.bondRedemption_t ?? 0, 9);
+      redeemed += r.bondRedemption_t ?? 0;
+    }
+    expect(redeemed).toBeGreaterThan(0); // the test exercises real redemptions
+  });
+
   it('PR #26: chileMode total redemptions = drawn + debt-financed (global conservation)', () => {
     const rows = runSimulation(CHILE_CFG);
     const totalRedemptions = rows.reduce((s, r) => s + (r.bondRedemption_t ?? 0), 0);

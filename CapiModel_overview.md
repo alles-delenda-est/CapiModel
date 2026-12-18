@@ -196,8 +196,10 @@ A 4.5 % real expected return on a long-horizon public fund is defensible as a di
 > assets, which are mostly workers' accumulating pots (whether those should
 > count is an open question, see PR #65). Without the credit, or under the stress calibration, the same preset
 > spirals again (sensitivity table below). Only the financed variant
-> (`v1_finance`, "Transition financée") is solvent under every calibration
-> tested, which is why the public-facing pedagogy remains based on it.
+> (`v1_finance`, "Transition financée") clears its debt under every calibration
+> tested, but after the December 2026 double-count fix it peaks at ~158 % of GDP
+> and crosses the ladder's crisis overlay; whether the pedagogy should stay based
+> on it is an open question.
 
 All values come from the live engine at the #65/#67 calibration (current `HEAD`). Reproduce them with `node scripts/intropage-snapshot.mjs`.
 
@@ -228,7 +230,7 @@ All values come from the live engine at the #65/#67 calibration (current `HEAD`)
 | Preset | Peak D_t (yr) | Peak debt/GDP (yr) | Debt-free | CI total | K_t Y69 nominal | Min spread | Disposition |
 |---|---|---|---|---|---|---|---|
 | `v1_default` | 9 545 (2068) | 234 % (2063) | never | 20 211 | 135 656 | +1.35 % | Bounded deficit, not cleared; rests on the reform credit |
-| `v1_finance` | 1 260 (2048) | 144 % (2034) | 2071 | 1 671 | 107 048 | +2.25 % | Solvent: the financed base case |
+| `v1_finance` | 3 643 (2071) | 158 % (2068) | 2076 | 3 681 | 97 547 | +2.11 % | Solvent on the engine's own debt path, but above 150 % of GDP for about a decade (see note) |
 | `v1_optimiste` | 5 538 (2059) | 181 % (2056) | never | 10 528 | 214 302 | +2.38 % | Bounded deficit, tail not cleared |
 | `v1_stress` | 6 079 764 (2096) | ≫ 1 000 % | never | 6 092 940 | 63 808 | −10.50 % | Catastrophic (beyond model validity) |
 | `equinoxeOnly` | 127 045 (2096) | 784 % (2096) | never | 122 767 | 0 | −8.50 % | Catastrophic (pedagogical) |
@@ -248,18 +250,18 @@ The same engine, changing one assumption at a time. "No credit" sets `premiumReg
 | `v1_default` | No credit | 854 608 (2096) | ≫ 1 000 % | never | 15.00 % | −8.50 % |
 | `v1_default` | Stress | 1 365 998 (2096) | ≫ 1 000 % | never | 15.00 % | −8.50 % |
 | `v1_default` | Productivité basse | 17 329 (2086) | 286 % | never | 5.67 % | +0.83 % |
-| `v1_finance` | Central (default) | 1 260 (2048) | 144 % | 2071 | 4.25 % | +2.25 % |
-| `v1_finance` | No credit | 1 279 (2048) | 144 % | 2072 | 4.75 % | +1.75 % |
-| `v1_finance` | Stress | 1 251 (2048) | 144 % | 2071 | 4.00 % | +2.50 % |
-| `v1_finance` | Productivité basse | 2 086 (2068) | 146 % | 2078 | 4.27 % | +2.23 % |
+| `v1_finance` | Central (default) | 3 643 (2071) | 158 % | 2076 | 4.39 % | +2.11 % |
+| `v1_finance` | No credit | 4 979 (2072) | 169 % | 2078 | 5.51 % | +0.99 % |
+| `v1_finance` | Stress | 3 537 (2071) | 157 % | 2076 | 4.37 % | +2.13 % |
+| `v1_finance` | Productivité basse | 7 140 (2077) | 193 % | 2085 | 4.74 % | +1.76 % |
 | `v1_optimiste` | Central (default) | 5 538 (2059) | 181 % | never | 4.62 % | +2.38 % |
 | `v1_optimiste` | No credit | 7 289 (2062) | 193 % | never | 6.23 % | +0.77 % |
 | `v1_optimiste` | Stress | 6 220 (2060) | 185 % | never | 5.77 % | +1.23 % |
 | `v1_optimiste` | Productivité basse | 9 434 (2067) | 227 % | never | 5.08 % | +1.92 % |
 
-`v1_finance` looks slightly better under Stress than Central: it peaks at 144 % of GDP, below the stress threshold (150 %), so it pays no premium there, whereas the central slope starts at 119 %.
+`v1_finance` looks slightly better under Stress than Central: it spends only a few years above the stress threshold (150 %), so the stress slope bites briefly, whereas the central slope starts at 119 %.
 
-Reading: `v1_finance` survives every variant, with debt cleared between 2071 and 2078. `v1_default` stays bounded only with the central calibration *and* the reform credit; take either away and it spirals.
+Reading: on the engine's own debt path, `v1_finance` clears its debt in every variant, between 2076 and 2085. But it peaks at 157–193 % of GDP, so the intro ladder's crisis overlay (acceleration above 150 %, restructuring at 250 %) puts the financed Chile rung into restructuring around 2072. These figures follow the December 2026 fix of the repayment-fund double count: before it, earmarked resources (CDC returns, HLM, Équinoxe) both cut borrowing and paid bond redemptions. `v1_default` stays bounded only with the central calibration *and* the reform credit; take either away and it spirals.
 
 ---
 

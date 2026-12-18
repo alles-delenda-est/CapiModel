@@ -917,11 +917,11 @@ function DiagnosticsTab({ params, rows, baseRows }) {
                 <Area type="monotone" dataKey="bondStock" stroke="#e9c53d" fill="rgba(233,197,61,0.20)" strokeWidth={2}
                   name="Stock obligations BR_t" dot={false} />
                 <Line type="monotone" dataKey="cumRepayFund" stroke="#05c1ad" strokeWidth={2}
-                  name="Fonds de remboursement cumulé" dot={false} />
+                  name="Ressources affectées cumulées (déjà comptées dans le solde)" dot={false} />
               </ComposedChart>
             </ResponsiveContainer>
             <div className="sim-chart-card-foot">
-              L'écart entre les deux séries = obligation nette résiduelle de l'État
+              Les ressources affectées (rendements CDC, HLM, Équinoxe) réduisent déjà l'emprunt l'année où elles arrivent ; les remboursements d'obligations sont donc financés par la dette publique.
             </div>
           </div>
 

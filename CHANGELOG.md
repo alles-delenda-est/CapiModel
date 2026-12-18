@@ -5,6 +5,13 @@ All notable changes to CapiModel are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to semantic versioning where appropriate.
 
+
+## Unreleased — repayment-fund double count fixed (Dec 2026)
+
+- **Engine:** bond redemptions in Chile mode are now always financed by State borrowing. The earmarked resources (CDC fund returns, HLM proceeds, Équinoxe savings and CSG) were counted twice: they reduced borrowing in the year they arrived *and* were drawn again from a "repayment fund" to pay redemptions. `drawnFromRepayFund_t` is now always 0 and `repayFundBalance_t` stays 0. `cumRepayFund_t` is kept as an information-only total, and no longer multiplies `S0_legacy_t` (already a total) by the retiree headcount index.
+- **Effect on `v1_finance`:** peak debt 1 260 Md€ (2048) → 3 643 Md€ (2071); debt-free 2071 → 2076; peak combined debt 144 % → 158 % of GDP; cumulative interest 1 671 → 3 681 Md€. The intro ladder's "Chili financé" rung now crosses the crisis overlay (restructuring ≈ 2072); its text is corrected accordingly.
+- Tests that pinned the old values were updated; new test: `chili_finance` reports the 2072 restructuring.
+
 ## [Unreleased] — Cross-repo calibration alignment and reform-dependent sovereign premium (4 Dec 2026)
 
 Aligns the macro-financial base with budget_fr_sim_test and policyengine-fr

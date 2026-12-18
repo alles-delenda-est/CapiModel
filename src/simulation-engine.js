@@ -1341,19 +1341,19 @@ function runSimulationCore(userConfig = {}) {
     // annual pension cash flow for that cohort (consistent with B₀ = Σ ai/(1+iota)^t).
     // Credited to K_t so the capi pot covers the transitional pension from here on.
     //
-    // PR #26 accounting fix: redemptions must be funded from the repayment fund balance.
-    // Any shortfall is debt-financed (D_t ↑), so the net position is correctly stated.
+    // Redemptions are financed by new State borrowing (D_t ↑). The resources earmarked
+    // for repayment (CDC fund returns, HLM proceeds, Équinoxe savings and CSG) are already
+    // inside nonEmplrNet_t / totalLegacyOutflow_t, so they cut borrowing (or repay D) in
+    // the year they arrive. Drawing them again here would spend the same euro twice, so
+    // nothing is drawn: drawnFromRepayFund_t stays 0 and is kept for output-schema
+    // compatibility. (Fixes the PR #26 double count.)
     let bondRedemption_t = 0;
-    let drawnFromRepayFund_t = 0;
+    const drawnFromRepayFund_t = 0;
     let debtFinancedRedemption_t = 0;
     if (cfg.chileMode && transitionalPaygExpGross_t > 0) {
       bondRedemption_t = transitionalPaygExpGross_t;
-      // First: draw from accumulated repay-fund balance (CDC returns, HLM, Équinoxe).
-      drawnFromRepayFund_t = Math.min(bondRedemption_t, repayFundBalance);
-      repayFundBalance -= drawnFromRepayFund_t;
-      // Remainder: state borrows to cover the unfunded portion.
-      debtFinancedRedemption_t = bondRedemption_t - drawnFromRepayFund_t;
-      if (debtFinancedRedemption_t > 0) D_t += debtFinancedRedemption_t;        // (§5.15-d)
+      debtFinancedRedemption_t = bondRedemption_t;
+      D_t += debtFinancedRedemption_t;                                           // (§5.15-d)
       K_t += bondRedemption_t;                                                   // (§5.15-b)
       sumCapiContrib += bondRedemption_t;
     }
@@ -1363,16 +1363,15 @@ function runSimulationCore(userConfig = {}) {
       BR_t = Math.max(0, BR_t * (1 + iota) - bondRedemption_t);
     }
 
-    // Repayment fund: CDC returns + HLM proceeds + Équinoxe savings.
-    // Inflows are added to the spendable balance first; draws happen at redemption above.
-    const equinoxeSavings_t = cfg.chileMode
-      ? S0_legacy_t * Math.max(legacyRetirees_t, 0) + S0_csg_revenue_t
-      : 0;
+    // Earmarked repayment resources (diagnostic only): CDC returns + HLM proceeds +
+    // Équinoxe savings. They are already counted in the public balance above (netFlow_t),
+    // so they are not a spendable balance. S0_legacy_t is already a total (Md€), so it is
+    // not multiplied by the retiree headcount index.
+    const equinoxeSavings_t = cfg.chileMode ? S0_legacy_t + S0_csg_revenue_t : 0;
     const repayFund_t = cfg.chileMode
       ? Math.max(0, fundReturn_t + H_t_proceeds + equinoxeSavings_t)
       : 0;
     if (cfg.chileMode) {
-      repayFundBalance += repayFund_t;
       cumRepayFund += repayFund_t;
     }
 

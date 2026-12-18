@@ -52,7 +52,7 @@ const v1_default = {
  */
 const v1_finance = {
   label: 'Transition financée',
-  description: 'Bascule capitalisée dont la dette de transition est financée (prélèvement sur la croissance du fonds + transferts budgétaires). Reste solvable sous la démographie INSEE/COR 2026.',
+  description: 'Bascule capitalisée dont la dette de transition est financée (prélèvement sur la croissance du fonds + transferts budgétaires). Solde sa dette vers 2076 sous la démographie INSEE/COR 2026, après un pic de dette publique totale à ~158 % du PIB.',
   params: {
     ...UI_CONFIG,
     useEquinoxe: true,
