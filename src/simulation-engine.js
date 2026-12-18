@@ -775,7 +775,8 @@ function runSimulationCore(userConfig = {}) {
   let K_retirees_bal_prev = 0;  // end-of-prior-period retirees' pot (for taper)
   // §5.15 Recognition bonds (PR #21b/c, PR #23). Zero-coupon CPI-linked bonds.
   // In chileMode: BR_t initialised to chileB0 (total NPV at t=0); 0 otherwise.
-  // cumRepayFund: accumulated CDC returns + HLM proceeds + Équinoxe savings.
+  // cumRepayFund: accumulated CDC returns + HLM proceeds + Équinoxe savings (diagnostic only:
+  // these resources already cut borrowing in netFlow_t, so they are never spent again).
 
   // In chileMode: compute B_0 = total recognition bond NPV at t=0, discounted at iota.
   // Since transitionalPaygExpGross_t and annuityRate_t are independent of contribution
@@ -796,7 +797,7 @@ function runSimulationCore(userConfig = {}) {
   }
 
   let BR_t = chileB0;
-  let repayFundBalance = 0;  // spendable balance: inflows less amounts already spent on redemptions
+  const repayFundBalance = 0;  // kept at 0 for output-schema compatibility: nothing is spendable
   let cumRepayFund = 0;      // cumulative inflows to the repayment fund (diagnostic, never spent from)
   // §5.7 HLM stock tracker: recursive so hlmActive_t taper stops depleting U_state.
   let U_state = cfg.U0;
@@ -1326,11 +1327,12 @@ function runSimulationCore(userConfig = {}) {
     //     Pension is then paid from K_t via the normal capi cascade (self-funded).
     //   - No annual coupon during working life (zero-coupon structure).
     //
-    // Repayment fund: accumulates CDC returns + HLM proceeds + Équinoxe savings.
-    //   Outstanding net obligation at t = BR_t − cumRepayFund_t.
+    // Earmarked resources (CDC returns + HLM proceeds + Équinoxe savings) are tracked in
+    //   cumRepayFund_t for information only: they already reduce borrowing in netFlow_t.
+    //   Outstanding obligation at t = BR_t (bonds not yet redeemed); redemptions are borrowed.
     //
     // All contributions route to capi from t=0 (§5.4/§5.9 above); legacy pensions
-    // for PAYG-only workers are debt-financed, repaid over time by the repayment fund.
+    // for PAYG-only workers are debt-financed; the debt is repaid from the public balance.
 
     // Bond issuance at t=0: recorded in BR_t (off-balance-sheet obligation), NOT D_t.
     // The bonds are a contingent liability (implicit pension debt made explicit) —

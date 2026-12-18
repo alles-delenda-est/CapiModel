@@ -149,7 +149,7 @@ export const LADDER_RUNGS = [
     summary: [
       "La bascule « à la chilienne » : les actifs de moins de 50 ans passent en capitalisation, leurs droits déjà acquis dans l'ancien système sont reconnus explicitement (obligations de reconnaissance), et leurs cotisations alimentent désormais leur propre fonds. Le déficit de transition qui en résulte est affiché honnêtement comme dette publique (pic ~3 700 Md€ vers 2072, soit ~38 % du PIB de l'époque, en plus de la dette existante). Les transferts du budget général déjà existants (CSG, FSV, TVA ≈ 40 Md€/an) continuent de couvrir une partie du solde. La dette restante est remboursée par un prélèvement de 2,5 %/an sur le fonds capitalisé",
       { fn: 'fn_tauk' },
-      ", prélevé sur la croissance du fonds de capitalisation ainsi créé et jamais sur la santé, l'éducation, et la justice, au-delà du plancher de solvabilité. Ce prélèvement arrive tard : la dette publique totale dépasse 150 % du PIB de 2061 à 2077 et franchit le seuil de restructuration vers 2072, avant que la dette de transition ne soit soldée (vers 2076 hors crise).",
+      ", prélevé sur la croissance du fonds de capitalisation ainsi créé et jamais sur la santé, l'éducation, et la justice, au-delà du plancher de solvabilité. Ce prélèvement arrive tard : la dette publique totale dépasse 150 % du PIB de 2061 à 2073 et franchit le seuil de restructuration vers 2072, avant que la dette de transition ne soit soldée (vers 2076 hors crise).",
     ],
     closestPreset: 'v1_default + chileMode + fiscalTransferMode:full',
     color: '#b8c1d1',

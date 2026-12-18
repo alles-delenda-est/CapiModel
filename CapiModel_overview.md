@@ -230,7 +230,7 @@ All values come from the live engine at the #65/#67 calibration (current `HEAD`)
 | Preset | Peak D_t (yr) | Peak debt/GDP (yr) | Debt-free | CI total | K_t Y69 nominal | Min spread | Disposition |
 |---|---|---|---|---|---|---|---|
 | `v1_default` | 9 545 (2068) | 234 % (2063) | never | 20 211 | 135 656 | +1.35 % | Bounded deficit, not cleared; rests on the reform credit |
-| `v1_finance` | 3 643 (2071) | 158 % (2068) | 2076 | 3 681 | 97 547 | +2.11 % | Solvent on the engine's own debt path, but above 150 % of GDP for about a decade (see note) |
+| `v1_finance` | 3 643 (2071) | 158 % (2068) | 2076 | 3 681 | 97 547 | +2.11 % | Solvent on the engine's own debt path, but above 150 % of GDP for 13 years, 2061–2073 (see note) |
 | `v1_optimiste` | 5 538 (2059) | 181 % (2056) | never | 10 528 | 214 302 | +2.38 % | Bounded deficit, tail not cleared |
 | `v1_stress` | 6 079 764 (2096) | ≫ 1 000 % | never | 6 092 940 | 63 808 | −10.50 % | Catastrophic (beyond model validity) |
 | `equinoxeOnly` | 127 045 (2096) | 784 % (2096) | never | 122 767 | 0 | −8.50 % | Catastrophic (pedagogical) |
