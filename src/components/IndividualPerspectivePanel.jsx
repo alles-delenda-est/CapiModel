@@ -58,9 +58,9 @@ export default function IndividualPerspectivePanel({
   return (
     <div className="ip-panel">
       <p className="ip-intro">
-        Quel impact concret pour un salarié médian (~33&nbsp;k€&nbsp;brut/an
-        en 2027) ? Déplacez le curseur pour voir l’effet selon votre année
-        de naissance.
+        Quel impact concret pour un salarié moyen (~44&nbsp;k€&nbsp;brut/an,
+        W₀&nbsp;/&nbsp;30&nbsp;M d’actifs en 2027) ? Déplacez le curseur pour
+        voir l’effet selon votre année de naissance.
       </p>
 
       <div className="ip-slider-card">
