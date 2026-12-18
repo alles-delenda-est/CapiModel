@@ -228,13 +228,13 @@ All values come from the live engine at the #65/#67 calibration (current `HEAD`)
 | Preset | Peak D_t (yr) | Peak debt/GDP (yr) | Debt-free | CI total | K_t Y69 nominal | Min spread | Disposition |
 |---|---|---|---|---|---|---|---|
 | `v1_default` | 9 545 (2068) | 234 % (2063) | never | 20 211 | 135 656 | +1.35 % | Bounded deficit, not cleared; rests on the reform credit |
-| `v1_finance` | 1 260 (2048) | 144 % (2034) | 2071 | 1 671 | 107 048 | +2.25 % | Solvent: the financed base case |
+| `v1_finance` | 3 643 (2071) | 158 % (2068) | 2076 | 3 681 | 99 009 | +2.11 % | Solvent: the financed base case |
 | `v1_optimiste` | 5 538 (2059) | 181 % (2056) | never | 10 528 | 214 302 | +2.38 % | Bounded deficit, tail not cleared |
 | `v1_stress` | 6 079 764 (2096) | ≫ 1 000 % | never | 6 092 940 | 63 808 | −10.50 % | Catastrophic (beyond model validity) |
 | `equinoxeOnly` | 127 045 (2096) | 784 % (2096) | never | 122 767 | 0 | −8.50 % | Catastrophic (pedagogical) |
 | `labourHousingOnly` | 32 363 (2096) | 319 % (2079) | never | 56 214 | 123 912 | +0.50 % | Insolvent at horizon: transition debt still rising (`D_t` alone = 177 % of GDP in 2096) |
 | `equinoxeAndLabour` | 901 (2079) | 127 % (2077) | 2090 | 768 | 0 | +2.26 % | Solvent, late: small deficit cleared in 2090 |
-| `pureCapi` | 1 313 391 (2096) | ≫ 1 000 % | never | 1 351 417 | 49 093 | −8.50 % | Catastrophic |
+| `pureCapi` | 2 934 285 (2096) | ≫ 1 000 % | never | 2 968 972 | 49 093 | −8.50 % | Catastrophic |
 
 The disposition labels refer to cash-flow and debt-stock solvency only, not the five-dimension assessment in `THEORY.md`. A negative `minSpread` means the endogenous (nominal) borrowing rate exceeded the portfolio's nominal return (real return + 2 % inflation) at some point, i.e. carry inverted; in every row, max rate + min spread = that nominal return (6.50 %, or 7.00 % for `v1_optimiste`). Values beyond a few hundred percent of GDP have no economic meaning: they mark *insolvency*, not a forecast (a uniform validity rule is an open item).
 
@@ -248,18 +248,18 @@ The same engine, changing one assumption at a time. "No credit" sets `premiumReg
 | `v1_default` | No credit | 854 608 (2096) | ≫ 1 000 % | never | 15.00 % | −8.50 % |
 | `v1_default` | Stress | 1 365 998 (2096) | ≫ 1 000 % | never | 15.00 % | −8.50 % |
 | `v1_default` | Productivité basse | 17 329 (2086) | 286 % | never | 5.67 % | +0.83 % |
-| `v1_finance` | Central (default) | 1 260 (2048) | 144 % | 2071 | 4.25 % | +2.25 % |
-| `v1_finance` | No credit | 1 279 (2048) | 144 % | 2072 | 4.75 % | +1.75 % |
-| `v1_finance` | Stress | 1 251 (2048) | 144 % | 2071 | 4.00 % | +2.50 % |
-| `v1_finance` | Productivité basse | 2 086 (2068) | 146 % | 2078 | 4.27 % | +2.23 % |
+| `v1_finance` | Central (default) | 3 643 (2071) | 158 % | 2076 | 4.39 % | +2.11 % |
+| `v1_finance` | No credit | 4 979 (2072) | 169 % | 2078 | 5.51 % | +0.99 % |
+| `v1_finance` | Stress | 3 537 (2071) | 157 % | 2076 | 4.37 % | +2.13 % |
+| `v1_finance` | Productivité basse | 7 140 (2077) | 193 % | 2085 | 4.74 % | +1.76 % |
 | `v1_optimiste` | Central (default) | 5 538 (2059) | 181 % | never | 4.62 % | +2.38 % |
 | `v1_optimiste` | No credit | 7 289 (2062) | 193 % | never | 6.23 % | +0.77 % |
 | `v1_optimiste` | Stress | 6 220 (2060) | 185 % | never | 5.77 % | +1.23 % |
 | `v1_optimiste` | Productivité basse | 9 434 (2067) | 227 % | never | 5.08 % | +1.92 % |
 
-`v1_finance` looks slightly better under Stress than Central: it peaks at 144 % of GDP, below the stress threshold (150 %), so it pays no premium there, whereas the central slope starts at 119 %.
+`v1_finance` looks slightly better under Stress than Central: under Stress, the steep 25 bp/pt penalty starts only above 150 % of GDP (versus 119 % under Central) while the credit-free threshold keeps combined debt below the high-spread region long enough to moderate the peak rate (4.37 % vs 4.39 %).
 
-Reading: `v1_finance` survives every variant, with debt cleared between 2071 and 2078. `v1_default` stays bounded only with the central calibration *and* the reform credit; take either away and it spirals.
+Reading: `v1_finance` survives every variant under single-pocket conservation, with debt cleared between 2076 and 2085 (under unindexed nominal transfers). `v1_default` stays bounded only with the central calibration *and* the reform credit; take either away and it spirals.
 
 ---
 

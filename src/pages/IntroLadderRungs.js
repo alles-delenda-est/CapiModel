@@ -147,9 +147,9 @@ export const LADDER_RUNGS = [
     short: 'Chili financé',
     headline: 'Chili financé : la dette de transition est visible et remboursée par le fonds',
     summary: [
-      "La bascule « à la chilienne » : les actifs de moins de 50 ans passent en capitalisation, leurs droits déjà acquis dans l'ancien système sont reconnus explicitement (obligations de reconnaissance), et leurs cotisations alimentent désormais leur propre fonds. Le déficit de transition qui en résulte est affiché honnêtement comme dette publique (pic ~1 280 Md€ vers 2065, soit ~18 % du PIB de l'époque). Les transferts du budget général déjà existants (CSG, FSV, TVA ≈ 40 Md€/an) continuent de couvrir une partie du solde. La dette restante est remboursée par un prélèvement de 2,5 %/an sur le fonds capitalisé",
+      "La bascule « à la chilienne » : les actifs de moins de 50 ans passent en capitalisation, leurs droits déjà acquis dans l'ancien système sont reconnus explicitement (obligations de reconnaissance), et leurs cotisations alimentent désormais leur propre fonds. Le déficit de transition qui en résulte est affiché honnêtement comme dette publique (pic ~3 685 Md€ vers 2072, soit ~38 % du PIB de l'époque). Les transferts du budget général déjà existants (CSG, FSV, TVA ≈ 40 Md€/an) continuent de couvrir une partie du solde. La dette restante est remboursée par un prélèvement de 2,5 %/an sur le fonds capitalisé",
       { fn: 'fn_tauk' },
-      ", prélevé sur la croissance du fonds de capitalisation ainsi créé et jamais sur la santé, l'éducation, et la justice, au-delà du plancher de solvabilité — les retraites ne sont jamais amputées. La dette est soldée vers 2074 et le fonds reste autonome jusqu'à la fin de l'horizon.",
+      ", prélevé sur la croissance du fonds de capitalisation ainsi créé et jamais sur la santé, l'éducation, et la justice, au-delà du plancher de solvabilité — les retraites ne sont jamais amputées. La dette est soldée vers 2076 et le fonds reste autonome jusqu'à la fin de l'horizon.",
     ],
     closestPreset: 'v1_default + chileMode + fiscalTransferMode:full',
     color: '#b8c1d1',
@@ -225,9 +225,9 @@ export const MECHANISMS = {
     tagline: 'Comment ça marche, concrètement, pour vous',
     points: [
       { k: 'Le véhicule', v: "Identique au Mode Chilien pour vous : un compte de capitalisation individuel, cotisations intégralement investies à votre nom, droits acquis convertis en obligations de reconnaissance indexées sur l'inflation." },
-      { k: 'Ce qui change', v: "La différence est au niveau de l'État, pas du vôtre. La dette de transition est affichée honnêtement comme dette publique (pic ~1 300 Md€ vers 2048) plutôt que cachée." },
+      { k: 'Ce qui change', v: "La différence est au niveau de l'État, pas du vôtre. La dette de transition est affichée honnêtement comme dette publique (pic ~3 685 Md€ vers 2072) plutôt que cachée." },
       { k: 'Comment la dette est remboursée', v: "Par un prélèvement de 2,5 %/an sur le fonds capitalisé, pris sur la croissance du fonds de capitalisation ainsi créé et jamais sur la santé, l'éducation, et la justice, au-delà du plancher de solvabilité. Concrètement : on ne ponctionne que le surplus de performance, jamais le capital nécessaire à votre pension." },
-      { k: 'Votre pension', v: "Elle n'est jamais amputée. La dette est soldée vers 2071 et le fonds reste autonome ensuite, jusqu'à la fin de l'horizon." },
+      { k: 'Votre pension', v: "Elle n'est jamais amputée. La dette est soldée vers 2076 et le fonds reste autonome ensuite, jusqu'à la fin de l'horizon." },
     ],
   },
   capi_pur: {

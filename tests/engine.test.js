@@ -2317,6 +2317,38 @@ describe('PR #21b/c recognition bonds — chileMode invariants', () => {
     const totalDebtFinanced = rows.reduce((s, r) => s + (r.debtFinancedRedemption_t ?? 0), 0);
     expect(totalDrawn + totalDebtFinanced).toBeCloseTo(totalRedemptions, 3);
   });
+
+  // Single-pocket conservation tests
+  it('PR #26: repayFund_t === 0 whenever netFlow_t <= 0 (no phantom inflow in deficit years)', () => {
+    const rows = runSimulation(CHILE_CFG);
+    for (const r of rows) {
+      if (r.netFlow_t <= 0) {
+        expect(r.repayFund_t ?? 0, `t=${r.t} deficit year`).toBe(0);
+      }
+    }
+  });
+
+  it('PR #26: repayFund_t <= Math.max(0, netFlow_t) + 1e-9 every period', () => {
+    const rows = runSimulation(CHILE_CFG);
+    for (const r of rows) {
+      expect(r.repayFund_t ?? 0, `t=${r.t}`).toBeLessThanOrEqual(Math.max(0, r.netFlow_t) + 1e-9);
+    }
+  });
+
+  it('PR #26: in chileMode F_t only compounds by (1 + pi) and never receives netFlow_t', () => {
+    const cfg = { ...CHILE_CFG, enableCapi: true };
+    const rows = runSimulation(cfg);
+    for (let i = 1; i < rows.length; i++) {
+      expect(rows[i].F_t, `t=${rows[i].t}`).toBeCloseTo(rows[i - 1].F_t * (1 + cfg.pi), 6);
+    }
+  });
+
+  it('PR #26: cumulative drawnFromRepayFund_t <= cumulative Math.max(0, netFlow_t) + 1e-9', () => {
+    const rows = runSimulation(CHILE_CFG);
+    const cumDrawn = rows.reduce((s, r) => s + (r.drawnFromRepayFund_t ?? 0), 0);
+    const cumSurplus = rows.reduce((s, r) => s + Math.max(0, r.netFlow_t), 0);
+    expect(cumDrawn).toBeLessThanOrEqual(cumSurplus + 1e-9);
+  });
 });
 
 // ===========================================================================
