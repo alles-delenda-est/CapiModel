@@ -1843,7 +1843,12 @@ describe('computeIndividualPerspective — Et Pour Vous alignment', () => {
     const swRowsZeroCapi = swRows.map(r => ({ ...r, sigma_capi_t: 0, abmFactor_t: 1 }));
     const pNoCapi = computeIndividualPerspective(swCfg, swRowsZeroCapi, swCfRows, birthYear);
     expect(p.capiPotReal).toBeGreaterThan(0);
+    expect(p.capiPotReal).toBeLessThan(300000); // guard against dividing emplrToCap_t by W_t * sigma_capi_t (~488k€)
     expect(pNoCapi.capiPotReal).toBe(0);
+    expect(p.monthlyPensionLegacy).toBeGreaterThan(0);
+    const swRowsLowAbm = swRows.map(r => ({ ...r, abmFactor_t: 0.9 }));
+    const pLowAbm = computeIndividualPerspective(swCfg, swRowsLowAbm, swCfRows, birthYear);
+    expect(pLowAbm.monthlyPensionLegacy).toBeLessThan(p.monthlyPensionLegacy);
 
     // Verify *Real fields equal deflated nominal fields within integer rounding tolerance (<= 1 €)
     expect(Math.abs(p.monthlyPensionCFReal - Math.round(p.monthlyPensionCF / defl))).toBeLessThanOrEqual(1);

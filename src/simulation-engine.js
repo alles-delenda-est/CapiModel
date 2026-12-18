@@ -1904,7 +1904,10 @@ export function computeIndividualPerspective(cfg, reformRows, cfRows, birthYear)
           : 0;
         const empCapiK = lastWorkingContribK * (cfg.swedenMode ? (r.sigma_capi_t ?? 0) : 1);
         const emplrRateToCap = (r.W_t > 0 && (r.sigma_capi_t ?? 0) > 0)
-          ? Math.min(r.tau_e_eff ?? cfg.tau_e, (r.emplrToCap_t ?? 0) / (r.W_t * r.sigma_capi_t))
+          ? Math.min(
+              r.tau_e_eff ?? cfg.tau_e,
+              (r.emplrToCap_t ?? 0) / (cfg.swedenMode ? r.W_t : r.W_t * r.sigma_capi_t),
+            )
           : 0;
         const grossCapiContrib = empCapiK + workerWageK * emplrRateToCap;
         const netContrib = grossCapiContrib * (1 - effLevy);
