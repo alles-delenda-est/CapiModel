@@ -20,8 +20,22 @@ describe('extractSimplifiedKPIs', () => {
     expect(typeof k.fondsNet2070).toBe('number');
     expect(k.collapseYear === null || typeof k.collapseYear === 'number').toBe(true);
   });
-  it('a solvent reform reports NO collapse (→ "Système sain")', () => {
-    const rows = runReform('chili_finance');   // financed, solvent
+  it('equilibre2070 and suede report NO collapse (→ "Système sain")', () => {
+    for (const id of ['equilibre2070', 'suede']) {
+      const rows = runReform(id);
+      const k = extractSimplifiedKPIs(rows, { R0, baselinePerRetiree2027: baseline() });
+      expect(k.collapseYear, id).toBeNull();
+    }
+  });
+  it('chili_finance clears D_t by 2074 and reports NO collapse: CPI-indexed transfers keep total debt below the 150 % GE threshold (peak ≈ 147.8 % in 2067)', () => {
+    // Under unindexed transfers (pre-#70) total debt peaked at 158.4 %, the 4 %/yr
+    // GE acceleration compounded past 250 % and the overlay fired in 2072.
+    const rows = runReform('chili_finance');
+    const last = rows[rows.length - 1];
+    expect(last.D_t).toBe(0);
+    const maxRatio = Math.max(...rows.map(r => r.debtRatio_t));
+    expect(maxRatio).toBeCloseTo(147.8, 1);
+    expect(maxRatio).toBeLessThan(150);
     const k = extractSimplifiedKPIs(rows, { R0, baselinePerRetiree2027: baseline() });
     expect(k.collapseYear).toBeNull();
   });
@@ -30,6 +44,12 @@ describe('extractSimplifiedKPIs', () => {
     const r70 = rows.find(r => r.year === 2070);
     const k = extractSimplifiedKPIs(rows, { R0, baselinePerRetiree2027: baseline() });
     expect(k.fondsNet2070).toBeCloseTo((r70.K_t - r70.D_t) / Math.pow(1.02, r70.t), 6);
+  });
+  it('fondsNet2070 uses row2070.pi rather than hardcoded 2% (pi = 0.04)', () => {
+    const rows = runSimulation({ ...SIMPLE_BASE('chili_finance', 'neutre'), pi: 0.04 });
+    const r70 = rows.find(r => r.year === 2070);
+    const k = extractSimplifiedKPIs(rows, { R0, baselinePerRetiree2027: baseline() });
+    expect(k.fondsNet2070).toBeCloseTo((r70.K_t - r70.D_t) / Math.pow(1.04, r70.t), 6);
   });
   it('sacrifices are zero when transfers are off (equilibre2070)', () => {
     const rows = runReform('equilibre2070');   // fiscalTransferMode: 'none'

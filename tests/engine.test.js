@@ -2162,7 +2162,29 @@ describe('PR #21 fiscal transfer — diversification des moyens de financement',
     const rows = runSimulation(cfg);
     for (const r of rows) {
       expect(r.fiscalTransfer_t, `t=${r.t} non-negative`).toBeGreaterThanOrEqual(0);
-      expect(r.fiscalTransfer_t, `t=${r.t} ≤ base`).toBeLessThanOrEqual(cfg.fiscalTransferBase + 1e-9);
+      expect(r.fiscalTransfer_t, `t=${r.t} ≤ base`).toBeLessThanOrEqual(cfg.fiscalTransferBase * r.I_factor_t + 1e-9);
+    }
+  });
+
+  it('mode full & S0_csg_revenue_t: CPI-indexed real flows are π-invariant across π ∈ {0, 0.02, 0.05}', () => {
+    const pis = [0, 0.02, 0.05];
+    const runs = pis.map(pi => runSimulation({
+      ...BASE,
+      pi,
+      fiscalTransferMode: 'full',
+      fiscalTransferBase: 50,
+      useEquinoxe: true,
+      equinoxePhasing: 'phased-10y',
+    }));
+    for (let i = 1; i < runs.length; i++) {
+      for (let t = 0; t < runs[0].length; t++) {
+        const r0 = runs[0][t];
+        const ri = runs[i][t];
+        expect(ri.fiscalTransfer_t / ri.I_factor_t, `pi=${pis[i]} t=${t} fiscalTransfer/I`)
+          .toBeCloseTo(r0.fiscalTransfer_t / r0.I_factor_t, 9);
+        expect(ri.S0_csg_revenue_t / ri.I_factor_t, `pi=${pis[i]} t=${t} S0_csg/I`)
+          .toBeCloseTo(r0.S0_csg_revenue_t / r0.I_factor_t, 9);
+      }
     }
   });
 
@@ -2384,6 +2406,38 @@ describe('PR #21b/c recognition bonds — chileMode invariants', () => {
     const totalDrawn = rows.reduce((s, r) => s + (r.drawnFromRepayFund_t ?? 0), 0);
     const totalDebtFinanced = rows.reduce((s, r) => s + (r.debtFinancedRedemption_t ?? 0), 0);
     expect(totalDrawn + totalDebtFinanced).toBeCloseTo(totalRedemptions, 3);
+  });
+
+  // Single-pocket conservation tests
+  it('PR #26: repayFund_t === 0 whenever netFlow_t <= 0 (no phantom inflow in deficit years)', () => {
+    const rows = runSimulation(CHILE_CFG);
+    for (const r of rows) {
+      if (r.netFlow_t <= 0) {
+        expect(r.repayFund_t ?? 0, `t=${r.t} deficit year`).toBe(0);
+      }
+    }
+  });
+
+  it('PR #26: repayFund_t <= Math.max(0, netFlow_t) + 1e-9 every period', () => {
+    const rows = runSimulation(CHILE_CFG);
+    for (const r of rows) {
+      expect(r.repayFund_t ?? 0, `t=${r.t}`).toBeLessThanOrEqual(Math.max(0, r.netFlow_t) + 1e-9);
+    }
+  });
+
+  it('PR #26: in chileMode F_t only compounds by (1 + pi) and never receives netFlow_t', () => {
+    const cfg = { ...CHILE_CFG, enableCapi: true };
+    const rows = runSimulation(cfg);
+    for (let i = 1; i < rows.length; i++) {
+      expect(rows[i].F_t, `t=${rows[i].t}`).toBeCloseTo(rows[i - 1].F_t * (1 + cfg.pi), 6);
+    }
+  });
+
+  it('PR #26: cumulative drawnFromRepayFund_t <= cumulative Math.max(0, netFlow_t) + 1e-9', () => {
+    const rows = runSimulation(CHILE_CFG);
+    const cumDrawn = rows.reduce((s, r) => s + (r.drawnFromRepayFund_t ?? 0), 0);
+    const cumSurplus = rows.reduce((s, r) => s + Math.max(0, r.netFlow_t), 0);
+    expect(cumDrawn).toBeLessThanOrEqual(cumSurplus + 1e-9);
   });
 });
 
