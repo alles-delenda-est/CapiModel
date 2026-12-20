@@ -261,8 +261,15 @@
 /* Responsive */
 @media (max-width: 768px) {
   .hyp-page { margin: 0; }
+  .hyp-section { padding: 1.1rem 0.9rem; overflow-x: auto; }
   .preset-explain-grid { grid-template-columns: 1fr; }
-  .hyp-table { font-size: 0.76rem; }
+  .hyp-table {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+    font-size: 0.76rem;
+  }
   .hyp-table th, .hyp-table td { padding: 0.4rem 0.5rem; }
 }
 

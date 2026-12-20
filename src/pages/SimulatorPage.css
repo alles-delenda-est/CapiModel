@@ -64,6 +64,7 @@ body {
   display: grid;
   grid-template-rows: auto 1fr;
 }
+.sim-shell > * { min-width: 0; }
 
 /* Top brand strip */
 .sim-brand {
@@ -121,8 +122,9 @@ body {
   gap: 32px;
   align-items: center;
 }
+.sim-var-a .sim-chooser > * { min-width: 0; }
 .sim-var-a .sim-chooser-right {
-  display: flex; gap: 16px; align-items: flex-end;
+  display: flex; gap: 16px; align-items: flex-end; min-width: 0;
 }
 .sim-var-a .sim-chooser-right .sim-brand-toggle {
   margin-bottom: 0;
@@ -160,7 +162,7 @@ body {
   min-width: 280px;
 }
 .sim-conditions-row {
-  display: flex; align-items: center; gap: 6px;
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
   font-family: 'JetBrains Mono', monospace;
   font-size: 10px; letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -304,6 +306,7 @@ body {
 /* ============== Tab content ============== */
 .sim-content {
   padding: 28px 32px 80px;
+  min-width: 0;
 }
 .sim-var-b .sim-content { padding-left: 28px; padding-right: 28px; }
 
@@ -317,6 +320,7 @@ body {
   background: var(--bg-card);
   border: 1px solid var(--rule);
   padding: 16px 18px 12px;
+  min-width: 0;
 }
 .sim-chart-card.is-wide { grid-column: 1 / -1; }
 .sim-chart-h {
@@ -382,6 +386,7 @@ body {
   background: var(--bg-card);
   border: 1px solid var(--rule);
   padding: 18px 20px 16px;
+  min-width: 0;
 }
 /* Central-levers block — always-visible structural params, accented so it reads
    as distinct from the toggleable reform mechanisms below it. */
@@ -553,6 +558,7 @@ body {
   border: 1px solid var(--rule);
   padding: 16px 18px 14px;
   border-top: 3px solid var(--ink-1);
+  min-width: 0;
 }
 .sim-kpi .sim-kpi-label {
   font-family: 'JetBrains Mono', monospace;
@@ -565,7 +571,7 @@ body {
   min-height: 26px;
 }
 .sim-kpi-row {
-  display: flex; align-items: baseline; gap: 6px;
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px;
 }
 .sim-kpi-value {
   font-family: var(--display);
@@ -754,7 +760,7 @@ body {
 @media (max-width: 720px) {
   /* Chooser: stack rung row + right controls vertically */
   .sim-var-a .sim-chooser {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 12px 16px 14px;
     gap: 16px;
   }
@@ -762,12 +768,26 @@ body {
     flex-direction: column;
     gap: 12px;
     align-items: stretch;
+    min-width: 0;
   }
   .sim-conditions { min-width: 0; }
+  .sim-conditions-track {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sim-conditions-track button {
+    padding: 8px 6px;
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+  }
+  .sim-conditions-track button + button { border-left: 0; }
+  .sim-conditions-track button:nth-child(2n) { border-left: 1px solid var(--rule); }
+  .sim-conditions-track button:nth-child(n+3) { border-top: 1px solid var(--rule); }
 
   /* Issue 1: preset pills → single column, not 2-col wrap */
-  .sim-var-a .sim-rung-row { flex-direction: column; gap: 4px; }
-  .sim-var-a .sim-rung-pill { width: 100%; flex: none; }
+  .sim-var-a .sim-rung-row { flex-direction: column; gap: 4px; min-width: 0; }
+  .sim-var-a .sim-rung-pill { width: 100%; max-width: 100%; min-width: 0; flex: none; }
+  .sim-var-a .sim-rung-pill .sim-rung-name { min-width: 0; overflow-wrap: anywhere; }
 
   /* Issue 2: param rows → label stacks above control; controls stretch */
   .sim-param-row { grid-template-columns: 1fr; align-items: start; gap: 8px; }
@@ -778,10 +798,11 @@ body {
 
   /* Reduce horizontal padding throughout */
   .sim-content { padding: 16px 16px 60px; }
-  .sim-tabs-wrap { padding: 0 12px; flex-wrap: wrap; gap: 4px; }
-  .sim-tabs { overflow-x: auto; flex-wrap: nowrap; }
+  .sim-tabs-wrap { padding: 0 12px; flex-wrap: wrap; gap: 4px; max-width: 100%; min-width: 0; }
+  .sim-tabs { overflow-x: auto; flex-wrap: nowrap; max-width: 100%; min-width: 0; }
   .sim-tabs-meta { padding: 0 0 8px; font-size: 9px; }
-  .sim-kpis { grid-template-columns: 1fr 1fr; }
+  .sim-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sim-kpi-value { font-size: clamp(20px, 6vw, 28px); overflow-wrap: anywhere; }
   .sim-pov-cohort-row { grid-template-columns: 1fr; }
   .sim-pov-cohort-control input[type="range"] { width: 100%; }
   .sim-pov-output { grid-template-columns: 1fr; gap: 16px; }
@@ -810,7 +831,7 @@ body {
 }
 @media (max-width: 720px) {
   .sim-inline-section { padding: 16px; }
-  .sim-inline-kpis .sim-kpis { grid-template-columns: 1fr 1fr; }
+  .sim-inline-kpis .sim-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ---- Inline citation tooltip ---- */
