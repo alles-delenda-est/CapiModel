@@ -39,15 +39,15 @@ export default function SimplifiedChart({ results, collapseYear, reformLabel }) 
         cotisations continuent de croître&nbsp;: le solde redevient excédentaire et
         rembourse le stock accumulé.
       </p>
-      <ResponsiveContainer width="100%" height={320}>
-        <ComposedChart data={data} margin={{ bottom: 20 }}>
+      <ResponsiveContainer width="100%" height={350}>
+        <ComposedChart data={data} margin={{ top: 20, right: 8, bottom: 28, left: 0 }}>
           <CartesianGrid strokeDasharray="3 3" />
           <XAxis dataKey="year" tick={{ fontSize: 14 }}
-            label={{ value: 'Année', position: 'insideBottom', offset: -8, style: { fontSize: 13, fill: 'var(--text-secondary)' } }} />
+            label={{ value: 'Année', position: 'insideBottom', offset: -4, style: { fontSize: 13, fill: 'var(--text-secondary)' } }} />
           <YAxis width={55} tick={{ fontSize: 14 }}
             label={{ value: 'Md€/an', angle: -90, position: 'insideLeft', dx: -8, style: { fontSize: 12, fill: 'var(--text-secondary)' } }} />
           <Tooltip content={<ChartTooltip unit="Md€" />} />
-          <Legend wrapperStyle={{ fontSize: 14 }} iconType="circle" />
+          <Legend wrapperStyle={{ fontSize: 14, paddingTop: 18 }} iconType="circle" />
           {collapseYear && (
             <ReferenceLine x={collapseYear} stroke="var(--color-danger)" strokeDasharray="4 4"
               label={{ value: 'Restructuration', position: 'top', fontSize: 11, fill: 'var(--color-danger)' }} />

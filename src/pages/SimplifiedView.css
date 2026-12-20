@@ -663,7 +663,7 @@
   border-radius: 12px;
 }
 .sv-toggle-label { font-size: 0.95rem; }
-.sv-toggle-btns { display: inline-flex; gap: 0.35rem; }
+.sv-toggle-btns { display: inline-flex; flex-wrap: wrap; gap: 0.35rem; max-width: 100%; }
 .sv-toggle-btns button {
   padding: 0.35rem 0.8rem;
   border: 1px solid var(--border-ultra-thin);
