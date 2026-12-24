@@ -46,12 +46,22 @@ describe('extractSimplifiedKPIs', () => {
   });
   // Years printed in the intro texts and in the simplified view (neutral conditions).
   it.each([
-    ['actuel', 2077, 2072], ['equinoxe', null, null], ['suede', null, null],
-    ['chili_finance', null, null], ['capi_pur', 2051, 2048],
+    ['actuel', 2077, 2067], ['equinoxe', null, null], ['suede', null, null],
+    ['chili_finance', null, null], ['capi_pur', 2051, 2047],
   ])('%s: forced restructuring %s (central), %s (market panic)', (id, central, panic) => {
     const cfg = { ...UI_CONFIG, ...REFORMS[id].paramOverrides };
     expect(findCollapseYear(runSimulation(cfg))).toBe(central);
     expect(findCollapseYear(runSimulation({ ...cfg, premiumCalibration: 'stress' }))).toBe(panic);
+  });
+  it('market panic never postpones or removes a crisis (simplified-view controls)', () => {
+    for (const id of ['actuel', 'equinoxe', 'chili_finance']) {
+      for (const emp of [0.72, 0.82]) for (const age of [62, 64]) for (const mode of ['fixed', 'indexed']) {
+        const cfg = { ...SIMPLE_BASE(id, 'neutre'), employmentRateTarget: emp, retirementAgeBase: age, retirementAgeMode: mode, fiscalTransferMode: 'none' };
+        const central = findCollapseYear(runSimulation(cfg));
+        const panic = findCollapseYear(runSimulation({ ...cfg, premiumCalibration: 'stress' }));
+        if (central) expect(panic ?? Infinity, `${id} ${emp} ${age} ${mode}`).toBeLessThanOrEqual(central);
+      }
+    }
   });
   it('other figures quoted in the intro texts', () => {
     const lowProductivity = { ...UI_CONFIG, ...REFORMS.equinoxe.paramOverrides, ...MACRO_CONDITIONS.productivite_basse.params };

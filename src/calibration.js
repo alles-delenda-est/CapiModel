@@ -73,7 +73,7 @@ export const CALIBRATION = [
   {
     key: 'rpSlope1', value: 0.0003, unit: 'par pt de PIB', label: 'Pente de la prime sans réforme crédible', kind: 'S',
     source: 'Kirpson et Staehr 2025 (≈ 3 pb/pt, zone euro) ; Pamies, Carnot et Pătărău 2021 (2,9 pb) ; Laubach 2009 (3–4 pb par point de dette)',
-    note: '+3 pb par point de dette/PIB au-dessus du seuil, comme le simulateur budgétaire. Calibration « stress » (crise de confiance) : 25 pb/pt au-delà de 150 %.',
+    note: '+3 pb par point de dette/PIB au-dessus du seuil, comme le simulateur budgétaire. Calibration « stress » (crise de confiance) : 25 pb/pt au-delà de 150 %, jamais moins que la prime centrale.',
   },
   {
     key: 'rpSlopeReform', value: 0.0001, unit: 'par pt de PIB', label: 'Pente de la prime avec réforme crédible', kind: 'M',
@@ -98,7 +98,7 @@ export const CALIBRATION = [
   {
     key: 'existingDebtMaturityYears', value: 8.5, unit: 'ans', label: 'Durée de vie moyenne de la dette existante', kind: 'S',
     source: 'Agence France Trésor, rapport annuel 2025 : 8 ans et 184 jours fin 2025 (dette négociable de l’État)',
-    note: 'Quand un scénario fait monter la prime de risque, la dette existante la paie aussi, peu à peu : environ 1/8,5 est refinancé chaque année (approximation d’un amortissement régulier). Appliqué à toute la dette publique. Remplace, depuis le 24 déc. 2026, une majoration de 4 %/an ajoutée à l’affichage au-delà de 150 % du PIB, qui comptait la prime deux fois.',
+    note: 'Quand un scénario fait monter la prime de risque, la dette existante la paie aussi, peu à peu : 1/8,5 (11,8 %) est refinancé chaque année, part constante cohérente avec cette durée moyenne. Ordre de grandeur recoupé : en 2026, 175,8 Md€ de titres à moyen et long terme arrivent à échéance (Sénat) et 170 à 220 Md€ de titres courts sont à renouveler (AFT), soit 12 à 14 % de la dette négociable. Hypothèse sensible si les marchés ne croient pas à la réforme (« Chili financé ») : pic de dette de 214 % du PIB avec 17 ans, 244 % avec 8,5 ans, restructuration forcée en 2073 avec 5 ans. Appliqué à toute la dette publique. Remplace, depuis le 24 déc. 2026, une majoration de 4 %/an ajoutée à l’affichage au-delà de 150 % du PIB, qui comptait la prime deux fois.',
   },
   // --- sovereign stocks (2027 basis; only the ratio enters the model) ---
   {

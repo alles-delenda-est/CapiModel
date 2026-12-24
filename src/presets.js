@@ -171,14 +171,13 @@ const labourHousingOnly = {
 };
 
 /**
- * equinoxeAndLabour — Pedagogical: Équinoxe + labour reform contains the debt
- * under the COR central scenario (peak 2 944 Md€ in 2087, then falling) but does
- * not clear it by 2096. It appeared to clear it in 2086 while the 10 % pension
- * allowance was counted twice.
+ * equinoxeAndLabour — Pedagogical: Équinoxe + labour reform slows the debt
+ * under the COR central scenario but does not stabilise it: about 202 % of GDP in
+ * 2096 and still rising.
  */
 const equinoxeAndLabour = {
   label: 'Équinoxe + Travail',
-  description: 'Équinoxe + réforme du travail (sans capi/HLM). Démographie COR central (recalibrée). Montre que cette combinaison contient la dette sans la rembourser d’ici 2096, si les projections COR centrales se réalisent.',
+  description: 'Équinoxe + réforme du travail (sans capi/HLM). Démographie COR central (recalibrée). Montre que cette combinaison freine la dette sans la stabiliser (environ 200 % du PIB en 2096), si les projections COR centrales se réalisent.',
   params: {
     ...UI_CONFIG,
     demoProfile: 'cor_central',

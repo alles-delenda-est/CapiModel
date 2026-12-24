@@ -143,10 +143,10 @@ describe('computeS0Brackets §5.5 eq (18)', () => {
 // §5.8 eq (34) endogenous rate piecewise-linear premium + extraSpread, capped.
 describe('computeRD §5.8 eq (34)', () => {
   // Central calibration (literature): 0 at the 2027 starting ratio (119 %), then
-  // +3 bp/pt not credible, +1 bp/pt credible. Stress (Patrick, 4 Dec 2026): 0 up to
-  // 150 %, then +25 / +5 bp/pt. Base 4.0 %, cap 15 %.
+  // +3 bp/pt not credible, +1 bp/pt credible. Stress (Patrick, 4 Dec 2026): +25 / +5
+  // bp/pt above 150 %, and never less than central. Base 4.0 %, cap 15 %.
   const cfg = DEFAULT_CONFIG;
-  const credited = (c) => ({ ...c, rpSlope1: c.rpSlopeReform, rpSlope2: c.rpSlopeReform, rpSlope3: c.rpSlopeReform });
+  const credited = (c) => ({ ...c, rpSlope1: c.rpSlopeReform, rpSlope2: c.rpSlopeReform, rpSlope3: c.rpSlopeReform, rpFloorSlope: c.rpFloorSlopeReform });
   const stress = { ...cfg, ...PREMIUM_CALIBRATIONS.stress };
   it('defaults', () => {
     expect([cfg.r_d_base, cfg.rpThreshold1, cfg.rpSlope1, cfg.rpSlopeReform, cfg.r_d_cap, cfg.premiumRegime, cfg.premiumCalibration, cfg.reformMaterialityPp])
@@ -160,11 +160,19 @@ describe('computeRD §5.8 eq (34)', () => {
   it('central, credible reform: +1 bp/pt (150 % → 4.31 %)', () => {
     expect(computeRD(150, credited(cfg))).toBeCloseTo(0.0431, 12);
   });
-  it('stress: nothing up to 150 %; +25 bp/pt not credible (160 % → 6.5 %), +5 credible (250 % → 9.0 %)', () => {
-    expect(computeRD(150, stress)).toBeCloseTo(0.04, 12);
+  it('stress: +25 bp/pt above 150 % not credible (160 % → 6.5 %), +5 credible (250 % → 9.0 %)', () => {
+    expect(computeRD(119, stress)).toBeCloseTo(0.04, 12);
     expect(computeRD(160, stress)).toBeCloseTo(0.065, 12);
     expect(computeRD(160, credited(stress))).toBeCloseTo(0.045, 12);
     expect(computeRD(250, credited(stress))).toBeCloseTo(0.09, 12);
+  });
+  it('stress is never cheaper than central, credited or not', () => {
+    expect(computeRD(150, stress)).toBeCloseTo(0.0493, 12);
+    expect(computeRD(150, credited(stress))).toBeCloseTo(0.0431, 12);
+    for (let ratio = 100; ratio <= 300; ratio += 1) {
+      expect(computeRD(ratio, stress)).toBeGreaterThanOrEqual(computeRD(ratio, cfg));
+      expect(computeRD(ratio, credited(stress))).toBeGreaterThanOrEqual(computeRD(ratio, credited(cfg)));
+    }
   });
   it('the credible slope is below the not-credible slope in both calibrations', () => {
     for (const c of Object.values(PREMIUM_CALIBRATIONS)) expect(c.rpSlopeReform).toBeLessThan(c.rpSlope1);
@@ -2592,7 +2600,27 @@ describe('PR #24 Sweden mode — NDC + Automatic Balance Mechanism', () => {
 // Refinancing of the existing debt at the scenario's risk premium (eq 35b)
 // ---------------------------------------------------------------
 describe('refinancing cost of the existing debt', () => {
-  it('worked example: 1/8.5 of the gap to the current premium is passed on each year, on D_ext', () => {
+  it('checked by hand: 3 bp/pt with no other change to the debt', () => {
+    // One year at 219 % of GDP (100 points above 119 %) = 300 bp of premium. Existing debt
+    // 6 570 Md€ on 3 000 Md€ of GDP: 300 / 8.5 = 35.29 bp, i.e. 6 570 x 0.3529 % = 23.19 Md€.
+    const [r] = runSimulation({ ...DEFAULT_CONFIG, existingDebt: 6570, baseGDP: 3000, premiumRegime: 'noCredit' });
+    expect(r.debtRatio_t).toBeCloseTo(219, 6);
+    expect(r.existingDebtPremium_t * 1e4).toBeCloseTo(35.29, 2);
+    expect(r.refinancingCost_t).toBeCloseTo(23.19, 2);
+  });
+
+  it('is charged in the deficit in every mode (each run differs from the same run without it)', () => {
+    const modes = { balanced: {}, overlapping: { cashFlowMode: 'overlapping' }, legacy: { cashFlowMode: 'legacy' },
+      sweden: { swedenMode: true, swedenABM: true, tauBonds: 0 }, chile: { chileMode: true }, noCapi: { enableCapi: false } };
+    for (const [name, mode] of Object.entries(modes)) {
+      const cfg = { ...DEFAULT_CONFIG, ...mode, existingDebt: 6570, baseGDP: 3000, premiumRegime: 'noCredit' };
+      const [on] = runSimulation(cfg);
+      const [off] = runSimulation({ ...cfg, existingDebtMaturityYears: Infinity });
+      expect(off.netFlow_t - on.netFlow_t, name).toBeCloseTo(23.19, 2);
+    }
+  });
+
+  it('1/8.5 of the gap to the current premium is passed on each year, on D_ext', () => {
     const rows = runSimulation({ ...DEFAULT_CONFIG });
     let average = 0;
     for (const r of rows) {

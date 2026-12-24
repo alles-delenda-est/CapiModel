@@ -679,6 +679,7 @@ export default function IntroPage({ navigateTo }) {
       cumTransferts,
       depenses2050: r50.totalLegacyOutflow_t ?? 0,
       solde2050:    r50.netFlow_t ?? 0,
+      interets2050: (r50.debtInterest_t ?? 0) + (r50.refinancingCost_t ?? 0),
       debt2050:     r50.D_t ?? 0,
       year2050:     r50.year,
     }
@@ -833,7 +834,7 @@ export default function IntroPage({ navigateTo }) {
                 </span>
                 <span className="cc-cadrage-traj-lbl">
                   Besoin de financement annuel
-                  <em>le trou se creuse avec la démographie</em>
+                  <em>dont ≈ {fmt(Math.round(cadrage.interets2050))} Md€ d'intérêts dus à cette dette</em>
                 </span>
               </div>
               <div className="cc-cadrage-traj-kpi">
@@ -842,7 +843,7 @@ export default function IntroPage({ navigateTo }) {
                 </span>
                 <span className="cc-cadrage-traj-lbl">
                   Dette accumulée
-                  <em>uniquement pour payer les retraites</em>
+                  <em>à cause des retraites, intérêts compris</em>
                 </span>
               </div>
             </div>

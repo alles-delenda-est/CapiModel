@@ -18,12 +18,12 @@ Year of forced restructuring, before → after (after, market panic):
 
 | Scenario | Neutral | Low productivity | Prudent |
 |---|---|---|---|
-| Actuel | 2071 → 2077 (2072) | 2060 → 2066 (2060) | 2055 → 2059 (2054) |
-| Équinoxe | none → none (none) | 2074 → 2080 (2074) | 2062 → 2067 (2061) |
-| Équilibre 2070 | none → none (none) | none → none (none) | 2077 → 2079 (2077) |
+| Actuel | 2071 → 2077 (2067) | 2060 → 2066 (2058) | 2055 → 2059 (2052) |
+| Équinoxe | none → none (none) | 2074 → 2080 (2071) | 2062 → 2067 (2060) |
+| Équilibre 2070 | none → none (none) | none → none (none) | not feasible |
 | Suède | none → none (none) | none → none (none) | none → none (none) |
-| Chili financé | none → none (none) | 2065 → none (2073) | 2055 → 2060 (2055) |
-| Capi pur | 2049 → 2051 (2048) | 2048 → 2049 (2047) | 2042 → 2046 (2043) |
+| Chili financé | none → none (none) | 2065 → none (2068) | 2055 → 2060 (2054) |
+| Capi pur | 2049 → 2051 (2047) | 2048 → 2049 (2045) | 2042 → 2046 (2042) |
 
 - « Chili financé »: transition debt peaks at 4 739 Md€ in 2072 (was 3 474 in 2071), cleared
   2077 (was 2075); total debt 167 % of GDP. If markets do not credit the reform: 244 %, not
@@ -31,7 +31,13 @@ Year of forced restructuring, before → after (after, market panic):
 - « Transition financée »: peak 3 429 → 4 594 Md€, cleared 2075 → 2077.
 - « Hypothèses de base »: engine debt peak 245 % → 295 % of GDP, over 250 % from 2058.
 - The simplified view and the simulator show the crisis year under market panic (the
-  existing "stress" premium) when it differs.
+  "stress" premium) when it differs. That premium (+25 / +5 bp per point above 150 % of
+  GDP) is now never below the central one; before, a panic cost less than the central case
+  up to about 154 % of GDP and could postpone or remove a crisis.
+- Sensitive to the refinancing pace if markets do not credit « Chili financé »: total debt
+  peaks at 214 % of GDP with 17 years, 244 % with 8.5, forced restructuring in 2073 with 5.
+- Intro: the 2050 debt is described as caused by pensions, interest included, and the 2050
+  financing need shows its interest share.
 - Intro texts: outdated dates for Équinoxe, no reform and Capi pur corrected.
 
 ## [Unreleased] — 10 % pension allowance counted once (24 Dec 2026)

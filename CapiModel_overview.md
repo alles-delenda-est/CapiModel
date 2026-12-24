@@ -61,7 +61,7 @@ The model boundary is the **pension-system cash balance**: it covers pension exp
   2. *IR-deduction abolition* — 5 Md€/yr at t = 0, counted once, as tax revenue; grows with the retiree index and pension indexation (all retirees including capi).
   3. *CSG/CRDS restoration* — 5 Md€/yr at t = 0, grows with retiree index (all retirees including capi).
 - **Retirement age** — two modes: `fixed` (default: 64) or `indexed` (rises by half the gain in life expectancy at 65, mirroring Swedish NDC). Hard floor 60, ceiling 70.
-- **Residual deficits** are covered by sovereign borrowing at the endogenous rate `r_d(t)`, with a linear premium on combined debt/GDP (central: +3 bp per point above the 2027 starting ratio of 119 %, +1 bp with a credible reform; stress: +25 / +5 bp above 150 %), capped at 15 %. The existing debt pays the same premium gradually, as it is refinanced (1/8.5 a year, eq 35b). This function is a **reduced-form heuristic** for fiscal-stress pricing, not a sovereign-debt model. Sovereign crises are nonlinear; the smooth cap is a conservative bound.
+- **Residual deficits** are covered by sovereign borrowing at the endogenous rate `r_d(t)`, with a linear premium on combined debt/GDP (central: +3 bp per point above the 2027 starting ratio of 119 %, +1 bp with a credible reform; stress: +25 / +5 bp above 150 %, never less than central), capped at 15 %. The existing debt pays the same premium gradually, as it is refinanced (1/8.5 a year, eq 35b). This function is a **reduced-form heuristic** for fiscal-stress pricing, not a sovereign-debt model. Sovereign crises are nonlinear; the smooth cap is a conservative bound.
 
 ---
 
@@ -241,26 +241,24 @@ The disposition labels refer to cash-flow and debt-stock solvency only, not the 
 
 ### Sensitivity of the three headline presets
 
-The same engine, changing one assumption at a time. "No credit" sets `premiumRegime: 'noCredit'`, so markets never credit the reform (+3 bp per point). "Stress" sets `premiumCalibration: 'stress'` (25 / 5 bp per point above 150 %). "Productivité basse" sets `w_r` = 0.4 %, the COR low variant.
+The same engine, changing one assumption at a time. "No credit" sets `premiumRegime: 'noCredit'`, so markets never credit the reform (+3 bp per point). "Stress" sets `premiumCalibration: 'stress'` (25 / 5 bp per point above 150 %, never less than central). "Productivité basse" sets `w_r` = 0.4 %, the COR low variant.
 
 | Preset | Assumption | Peak D_t (yr) | Peak debt/GDP | Debt-free | Max rate | Min spread |
 |---|---|---|---|---|---|---|
 | `v1_default` | Central (default) | 30 398 (2096) | 295 % | never | 5.76 % | +0.74 % |
 | `v1_default` | No credit | 4 429 698 (2096) | ≫ 1 000 % | never | 15.00 % | −8.50 % |
-| `v1_default` | Stress | 5 720 254 (2096) | ≫ 1 000 % | never | 15.00 % | −8.50 % |
+| `v1_default` | Stress | 6 344 162 (2096) | ≫ 1 000 % | never | 15.00 % | −8.50 % |
 | `v1_default` | Productivité basse | 278 635 (2096) | ≫ 1 000 % | never | 15.00 % | −8.50 % |
 | `v1_finance` | Central (default) | 4 594 (2072) | 166 % | 2077 | 4.47 % | +2.03 % |
 | `v1_finance` | No credit | 13 157 (2077) | 241 % | 2096 | 7.67 % | −1.17 % |
-| `v1_finance` | Stress | 3 167 (2070) | 154 % | 2075 | 4.19 % | +2.31 % |
+| `v1_finance` | Stress | 4 855 (2072) | 168 % | 2078 | 4.91 % | +1.59 % |
 | `v1_finance` | Productivité basse | 9 985 (2078) | 219 % | 2092 | 7.01 % | −0.51 % |
 | `v1_optimiste` | Central (default) | 7 697 (2062) | 198 % | never | 4.79 % | +2.21 % |
 | `v1_optimiste` | No credit | 1 647 485 (2096) | ≫ 1 000 % | never | 15.00 % | −8.00 % |
-| `v1_optimiste` | Stress | 850 242 (2096) | ≫ 1 000 % | never | 15.00 % | −8.00 % |
+| `v1_optimiste` | Stress | 1 300 269 (2096) | ≫ 1 000 % | never | 15.00 % | −8.00 % |
 | `v1_optimiste` | Productivité basse | 23 224 (2094) | 274 % | never | 5.55 % | +1.45 % |
 
-`v1_finance` looks slightly better under Stress than Central: it peaks at 154 % of GDP, only just above the stress threshold (150 %), so it pays a small premium there (max rate 4.19 %), whereas the central slope starts at 119 %.
-
-Reading: `v1_finance` stays under the 250 % trigger in every variant, with debt cleared between 2075 and 2096, but only narrowly if markets do not credit the reform (241 %). `v1_default` crosses the trigger in every variant; `v1_optimiste` stays under it only in the central case.
+Reading: `v1_finance` stays under the 250 % trigger in every variant, with debt cleared between 2077 and 2096, but only narrowly if markets do not credit the reform (241 %). `v1_default` crosses the trigger in every variant; `v1_optimiste` stays under it only in the central case.
 
 ---
 

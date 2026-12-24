@@ -64,7 +64,9 @@ export const DEMOGRAPHIC_PROFILES = {
 // +25 bp per point (not credible) or +5 bp per point (credible reform). 25 bp is
 // about eight times the literature's slope per point of debt (it is close to
 // Laubach's 2009 estimate per point of DEFICIT): a stress scenario, not an estimate.
-// With the 15 % cap it is reached near 194 % of GDP.
+// With the 15 % cap it is reached near 194 % of GDP. Since 24 Dec 2026 the stress premium
+// is never below the central one (rpFloor*): without that floor, a "panic" cost less than
+// the central case up to about 154 % of GDP.
 export const PREMIUM_CALIBRATIONS = Object.freeze({
   central: Object.freeze({
     rpThreshold1: 119, rpSlope1: 0.0003, rpThreshold2: 1e9, rpSlope2: 0.0003,
@@ -73,6 +75,7 @@ export const PREMIUM_CALIBRATIONS = Object.freeze({
   stress: Object.freeze({
     rpThreshold1: 150, rpSlope1: 0.0025, rpThreshold2: 1e9, rpSlope2: 0.0025,
     rpThreshold3: 1e9, rpSlope3: 0.0025, rpSlopeReform: 0.0005,
+    rpFloorThreshold: 119, rpFloorSlope: 0.0003, rpFloorSlopeReform: 0.0001,
   }),
 });
 const PREMIUM_REGIMES = new Set(['auto', 'noCredit', 'credit']);
@@ -456,6 +459,10 @@ export function computeRD(debtRatioPct, cfg) {
             + (rpThreshold3 - rpThreshold2) * rpSlope2
             + (debtRatioPct - rpThreshold3) * rpSlope3;
   }
+  // Stress calibration only: at least the central premium.
+  if (cfg.rpFloorSlope) {
+    premium = Math.max(premium, (debtRatioPct - cfg.rpFloorThreshold) * cfg.rpFloorSlope);
+  }
   return Math.min(r_d_base + premium + extraSpread, r_d_cap);
 }
 
@@ -732,7 +739,7 @@ export function runSimulation(config = {}) {
   if (regime === 'noCredit') return runSimulationCore({ ...userConfig, _reformCredited: false });
   if (regime === 'credit') return runSimulationCore({ ...userConfig, _reformCredited: true });
   const base = { ...DEFAULT_CONFIG, ...userConfig };
-  const policyOnly = { _reformCredited: false, rpSlope1: 0, rpSlope2: 0, rpSlope3: 0 };
+  const policyOnly = { _reformCredited: false, rpSlope1: 0, rpSlope2: 0, rpSlope3: 0, rpFloorSlope: 0 };
   const withReform = runSimulationCore({ ...userConfig, ...policyOnly });
   const noReform = runSimulationCore({ ...buildNoReformParams(base), ...policyOnly });
   const materiality = base.reformMaterialityPp ?? 10;
@@ -843,6 +850,7 @@ function runSimulationCore(userConfig = {}) {
     rpSlope1: Math.min(cfg.rpSlopeReform, cfg.rpSlope1),
     rpSlope2: Math.min(cfg.rpSlopeReform, cfg.rpSlope2),
     rpSlope3: Math.min(cfg.rpSlopeReform, cfg.rpSlope3),
+    rpFloorSlope: Math.min(cfg.rpFloorSlopeReform ?? 0, cfg.rpFloorSlope ?? 0),
   };
   let prevDebtRatio = null, prevD = 0, prevK = 0;
   // Average risk premium carried by the existing debt (eq 35b), persisted across years.
