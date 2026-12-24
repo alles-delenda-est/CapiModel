@@ -104,7 +104,7 @@ Sources: [INSEE wage statistics Q2 2025](https://www.insee.fr/en/statistiques/86
 
 ### 6. Pension Reduction — Equinoxe Progressive Proposal
 
-**Revised model adopts** the Equinoxe progressive taper instead of the original step function:
+**Revised model adopts** the Equinoxe graduated scale instead of the original step function:
 
 | Pension bracket | Reduction | Savings (Md€/yr) |
 |---|---|---|
@@ -125,7 +125,7 @@ Savings are the model's own calculation at t = 0 (`computeS0Brackets(18.0)` in `
 Combined with elimination of the 10% tax abatement on pension income (A₀ = 7.0 Md€, already in the model), total fiscal recovery = **~24.7 Md€/year**.
 
 **Assessment**: This progressive design is a significant improvement over the original step function:
-- **Graduated, but not free of notches** — several steps replace the single cliff-edge at 1.5×SMIC, which was vulnerable to constitutional challenge under the principe d'égalité. Because each rate applies to the whole pension, steps remain: crossing 3,000€ raises the monthly cut from about 123€ to 300€, and crossing 4,000€ from 400€ to 800€. Marginal rates on each tranche would remove them, but would save less.
+- **Graduated, but not free of notches** — several steps replace the single cliff-edge at 1.5×SMIC, which was vulnerable to constitutional challenge under the principe d'égalité. Because each rate applies to the whole pension, steps remain: crossing 3,000€ raises the monthly cut from about 123€ to 300€, and crossing 4,000€ from 400€ to 800€. Applying the same rates only to the part of the pension within each tranche would remove them, but would save far less: about 5 Md€ instead of 17.7.
 - **Higher total savings** — ~17.7 Md€ vs the original 13–16 Md€, because the progressive structure reaches higher cut rates (20%) at the top while protecting lower pensions.
 - **More defensible incidence** — the burden falls disproportionately on the top decile (>3,000€/month), which is both economically efficient and distributionally progressive.
 
@@ -224,7 +224,7 @@ However, its parameter calibration is systematically optimistic relative to empi
 3. **Apply a volume-dependent price discount to HLM proceeds** — perhaps 10–15% below the no-supply-shock counterfactual, with IDF/province differentiation
 4. **Calibrate wage growth to 0.7–1.0%** — consistent with recent French data; show 1.5% as optimistic scenario
 5. **Present the capitalisation return at 3.0–3.5% as the base case** — with 4.5% as an optimistic scenario
-6. **Refine Equinoxe bracket mechanics** — consider marginal rates (on each tranche) to remove the notches; specify gross vs net pension basis
+6. **Refine Equinoxe bracket mechanics** — consider marginal rates (on each tranche) to remove the notches, with higher rates or lower thresholds if the savings are to be kept; specify gross vs net pension basis
 
 These changes would produce more modest but more defensible projections, which paradoxically would strengthen the model's policy argument by making it harder to dismiss.
 
