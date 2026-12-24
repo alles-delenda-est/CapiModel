@@ -5,6 +5,21 @@ All notable changes to CapiModel are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to semantic versioning where appropriate.
 
+## [Unreleased] — 10 % pension allowance counted once (24 Dec 2026)
+
+Ending the 10 % income-tax allowance on pensions was counted twice in the Équinoxe
+package: as a 5 Md€ cut in pensions (`S0_irDeduction`) and as 7 Md€ of revenue (`A0`).
+It is now counted once, as 5 Md€ of tax revenue that follows the number of retirees and
+pension indexation. `A0` is removed. Official cost of the allowance: 4.8 Md€ in 2024,
+5.3 Md€ forecast for 2025 (PLF 2026, Voies et moyens II, item 120401).
+
+- « Transition financée »: peak 2 496 → 3 429 Md€, debt-free 2074 → 2075.
+- `equinoxeAndLabour`: debt-free 2086 → **never** (2 138 Md€ left in 2096).
+- « Chili financé »: peak 2 507 → 3 474 Md€, debt-free 2074 → 2075, total debt 157 % of
+  GDP (was 148 %). No scenario of the intro ladder changes collapse status.
+- Not modelled: the 1 000 € cap on the allowance in the 2027 budget, which would shrink
+  the remaining gain.
+
 ## [Unreleased] — Cross-repo calibration alignment and reform-dependent sovereign premium (4 Dec 2026)
 
 Aligns the macro-financial base with budget_fr_sim_test and policyengine-fr

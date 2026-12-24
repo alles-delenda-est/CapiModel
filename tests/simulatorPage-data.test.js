@@ -161,9 +161,9 @@ describe('SimulatorPage — Rung 4 vs Rung 5: funded Chilean transition vs unfin
   const rowsFinanced = runsByIdx[3]; // rung 4 — Chili financé (funded: tauK + fiscal)
   const rowsCapiPur  = runsByIdx[4]; // rung 5 — Capi pur (unfinanced extreme)
 
-  it('rung 4 (Chili financé) peak D_t stays below 3 000 Md€ (single-pocket conservation + CPI-indexed transfers: ≈ 2 507 Md€ in 2068)', () => {
+  it('rung 4 (Chili financé) peak D_t stays below 4 000 Md€ (single-pocket conservation + CPI-indexed transfers: ≈ 3 474 Md€ in 2071)', () => {
     const peakFinanced = Math.max(...rowsFinanced.map(r => r.D_t));
-    expect(peakFinanced).toBeLessThan(3_000);
+    expect(peakFinanced).toBeLessThan(4_000);
   });
 
   it('rung 5 (Capi pur) peak D_t is substantially higher than rung 4 (unfunded > funded)', () => {

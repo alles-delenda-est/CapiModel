@@ -218,7 +218,7 @@ export default function HypothesesPage() {
             <tr><td>equinoxePhasing</td><td><code>{d.equinoxePhasing}</code></td><td><Kind k="M" /></td>
               <td>Phasage temporel&nbsp;: <code>immediate</code>, <code>phased-5y</code>, <code>phased-10y</code>, <code>partial-50</code>, <code>partial-75</code>. Caché en mode expert.</td></tr>
             <tr><td>S0_irDeduction</td><td>{d.S0_irDeduction} Md€</td><td><Kind k="S" /></td>
-              <td>Suppression abattement IR 10% (Contre-Budget 2026). Côté prestation (legacy uniquement).</td></tr>
+              <td>Suppression de l’abattement IR de 10&nbsp;% sur les pensions. Côté recette (tous retraités), eq 37. Coût de l’abattement&nbsp;: 4,8 Md€ en 2024, 5,3 Md€ prévus pour 2025 (annexe Voies et moyens, tome II, PLF 2026, dépense 120401). Le plafond de 1 000 € par foyer voté dans le budget 2027 réduirait le gain restant&nbsp;; il n’est pas pris en compte.</td></tr>
             <tr><td>S0_csg</td><td>{d.S0_csg} Md€</td><td><Kind k="S" /></td>
               <td>Restauration CSG/CRDS à taux plein (Contre-Budget 2026). Côté recette (tous retraités), eq 22.</td></tr>
           </tbody>
@@ -342,8 +342,6 @@ export default function HypothesesPage() {
           <tbody>
             <tr><td>F₀ (fonds initial)</td><td>{d.F0} Md€</td><td><Kind k="C" /></td>
               <td>CDC (~170–220) + FRR (~20) + Agirc-Arrco (~85,6). L’allocation CDC exacte n’est pas indépendamment vérifiable ; voir le registre des constantes.</td></tr>
-            <tr><td>A₀ (récup. abattements)</td><td>{d.A0} Md€/an</td><td><Kind k="C" /></td>
-              <td>Année 0.</td></tr>
             <tr><td>demoProfile</td><td><code>{d.demoProfile}</code></td><td><Kind k="M" /></td>
               <td>Un de&nbsp;: <code>cor_central</code>, <code>realistic</code>, <code>reformed</code>.</td></tr>
             <tr><td>N (horizon)</td><td>{d.N} ans</td><td><Kind k="M" /></td>

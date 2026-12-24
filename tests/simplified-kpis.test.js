@@ -27,15 +27,15 @@ describe('extractSimplifiedKPIs', () => {
       expect(k.collapseYear, id).toBeNull();
     }
   });
-  it('chili_finance clears D_t by 2074 and reports NO collapse: CPI-indexed transfers keep total debt below the 150 % GE threshold (peak ≈ 147.8 % in 2067)', () => {
+  it('chili_finance clears its debt and reports NO collapse: total debt passes the 150 % GE threshold (peak ≈ 156.7 % in 2068) but stays far from the 250 % trigger', () => {
     // Under unindexed transfers (pre-#70) total debt peaked at 158.4 %, the 4 %/yr
     // GE acceleration compounded past 250 % and the overlay fired in 2072.
     const rows = runReform('chili_finance');
     const last = rows[rows.length - 1];
     expect(last.D_t).toBe(0);
     const maxRatio = Math.max(...rows.map(r => r.debtRatio_t));
-    expect(maxRatio).toBeCloseTo(147.8, 1);
-    expect(maxRatio).toBeLessThan(150);
+    expect(maxRatio).toBeCloseTo(156.7, 1);
+    expect(maxRatio).toBeLessThan(200);
     const k = extractSimplifiedKPIs(rows, { R0, baselinePerRetiree2027: baseline() });
     expect(k.collapseYear).toBeNull();
   });

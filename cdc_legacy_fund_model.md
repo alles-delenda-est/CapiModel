@@ -197,6 +197,8 @@ $$A_t = A_0 \cdot \Omega_t \tag{18}$$
 
 This represents the annual recovery from abolishing the 10% flat-rate tax abatement on pension income, growing with the wage bill.
 
+*Superseded, 24 December 2026: the engine no longer has $A_0$. The same measure was also counted as `S0_irDeduction` (5 Md€); it is now counted once, as revenue that follows the number of retirees and pension indexation.*
+
 ### 4.9 Fund Investment Return
 
 Applied at the Fisher-adjusted nominal rate to the current fund balance:

@@ -54,7 +54,8 @@ function runWithCutoff(params, cutoffAge) {
   const {
     N, pi, w_r, r_c, r_d_base, extraSpread,
     W0, phiF, F0, E0, U0, P0, Pbook, rho, g_h,
-    hlmDiscount, delta, A0, useEquinoxe,
+    hlmDiscount, delta, useEquinoxe,
+    A0 = 7.0,                           // retired 24 Dec 2026 (engine counts S0_irDeduction once)
     alpha, lambda, Tlambda,
     existingDebt, baseGDP,
     tau_s: tauS, tau_e: tauE,           // renamed tauS/tauE -> tau_s/tau_e
