@@ -349,7 +349,7 @@ function KpisTab({ k, collapse }) {
       cls: k.netPositionReal > 0 ? 'is-ok' : 'is-bad',
       sub: 'Pot capi − dette (réels, € 2027)',
     },
-    { label: 'Économies Équinoxe (t=0)', value: fmt(k.S0, 0), unit: 'Md€/an', sub: 'Effet annuel à régime' },
+    { label: 'Effet budgétaire Équinoxe (t=0)', value: fmt(k.S0, 0), unit: 'Md€/an', sub: 'Économies + recettes, à régime' },
     { label: 'PV dépenses legacy', value: fmt(k.pvLegacyTotal, 0), unit: 'Md€', sub: 'Valeur actualisée 70 ans' },
     { label: 'PV retraites capi', value: fmt(k.pvCapiPayoutTotal, 0), unit: 'Md€', sub: 'Valeur actualisée 70 ans' },
   ]

@@ -117,7 +117,7 @@ export default function SimplifiedView({ navigateTo }) {
               <div className={`sv-kpi-value ${kpis.pensionDelta2070 >= 0 ? 'sv-ok' : 'sv-bad'}`}>
                 {fmtEurMo(kpis.pensionDelta2070)}
               </div>
-              <div className="sv-kpi-year">écart de pouvoir d’achat vs aujourd’hui</div>
+              <div className="sv-kpi-year">écart de pouvoir d’achat vs aujourd’hui, avant impôt et CSG</div>
             </div>
             <div className="sv-kpi-card">
               <h3>Année de collapse</h3>

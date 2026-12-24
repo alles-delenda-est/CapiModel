@@ -3,6 +3,7 @@ import { runSimulation } from '../src/simulation-engine.js';
 import { SIMPLE_BASE } from '../src/reforms.js';
 import { derivePerRetireePension } from '../src/pension.js';
 import { extractSimplifiedKPIs } from '../src/simplified-kpis.js';
+import { applyGreekCollapseOverlay } from '../src/pages/IntroLadderRungs.js';
 
 const R0 = 18.0;
 const runReform = id => runSimulation(SIMPLE_BASE(id, 'neutre'));
@@ -27,7 +28,7 @@ describe('extractSimplifiedKPIs', () => {
       expect(k.collapseYear, id).toBeNull();
     }
   });
-  it('chili_finance clears its debt and reports NO collapse: total debt passes the 150 % GE threshold (peak ≈ 156.7 % in 2068) but stays far from the 250 % trigger', () => {
+  it('chili_finance clears its debt and reports NO collapse, with a thin margin: raw debt peaks at ≈ 156.7 % of GDP, ≈ 238.8 % once the overlay adds 4 %/yr above 150 % (trigger: 250 %)', () => {
     // Under unindexed transfers (pre-#70) total debt peaked at 158.4 %, the 4 %/yr
     // GE acceleration compounded past 250 % and the overlay fired in 2072.
     const rows = runReform('chili_finance');
@@ -35,7 +36,15 @@ describe('extractSimplifiedKPIs', () => {
     expect(last.D_t).toBe(0);
     const maxRatio = Math.max(...rows.map(r => r.debtRatio_t));
     expect(maxRatio).toBeCloseTo(156.7, 1);
-    expect(maxRatio).toBeLessThan(200);
+    const adjusted = rows.map(r => ({
+      debt: r.D_t, debtRatio: r.debtRatio_t, rDeff: r.r_d_t, pension: 0, solde: 0,
+    }));
+    applyGreekCollapseOverlay(adjusted, {
+      debt: 'debt', debtRatio: 'debtRatio', rDeff: 'rDeff', pension: 'pension', solde: 'solde',
+    });
+    const maxAdjusted = Math.max(...adjusted.map(r => r.debtRatio));
+    expect(maxAdjusted).toBeCloseTo(238.8, 0);
+    expect(maxAdjusted).toBeLessThan(250);
     const k = extractSimplifiedKPIs(rows, { R0, baselinePerRetiree2027: baseline() });
     expect(k.collapseYear).toBeNull();
   });

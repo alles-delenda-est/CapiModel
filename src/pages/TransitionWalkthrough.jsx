@@ -219,7 +219,7 @@ export default function TransitionWalkthrough({ navigateTo }) {
       changeHeadline: 'Réduction progressive des retraites élevées + restauration CSG/CRDS',
       narrative: 'Le rééquilibrage Équinoxe consiste en trois composantes : (1) des baisses progressives sur les retraites au-dessus de 1 800 €/mois (plafonné à 20% au-delà de 4 000 €) — ~17,7 Md€/an d’économies ; (2) abolition de l’abattement IR de 10% — ~5 Md€/an de recette fiscale ; (3) restauration de la CSG/CRDS taux plein sur tous les retraités — ~5 Md€/an de recette fiscale. Total t=0 : ~17,7 Md€/an d’économies côté prestation + ~10 Md€/an de recette côté impôt.',
       chart1Subtitle: 'Réformer le modèle actuel : retarder (de peu) l’échéance',
-      chartExplain1: 'La zone des retraites (rouge) diminue par rapport au statu quo (grisée) grâce au rééquilibrage Équinoxe. Le financement (bleu) augmente légèrement avec les recettes additionnelles de CSG/CRDS.',
+      chartExplain1: 'La zone des retraites (rouge) diminue par rapport au statu quo (grisée) grâce au rééquilibrage Équinoxe. Le financement (bleu) augmente légèrement avec les recettes additionnelles de CSG/CRDS et d’impôt sur le revenu.',
       chartExplain2: 'Néanmoins, la facture reste hors de nos moyens. Ce graphique aussi s’arrête dès que la dette atteint 500% du PIB.',
       debtLabel: 'Trajectoire dette avec Équinoxe',
     },

@@ -7,7 +7,7 @@
 //   Rung 1 (Actuel)         — no reform → D_t spirals, no ABM
 //   Rung 2 (Équinoxe)       — partial rebalancing → D_t contained but not zero
 //   Rung 3 (Suède)          — ABM self-balances PAYG → D_t = 0 throughout
-//   Rung 4 (Chili financé)  — funded Chilean transition → D_t peak < 1 500 Md€
+//   Rung 4 (Chili financé)  — funded Chilean transition → D_t peak < 4 000 Md€
 //   Rung 5 (Capi pur)       — immediate full capitalisation, no financing → D_t spirals
 //
 // NOTE: the unfunded "Mode Chilien" rung (formerly rung 4) was removed from the
