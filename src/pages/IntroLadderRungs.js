@@ -14,10 +14,8 @@ import { DEFAULT_CONFIG } from '../simulation-engine.js'
 // > 300 % of GDP without restructuring. We trigger EARLIER, at 250 %: EU fiscal
 // rules (the Stability & Growth Pact) make a 300 % threshold unrealistically high
 // for a member state, so a restructuring would bite well before R&R's historical
-// ceiling. The GE-penalty phase in from 150 % models the refinancing-risk snowball.
-export const GREEK_GE_THRESHOLD_PCT_GDP    = 150
+// ceiling. The cost of dearer debt before that point is in the engine (eqs 34-35b).
 export const GREEK_COLLAPSE_TRIGGER_PCT    = 250
-export const GREEK_GE_ACCEL_PER_YEAR       = 0.04
 // 50 bp below the engine's market-exclusion ceiling r_d_cap (0.15 since 4 Dec 2026;
 // was 0.195 under the old 0.20 cap).
 export const GREEK_R_D_RESTRUCTURE_TRIGGER = DEFAULT_CONFIG.r_d_cap - 0.005
@@ -31,30 +29,16 @@ export const GREEK_R_D_RESTRUCTURE_TRIGGER = DEFAULT_CONFIG.r_d_cap - 0.005
 // Each value names the property on each series element holding that
 // quantity. `debtRatio` must be a percentage (e.g., 240 for 240 % GDP).
 //
-// The overlay does TWO things:
-//   1. Above GE threshold (150 % GDP): adds a 4 %/yr compound multiplier
-//      to debt fields each subsequent year — models the spiral that the
-//      engine's endogenous rate only partially captures.
-//   2. Above collapse trigger (250 % GDP) or r_d ≥ r_d_cap − 50 bp (14.5 %): caps debt at
-//      that level (forced restructuring), phases in a 30 % real pension
-//      cut (10 %/yr over 3 years), and forces the solde toward ~0 (austerity
-//      equilibrium).
+// Above the collapse trigger (250 % GDP) or r_d ≥ r_d_cap − 50 bp (14.5 %) it caps debt
+// at that level (forced restructuring), phases in a 30 % real pension cut (10 %/yr over
+// 3 years), and forces the solde toward ~0 (austerity equilibrium). Below it, the series
+// is untouched. Until 24 Dec 2026 it also added 4 %/yr to debt above 150 % of GDP: that
+// counted the risk premium twice and hit credible reforms too. The engine now charges the
+// premium on refinanced existing debt instead (refinancingCost_t).
 export function applyGreekCollapseOverlay(series, fieldMap) {
   const { debt, debtRatio, rDeff, pension, solde } = fieldMap
 
-  // Step 1: GE acceleration above the threshold.
-  let accel = 1
-  for (let i = 0; i < series.length; i++) {
-    if (series[i][debtRatio] > GREEK_GE_THRESHOLD_PCT_GDP) {
-      accel *= 1 + GREEK_GE_ACCEL_PER_YEAR
-    }
-    if (accel !== 1) {
-      series[i][debt]      = series[i][debt]      * accel
-      series[i][debtRatio] = series[i][debtRatio] * accel
-    }
-  }
-
-  // Step 2: restructuring once trigger crossed.
+  // Restructuring once the trigger is crossed.
   const collapseIdx = series.findIndex(
     s => s[debtRatio] > GREEK_COLLAPSE_TRIGGER_PCT
       || (rDeff && s[rDeff] >= GREEK_R_D_RESTRUCTURE_TRIGGER),
@@ -115,7 +99,7 @@ export const LADDER_RUNGS = [
     label: 'Rééquilibrage Équinoxe',
     short: 'Équinoxe',
     headline: 'On rééquilibre : moins de pression sur le budget général',
-    summary: "Le rééquilibrage proposé par Équinoxe réduit progressivement les retraites élevées, supprime l'abattement de 10 %, et restaure la CSG/CRDS à taux plein, sans toucher aux petites retraites. Cela réduit le trou annuel et repousse nettement l'échéance — mais ne l'annule pas : les retraites restent structurellement dépendantes des transferts du budget général et de la démographie, et la dette (héritée + nouvelle) continue de s'accumuler jusqu'au mur : dans le modèle, la restructuration forcée intervient vers 2090, contre ~2064 sans réforme. Plus d'un quart de siècle gagné — précieux — mais pas un retour à l'équilibre.",
+    summary: "Le rééquilibrage proposé par Équinoxe réduit progressivement les retraites élevées, supprime l'abattement de 10 %, et restaure la CSG/CRDS à taux plein, sans toucher aux petites retraites. Cela réduit nettement le trou annuel : dans les conditions neutres du modèle, la restructuration forcée, qui survient vers 2077 sans réforme, n'a plus lieu avant la fin de l'horizon (2096). Mais l'équilibre reste fragile : les retraites dépendent toujours des transferts du budget général et de la démographie, et si les salaires réels progressent moins vite (+0,4 %/an), la restructuration revient vers 2080.",
     closestPreset: 'equinoxeOnly',
     color: '#e9c53d',
     greekCollapse: REFORMS.equinoxe.greekCollapse,
@@ -147,9 +131,9 @@ export const LADDER_RUNGS = [
     short: 'Chili financé',
     headline: 'Chili financé : la dette de transition est visible et remboursée par le fonds',
     summary: [
-      "La bascule « à la chilienne » : les actifs de moins de 50 ans passent en capitalisation, leurs droits déjà acquis dans l'ancien système sont reconnus explicitement (obligations de reconnaissance), et leurs cotisations alimentent désormais leur propre fonds. Le déficit de transition qui en résulte est affiché honnêtement comme dette publique (pic ~3 470 Md€ vers 2071, soit ~37 % du PIB de l'époque). Les transferts du budget général déjà existants (CSG, FSV, TVA ≈ 40 Md€/an) continuent de couvrir une partie du solde. La dette restante est remboursée par un prélèvement de 2,5 %/an sur le fonds capitalisé",
+      "La bascule « à la chilienne » : les actifs de moins de 50 ans passent en capitalisation, leurs droits déjà acquis dans l'ancien système sont reconnus explicitement (obligations de reconnaissance), et leurs cotisations alimentent désormais leur propre fonds. Le déficit de transition qui en résulte est affiché honnêtement comme dette publique (pic ~4 740 Md€ vers 2072, soit ~49 % du PIB de l'époque). Les transferts du budget général déjà existants (CSG, FSV, TVA ≈ 40 Md€/an) continuent de couvrir une partie du solde. La dette restante est remboursée par un prélèvement de 2,5 %/an sur le fonds capitalisé",
       { fn: 'fn_tauk' },
-      ", prélevé sur la croissance du fonds de capitalisation ainsi créé et jamais sur la santé, l'éducation, et la justice, au-delà du plancher de solvabilité — les retraites ne sont jamais amputées. La dette est soldée vers 2075 et le fonds reste autonome jusqu'à la fin de l'horizon.",
+      ", prélevé sur la croissance du fonds de capitalisation ainsi créé et jamais sur la santé, l'éducation, et la justice, au-delà du plancher de solvabilité — les retraites ne sont jamais amputées. La dette est soldée vers 2077 et le fonds reste autonome jusqu'à la fin de l'horizon. Ce résultat suppose que les marchés jugent la réforme crédible : sinon, la dette publique totale monte à ~244 % du PIB, au bord de la restructuration forcée (250 %), et la dette de transition n'est pas remboursée avant 2096.",
     ],
     closestPreset: 'v1_default + chileMode + fiscalTransferMode:full',
     color: '#b8c1d1',
@@ -162,7 +146,7 @@ export const LADDER_RUNGS = [
     label: 'Capitalisation pure',
     short: 'Capi pur',
     headline: 'Capitalisation pure : bascule totale, dette explicite, pari sur le rendement',
-    summary: "La version la plus radicale : tous les actifs (moins de 65 ans) basculent immédiatement en capitalisation. Leurs droits acquis sont convertis en obligations de reconnaissance — une dette explicite et lisible. Leurs cotisations vont intégralement dans le fonds dès le premier jour. L'État ne transfère rien, le fonds n'est pas prélevé. La dette de transition grandit librement pendant des décennies puis se rembourse organiquement lorsque les sorties du fonds dépassent les dépenses résiduelles PAYG. Le pari central : le rendement réel du fonds doit dépasser le taux d'intérêt de la dette sur 50+ ans. Si ce n'est pas le cas, la dette spirale sans issue — et sous les hypothèses démographiques, de marché du travail et budgétaires actuelles du modèle, c'est précisément ce qui se produit : sans financement dédié, la dette de cette bascule totale file au mur et la restructuration forcée intervient dès ~2052 dans le modèle — plus tôt encore que le statu quo. Le pari n'est tenable que financé (étape 4).",
+    summary: "La version la plus radicale : tous les actifs (moins de 65 ans) basculent immédiatement en capitalisation. Leurs droits acquis sont convertis en obligations de reconnaissance — une dette explicite et lisible. Leurs cotisations vont intégralement dans le fonds dès le premier jour. L'État ne transfère rien, le fonds n'est pas prélevé. La dette de transition grandit librement pendant des décennies puis se rembourse organiquement lorsque les sorties du fonds dépassent les dépenses résiduelles PAYG. Le pari central : le rendement réel du fonds doit dépasser le taux d'intérêt de la dette sur 50+ ans. Si ce n'est pas le cas, la dette spirale sans issue — et sous les hypothèses démographiques, de marché du travail et budgétaires actuelles du modèle, c'est précisément ce qui se produit : sans financement dédié, la dette de cette bascule totale file au mur et la restructuration forcée intervient dès ~2051 dans le modèle — plus tôt encore que le statu quo. Le pari n'est tenable que financé (étape 4).",
     closestPreset: 'pureCapi',
     color: '#22d3ee',
     greekCollapse: REFORMS.capi_pur.greekCollapse,
@@ -225,9 +209,9 @@ export const MECHANISMS = {
     tagline: 'Comment ça marche, concrètement, pour vous',
     points: [
       { k: 'Le véhicule', v: "Identique au Mode Chilien pour vous : un compte de capitalisation individuel, cotisations intégralement investies à votre nom, droits acquis convertis en obligations de reconnaissance indexées sur l'inflation." },
-      { k: 'Ce qui change', v: "La différence est au niveau de l'État, pas du vôtre. La dette de transition est affichée honnêtement comme dette publique (pic ~3 470 Md€ vers 2071) plutôt que cachée." },
+      { k: 'Ce qui change', v: "La différence est au niveau de l'État, pas du vôtre. La dette de transition est affichée honnêtement comme dette publique (pic ~4 740 Md€ vers 2072) plutôt que cachée." },
       { k: 'Comment la dette est remboursée', v: "Par un prélèvement de 2,5 %/an sur le fonds capitalisé, pris sur la croissance du fonds de capitalisation ainsi créé et jamais sur la santé, l'éducation, et la justice, au-delà du plancher de solvabilité. Concrètement : on ne ponctionne que le surplus de performance, jamais le capital nécessaire à votre pension." },
-      { k: 'Votre pension', v: "Elle n'est jamais amputée. La dette est soldée vers 2075 et le fonds reste autonome ensuite, jusqu'à la fin de l'horizon." },
+      { k: 'Votre pension', v: "Elle n'est jamais amputée. La dette est soldée vers 2077 et le fonds reste autonome ensuite, jusqu'à la fin de l'horizon." },
     ],
   },
   capi_pur: {

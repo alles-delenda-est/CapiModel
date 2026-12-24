@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react'
 import { runSimulation } from '../simulation-engine.js'
 import { REFORMS, SIMPLE_REFORM_IDS, SIMPLE_BASE } from '../reforms.js'
 import { derivePerRetireePension } from '../pension.js'
-import { extractSimplifiedKPIs } from '../simplified-kpis.js'
+import { extractSimplifiedKPIs, findCollapseYear } from '../simplified-kpis.js'
 import { solveEquilibreEmployment } from '../equilibre-solver.js'
 import IndividualPerspectivePanel from '../components/IndividualPerspectivePanel.jsx'
 import SimplifiedChart from './SimplifiedChart.jsx'
@@ -56,6 +56,11 @@ export default function SimplifiedView({ navigateTo }) {
   const kpis = useMemo(
     () => extractSimplifiedKPIs(results, { R0, baselinePerRetiree2027: baseline }),
     [results, baseline]
+  )
+  // Same scenario if markets panic (steep premium above 150 % of GDP).
+  const panicYear = useMemo(
+    () => findCollapseYear(runSimulation({ ...runConfig, premiumCalibration: 'stress' })),
+    [runConfig]
   )
 
   const values = {
@@ -126,6 +131,8 @@ export default function SimplifiedView({ navigateTo }) {
               </div>
               <div className="sv-kpi-year">
                 {kpis.collapseYear ? 'restructuration forcée (dette > 250 % PIB)' : 'aucune restructuration'}
+                {panicYear && panicYear !== kpis.collapseYear
+                  ? `${kpis.collapseYear ? '\u00a0;' : ', mais'} en ${panicYear} si les marchés paniquent` : ''}
               </div>
             </div>
             <div className="sv-kpi-card">

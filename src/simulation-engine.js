@@ -64,7 +64,9 @@ export const DEMOGRAPHIC_PROFILES = {
 // +25 bp per point (not credible) or +5 bp per point (credible reform). 25 bp is
 // about eight times the literature's slope per point of debt (it is close to
 // Laubach's 2009 estimate per point of DEFICIT): a stress scenario, not an estimate.
-// With the 15 % cap it is reached near 194 % of GDP.
+// With the 15 % cap it is reached near 194 % of GDP. Since 24 Dec 2026 the stress premium
+// is never below the central one (rpFloor*): without that floor, a "panic" cost less than
+// the central case up to about 154 % of GDP.
 export const PREMIUM_CALIBRATIONS = Object.freeze({
   central: Object.freeze({
     rpThreshold1: 119, rpSlope1: 0.0003, rpThreshold2: 1e9, rpSlope2: 0.0003,
@@ -73,6 +75,7 @@ export const PREMIUM_CALIBRATIONS = Object.freeze({
   stress: Object.freeze({
     rpThreshold1: 150, rpSlope1: 0.0025, rpThreshold2: 1e9, rpSlope2: 0.0025,
     rpThreshold3: 1e9, rpSlope3: 0.0025, rpSlopeReform: 0.0005,
+    rpFloorThreshold: 119, rpFloorSlope: 0.0003, rpFloorSlopeReform: 0.0001,
   }),
 });
 const PREMIUM_REGIMES = new Set(['auto', 'noCredit', 'credit']);
@@ -304,6 +307,12 @@ export const DEFAULT_CONFIG = {
   creditCeilingPct: 200,
   // Market-exclusion ceiling (was 20 %); beyond it the model is not applicable.
   r_d_cap: 0.15,
+  // Refinancing of the debt France already has (Patrick, 24 Dec 2026). When a scenario
+  // raises the risk premium, the existing debt (D_ext) also pays it, gradually, as it
+  // matures: 1/existingDebtMaturityYears of it is refinanced each year. Average maturity
+  // of the State's negotiable debt: 8 years 184 days at end 2025 (Agence France Trésor,
+  // annual report 2025). Replaces a flat +4 %/yr that only the charts applied above 150 %.
+  existingDebtMaturityYears: 8.5,
   // §3.8 GE penalty
   geKneeRatio: 2.0,
   geFloorRatio: 4.0,
@@ -449,6 +458,10 @@ export function computeRD(debtRatioPct, cfg) {
     premium = (rpThreshold2 - rpThreshold1) * rpSlope1
             + (rpThreshold3 - rpThreshold2) * rpSlope2
             + (debtRatioPct - rpThreshold3) * rpSlope3;
+  }
+  // Stress calibration only: at least the central premium.
+  if (cfg.rpFloorSlope) {
+    premium = Math.max(premium, (debtRatioPct - cfg.rpFloorThreshold) * cfg.rpFloorSlope);
   }
   return Math.min(r_d_base + premium + extraSpread, r_d_cap);
 }
@@ -717,11 +730,16 @@ export function runSimulation(config = {}) {
   if (!(typeof ceiling === 'number' && Number.isFinite(ceiling) && ceiling > 0)) {
     throw new Error(`creditCeilingPct invalide : ${String(ceiling)}`);
   }
-  userConfig = { ...userConfig, creditCeilingPct: ceiling };
+  const maturity = userConfig.existingDebtMaturityYears === undefined
+    ? DEFAULT_CONFIG.existingDebtMaturityYears : userConfig.existingDebtMaturityYears;
+  if (!(typeof maturity === 'number' && maturity >= 1)) {
+    throw new Error(`existingDebtMaturityYears invalide : ${String(maturity)}`);
+  }
+  userConfig = { ...userConfig, creditCeilingPct: ceiling, existingDebtMaturityYears: maturity };
   if (regime === 'noCredit') return runSimulationCore({ ...userConfig, _reformCredited: false });
   if (regime === 'credit') return runSimulationCore({ ...userConfig, _reformCredited: true });
   const base = { ...DEFAULT_CONFIG, ...userConfig };
-  const policyOnly = { _reformCredited: false, rpSlope1: 0, rpSlope2: 0, rpSlope3: 0 };
+  const policyOnly = { _reformCredited: false, rpSlope1: 0, rpSlope2: 0, rpSlope3: 0, rpFloorSlope: 0 };
   const withReform = runSimulationCore({ ...userConfig, ...policyOnly });
   const noReform = runSimulationCore({ ...buildNoReformParams(base), ...policyOnly });
   const materiality = base.reformMaterialityPp ?? 10;
@@ -832,8 +850,11 @@ function runSimulationCore(userConfig = {}) {
     rpSlope1: Math.min(cfg.rpSlopeReform, cfg.rpSlope1),
     rpSlope2: Math.min(cfg.rpSlopeReform, cfg.rpSlope2),
     rpSlope3: Math.min(cfg.rpSlopeReform, cfg.rpSlope3),
+    rpFloorSlope: Math.min(cfg.rpFloorSlopeReform ?? 0, cfg.rpFloorSlope ?? 0),
   };
   let prevDebtRatio = null, prevD = 0, prevK = 0;
+  // Average risk premium carried by the existing debt (eq 35b), persisted across years.
+  let existingDebtPremium = 0;
   // Previous year-end fund surplus over the reserve for pensions in payment.
   let prevFreeFund = 0;
   // §5.16 Swedish ABM cumulative balance index (≤ 1), persisted across years.
@@ -1114,6 +1135,13 @@ function runSimulationCore(userConfig = {}) {
     const r_d_t   = computeRD(debtRatio_t, premiumCredited_t ? reformRateCfg : cfg); // (34)
     prevDebtRatio = debtRatio_t; prevD = D_t; prevK = K_start_t;
     const debtInterest_t = D_t * r_d_t;                                         // (35)
+    // (35b) Extra interest on the existing debt. Only the part of the rate caused by the
+    // debt this scenario adds: r_d_base and extraSpread are left out. The premium falls
+    // back the same way, as dear debt matures.
+    const newPremium_t = Math.max(0, r_d_t - cfg.r_d_base - cfg.extraSpread);
+    existingDebtPremium += (newPremium_t - existingDebtPremium) / cfg.existingDebtMaturityYears;
+    const existingDebtPremium_t = existingDebtPremium;
+    const refinancingCost_t = D_ext_t * existingDebtPremium_t;
 
     // ---------- §5.9 Cash flow & employer waterfall ----------
     // v1.2 fix: use REAL rate so the inflation component πF_t stays in the fund.
@@ -1143,7 +1171,7 @@ function runSimulationCore(userConfig = {}) {
     }
 
     const nonEmplrNet_t = fundReturn_t + H_t_proceeds + abatement_t
-                        + C_s_payg_t + S0_csg_revenue_t - debtInterest_t
+                        + C_s_payg_t + S0_csg_revenue_t - debtInterest_t - refinancingCost_t
                         + fiscalTransfer_t;                                      // (38′)
     // phiF (employer floor to capi) is only active in legacy mode.
     // In overlapping/balanced modes the cascade covers capi payout from K_t directly,
@@ -1677,7 +1705,7 @@ function runSimulationCore(userConfig = {}) {
     // ---------- §5.14 Diagnostics ----------
     // v1.0a eq (58): spread measures Legacy-Fund yield vs real sovereign cost.
     const spread_t = cfg.r_f_portfolio - (r_d_t - cfg.pi);                      // (58)
-    CI_t = CI_t + debtInterest_t;                                               // (59)
+    CI_t = CI_t + debtInterest_t + refinancingCost_t;                           // (59)
     const cumDF_t = cumDF_prev / (1 + r_d_t);
     const pvLegacyExp_t  = legacyExp_t  * cumDF_t;
     const pvCapiPayout_t = capiPayout_t * cumDF_t;
@@ -1735,7 +1763,7 @@ function runSimulationCore(userConfig = {}) {
       U_t, delta_U_t, units_sold, priceDiscount_t, P_eff_t, gain_t, hlmActive_t,
       H_t_proceeds,
       // §5.8 borrowing rate
-      GDP_t, D_ext_t, debtRatio_t, reformCredited: Boolean(cfg._reformCredited), premiumCredited_t, freeFund_t, D_t_to_gdp_pct: GDP_t > 0 ? D_t / GDP_t * 100 : 0, r_d_t, debtInterest_t,
+      GDP_t, D_ext_t, debtRatio_t, reformCredited: Boolean(cfg._reformCredited), premiumCredited_t, freeFund_t, D_t_to_gdp_pct: GDP_t > 0 ? D_t / GDP_t * 100 : 0, r_d_t, debtInterest_t, existingDebtPremium_t, refinancingCost_t,
       // §5.9 waterfall
       fundReturn_t, abatement_t, nonEmplrNet_t, deficit_t, emplrAvail_t,
       emplrToLeg_t, emplrToCap_t, netFlow_t,

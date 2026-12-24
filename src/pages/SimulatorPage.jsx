@@ -11,7 +11,6 @@ import {
 import { extractKPIs } from '../presets.js'
 import {
   LADDER_RUNGS, applyGreekCollapseOverlay,
-  GREEK_GE_THRESHOLD_PCT_GDP, GREEK_GE_ACCEL_PER_YEAR,
   GREEK_COLLAPSE_TRIGGER_PCT, GREEK_R_D_RESTRUCTURE_TRIGGER,
 } from './IntroLadderRungs.js'
 import useSimulatorHashState from '../hooks/useSimulatorHashState.js'
@@ -55,18 +54,15 @@ function Cite({ children, tooltip }) {
 // Uniform validity rule (mirrors IntroPage): a scenario is only meaningful up
 // to the point its debt path becomes economically impossible. Detect that
 // point — the "model-validity limit" — from the raw engine rows, using the
-// same thresholds as the pedagogical collapse overlay (GE acceleration above
-// 150 % GDP, forced restructuring at 250 % GDP or r_d ≥ r_d_cap − 50 bp). Returns
+// same thresholds as the pedagogical collapse overlay (forced restructuring at
+// 250 % GDP or r_d ≥ r_d_cap − 50 bp). Returns
 // { collapseYear, debtRatioAtCollapse } or null (scenario stays solvent).
 // Applied to EVERY rung, not just the no-reform one, so the expert simulator
 // never displays an astronomically-large euro figure as if it meant something.
 function detectGreekCollapse(rows) {
-  let accel = 1
   for (const r of rows) {
-    if (r.debtRatio_t > GREEK_GE_THRESHOLD_PCT_GDP) accel *= (1 + GREEK_GE_ACCEL_PER_YEAR)
-    const adjustedRatio = r.debtRatio_t * accel
-    if (adjustedRatio > GREEK_COLLAPSE_TRIGGER_PCT || r.r_d_t >= GREEK_R_D_RESTRUCTURE_TRIGGER) {
-      return { collapseYear: r.year, debtRatioAtCollapse: Math.round(adjustedRatio) }
+    if (r.debtRatio_t > GREEK_COLLAPSE_TRIGGER_PCT || r.r_d_t >= GREEK_R_D_RESTRUCTURE_TRIGGER) {
+      return { collapseYear: r.year, debtRatioAtCollapse: Math.round(r.debtRatio_t) }
     }
   }
   return null
@@ -179,6 +175,12 @@ function ChartsTab({ rows, params, rung }) {
     return { chartData: data, collapse: c }
   }, [rows, params, rung])
 
+  // Same scenario if markets panic (steep premium above 150 % of GDP).
+  const panicYear = useMemo(
+    () => detectGreekCollapse(runSimulation({ ...params, premiumCalibration: 'stress' }))?.collapseYear ?? null,
+    [params],
+  )
+
   // Average fiscal transfer over the horizon (rounded). Used by the per-rung
   // caption below the solde chart.
   const avgFiscalTransfer = useMemo(() => {
@@ -197,8 +199,9 @@ function ChartsTab({ rows, params, rung }) {
               ? 'Scénario sans réforme — présentation pédagogique :'
               : 'Ce scénario dépasse les limites de validité du modèle — présentation pédagogique :'}
           </strong>{' '}
-          au-delà de 150 % du PIB, et dans l'absence de réforme crédible engagée,
-          les taux d'intérêt grimpent de 4 %/an. À 250 % du PIB, la France est contrainte à une{' '}
+          plus la dette augmente, plus les prêteurs demandent un taux élevé, d'abord sur les
+          nouveaux emprunts, puis peu à peu sur toute la dette existante à mesure qu'elle est
+          refinancée. À 250 % du PIB, la France est contrainte à une{' '}
           <em>restructuration forcée</em>, avec plafonnement de la dette et des coupes
           drastiques de 30 % des retraites (10 % par an sur 3 ans).{' '}
           <strong>Aucun pays n'a soutenu une dette supérieure à 300 % du PIB sans
@@ -216,7 +219,17 @@ function ChartsTab({ rows, params, rung }) {
           <div style={{ marginTop: 6, fontWeight: 600 }}>
             Restructuration déclenchée, au plus tard, en {collapse.collapseYear}
             {' '}(vraisemblablement bien avant) — dette à {Math.round(collapse.debtRatioAtCollapse)} % du PIB.
+            {panicYear && panicYear !== collapse.collapseYear && (
+              <>{' '}Si les marchés paniquent&nbsp;: {panicYear}.</>
+            )}
           </div>
+        </div>
+      )}
+      {!collapse && panicYear && (
+        <div className="sim-callout sim-callout-warn is-wide">
+          Pas de restructuration forcée dans le calcul central, mais elle interviendrait en{' '}
+          <strong>{panicYear}</strong> si les marchés paniquaient (prime de risque très forte
+          au-delà de 150&nbsp;% du PIB).
         </div>
       )}
 
@@ -624,7 +637,7 @@ function ParamsTab({ params, setTweak, mode }) {
         <div className="sim-param-row">
           <label>
             Réaction des marchés à la dette
-            <span className="sim-param-row-tip">« Centrale » (littérature) : aucune prime au niveau de départ ({PREMIUM_CALIBRATIONS.central.rpThreshold1} % du PIB), puis {bp(PREMIUM_CALIBRATIONS.central.rpSlope1)} pb par point de dette ajouté sans réforme crédible, {bp(PREMIUM_CALIBRATIONS.central.rpSlopeReform)} pb avec. « Stress » (crise de confiance) : rien jusqu’à {PREMIUM_CALIBRATIONS.stress.rpThreshold1} %, puis {bp(PREMIUM_CALIBRATIONS.stress.rpSlope1)} pb par point sans réforme crédible, {bp(PREMIUM_CALIBRATIONS.stress.rpSlopeReform)} pb avec.</span>
+            <span className="sim-param-row-tip">« Centrale » (littérature) : aucune prime au niveau de départ ({PREMIUM_CALIBRATIONS.central.rpThreshold1} % du PIB), puis {bp(PREMIUM_CALIBRATIONS.central.rpSlope1)} pb par point de dette ajouté sans réforme crédible, {bp(PREMIUM_CALIBRATIONS.central.rpSlopeReform)} pb avec. « Stress » (crise de confiance), jamais moins que la prime centrale : au-delà de {PREMIUM_CALIBRATIONS.stress.rpThreshold1} %, {bp(PREMIUM_CALIBRATIONS.stress.rpSlope1)} pb par point sans réforme crédible, {bp(PREMIUM_CALIBRATIONS.stress.rpSlopeReform)} pb avec.</span>
           </label>
           <Seg value={getEff('premiumCalibration') === 'stress' ? 'stress' : 'central'}
             onChange={v => setTweak('premiumCalibration', v)}

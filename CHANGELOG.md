@@ -5,6 +5,41 @@ All notable changes to CapiModel are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to semantic versioning where appropriate.
 
+## [Unreleased] — Existing debt refinanced at the scenario's rate (24 Dec 2026)
+
+The charts added 4 %/yr to debt above 150 % of GDP. That counted the risk premium twice,
+hit credible reforms as well and never entered the deficit. It is replaced by a cost inside
+the engine: the existing debt (119 % of GDP) takes on the scenario's risk premium as it is
+refinanced, 1/8.5 of it a year (average maturity 8 years 184 days, Agence France Trésor,
+end 2025). New parameter `existingDebtMaturityYears`; new outputs `existingDebtPremium_t`,
+`refinancingCost_t`. The 250 % of GDP restructuring trigger is unchanged.
+
+Year of forced restructuring, before → after (after, market panic):
+
+| Scenario | Neutral | Low productivity | Prudent |
+|---|---|---|---|
+| Actuel | 2071 → 2077 (2067) | 2060 → 2066 (2058) | 2055 → 2059 (2052) |
+| Équinoxe | none → none (none) | 2074 → 2080 (2071) | 2062 → 2067 (2060) |
+| Équilibre 2070 | none → none (none) | none → none (none) | not feasible |
+| Suède | none → none (none) | none → none (none) | none → none (none) |
+| Chili financé | none → none (none) | 2065 → none (2068) | 2055 → 2060 (2054) |
+| Capi pur | 2049 → 2051 (2047) | 2048 → 2049 (2045) | 2042 → 2046 (2042) |
+
+- « Chili financé »: transition debt peaks at 4 739 Md€ in 2072 (was 3 474 in 2071), cleared
+  2077 (was 2075); total debt 167 % of GDP. If markets do not credit the reform: 244 %, not
+  repaid by 2096.
+- « Transition financée »: peak 3 429 → 4 594 Md€, cleared 2075 → 2077.
+- « Hypothèses de base »: engine debt peak 245 % → 295 % of GDP, over 250 % from 2058.
+- The simplified view and the simulator show the crisis year under market panic (the
+  "stress" premium) when it differs. That premium (+25 / +5 bp per point above 150 % of
+  GDP) is now never below the central one; before, a panic cost less than the central case
+  up to about 154 % of GDP and could postpone or remove a crisis.
+- Sensitive to the refinancing pace if markets do not credit « Chili financé »: total debt
+  peaks at 214 % of GDP with 17 years, 244 % with 8.5, forced restructuring in 2073 with 5.
+- Intro: the 2050 debt is described as caused by pensions, interest included, and the 2050
+  financing need shows its interest share.
+- Intro texts: outdated dates for Équinoxe, no reform and Capi pur corrected.
+
 ## [Unreleased] — 10 % pension allowance counted once (24 Dec 2026)
 
 Ending the 10 % income-tax allowance on pensions was counted twice in the Équinoxe

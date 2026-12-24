@@ -284,6 +284,7 @@ export default function HypothesesPage() {
             <tr><td>Seuil de crédibilité</td><td colSpan={3}>dette moyenne inférieure d’au moins {d.reformMaterialityPp}&nbsp;points de PIB au statu quo</td><td><Kind k="C" /></td></tr>
             <tr><td>Plafond du crédit</td><td colSpan={3}>au-delà de {d.creditCeilingPct}&nbsp;% du PIB, seulement si la dette de transition est couverte par la part du fonds non engagée pour les pensions en cours</td><td><Kind k="C" /></td></tr>
             <tr><td>r_d_cap</td><td colSpan={3}>{fmtPct(d.r_d_cap)}</td><td><Kind k="M" /></td></tr>
+            <tr><td>Durée de vie moyenne de la dette existante</td><td colSpan={3}>{d.existingDebtMaturityYears.toLocaleString('fr-FR')}&nbsp;ans (Agence France Trésor, fin 2025)</td><td><Kind k="S" /></td></tr>
           </tbody>
         </table>
         <p>
@@ -293,7 +294,7 @@ export default function HypothesesPage() {
           (Kirpson et Staehr 2025 ≈ 3&nbsp;pb/pt&nbsp;; Pamies, Carnot et Pătărău 2021&nbsp;: 2,9&nbsp;pb, 4 à 6&nbsp;pb au-delà
           de 100&nbsp;% du PIB&nbsp;; Laubach 2009&nbsp;: 3 à 4&nbsp;pb par point de dette), la même que le simulateur budgétaire.
           Le calibrage «&nbsp;stress&nbsp;» ({bp(S.rpSlope1)}&nbsp;pb/pt au-delà de {S.rpThreshold1}&nbsp;%) représente une crise de
-          confiance&nbsp;: environ huit fois la pente estimée par point de dette (25&nbsp;pb est l’ordre de grandeur de Laubach
+          confiance (sa prime n’est jamais inférieure à la prime centrale)&nbsp;: environ huit fois la pente estimée par point de dette (25&nbsp;pb est l’ordre de grandeur de Laubach
           par point de <em>déficit</em>), plafond de taux atteint vers {Math.round(S.rpThreshold1 + (d.r_d_cap - d.r_d_base) / S.rpSlope1)}&nbsp;% du PIB.
         </p>
         <p>
@@ -317,6 +318,14 @@ export default function HypothesesPage() {
           engagements de retraite réduits (dette nette&nbsp;: Hadzi-Vaskov et Ricci 2016&nbsp;; règles budgétaires crédibles&nbsp;:
           Iara et Wolff 2014).
           Au-delà de r_d_cap = {fmtPct(d.r_d_cap)}, le souverain est en sortie de marché (modèle non applicable).
+        </p>
+        <p>
+          <strong>La dette existante paie aussi cette prime.</strong> La dette de transition la paie tout de suite&nbsp;;
+          la dette que la France a déjà ({C.rpThreshold1}&nbsp;% du PIB) la paie peu à peu, à mesure qu’elle est
+          refinancée (environ 1/{d.existingDebtMaturityYears.toLocaleString('fr-FR')} par an). Ce coût entre dans le
+          déficit de chaque scénario. Il remplace une majoration de 4&nbsp;%/an ajoutée jusqu’ici aux graphiques
+          au-delà de 150&nbsp;% du PIB, qui comptait la prime deux fois. La restructuration forcée reste déclenchée à
+          250&nbsp;% du PIB&nbsp;: c’est un choix de modélisation, pas un seuil estimé pour la France.
         </p>
       </section>
 

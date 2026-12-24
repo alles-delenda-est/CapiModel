@@ -62,7 +62,7 @@ export const CALIBRATION = [
   {
     key: 'r_d_base', value: 0.04, unit: '/an', label: 'Taux d’emprunt de base (r_d_base)', kind: 'S',
     source: 'Commission européenne, Debt Sustainability Monitor et Ageing Report : ancre de long terme 2 % réel + 2 % d’inflation',
-    note: 'Taux marginal de long terme sur la dette de transition, hors prime de risque endogène (le moteur applique un seul taux à toute la dette pendant des décennies, sans structure par échéance). Repères AFT : 3,14 % (2025) et 3,61 % (janv.–oct. 2026) sur les OAT nominales à moyen et long terme ; le i* ≈ 4,39 % du simulateur budgétaire est une photographie d’octobre 2026 du mix d’émission. Était 3,5 % (audit inter-dépôts du 4 déc. 2026, §3.1).',
+    note: 'Taux marginal de long terme sur la dette de transition, hors prime de risque endogène (le moteur applique un seul taux à toute la dette de transition, sans structure par échéance ; la dette existante ne paie que la hausse de prime, voir existingDebtMaturityYears). Repères AFT : 3,14 % (2025) et 3,61 % (janv.–oct. 2026) sur les OAT nominales à moyen et long terme ; le i* ≈ 4,39 % du simulateur budgétaire est une photographie d’octobre 2026 du mix d’émission. Était 3,5 % (audit inter-dépôts du 4 déc. 2026, §3.1).',
   },
   // --- sovereign risk premium (central calibration; stress values in PREMIUM_CALIBRATIONS) ---
   {
@@ -73,7 +73,7 @@ export const CALIBRATION = [
   {
     key: 'rpSlope1', value: 0.0003, unit: 'par pt de PIB', label: 'Pente de la prime sans réforme crédible', kind: 'S',
     source: 'Kirpson et Staehr 2025 (≈ 3 pb/pt, zone euro) ; Pamies, Carnot et Pătărău 2021 (2,9 pb) ; Laubach 2009 (3–4 pb par point de dette)',
-    note: '+3 pb par point de dette/PIB au-dessus du seuil, comme le simulateur budgétaire. Calibration « stress » (crise de confiance) : 25 pb/pt au-delà de 150 %.',
+    note: '+3 pb par point de dette/PIB au-dessus du seuil, comme le simulateur budgétaire. Calibration « stress » (crise de confiance) : 25 pb/pt au-delà de 150 %, jamais moins que la prime centrale.',
   },
   {
     key: 'rpSlopeReform', value: 0.0001, unit: 'par pt de PIB', label: 'Pente de la prime avec réforme crédible', kind: 'M',
@@ -94,6 +94,11 @@ export const CALIBRATION = [
     key: 'r_d_cap', value: 0.15, unit: '/an', label: 'Plafond du taux d’emprunt', kind: 'M',
     source: 'Choix de modélisation : seuil d’exclusion des marchés (était 20 %)',
     note: 'Au-delà, le modèle n’est plus applicable (restructuration) ; le scénario est signalé comme effondrement.',
+  },
+  {
+    key: 'existingDebtMaturityYears', value: 8.5, unit: 'ans', label: 'Durée de vie moyenne de la dette existante', kind: 'S',
+    source: 'Agence France Trésor, rapport annuel 2025 : 8 ans et 184 jours fin 2025 (dette négociable de l’État)',
+    note: 'Quand un scénario fait monter la prime de risque, la dette existante la paie aussi, peu à peu : 1/8,5 (11,8 %) est refinancé chaque année, part constante cohérente avec cette durée moyenne. Ordre de grandeur recoupé : en 2026, 175,8 Md€ de titres à moyen et long terme arrivent à échéance (Sénat) et 170 à 220 Md€ de titres courts sont à renouveler (AFT), soit environ 13 à 14 % de la dette négociable. Hypothèse sensible si les marchés ne croient pas à la réforme (« Chili financé ») : pic de dette de 214 % du PIB avec 17 ans, 244 % avec 8,5 ans, restructuration forcée en 2073 avec 5 ans. Appliqué à toute la dette publique. Remplace, depuis le 24 déc. 2026, une majoration de 4 %/an ajoutée à l’affichage au-delà de 150 % du PIB, qui comptait la prime deux fois.',
   },
   // --- sovereign stocks (2027 basis; only the ratio enters the model) ---
   {
