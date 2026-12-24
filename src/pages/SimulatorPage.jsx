@@ -637,7 +637,7 @@ function ParamsTab({ params, setTweak, mode }) {
         <div className="sim-param-row">
           <label>
             Réaction des marchés à la dette
-            <span className="sim-param-row-tip">« Centrale » (littérature) : aucune prime au niveau de départ ({PREMIUM_CALIBRATIONS.central.rpThreshold1} % du PIB), puis {bp(PREMIUM_CALIBRATIONS.central.rpSlope1)} pb par point de dette ajouté sans réforme crédible, {bp(PREMIUM_CALIBRATIONS.central.rpSlopeReform)} pb avec. « Stress » (crise de confiance) : rien jusqu’à {PREMIUM_CALIBRATIONS.stress.rpThreshold1} %, puis {bp(PREMIUM_CALIBRATIONS.stress.rpSlope1)} pb par point sans réforme crédible, {bp(PREMIUM_CALIBRATIONS.stress.rpSlopeReform)} pb avec.</span>
+            <span className="sim-param-row-tip">« Centrale » (littérature) : aucune prime au niveau de départ ({PREMIUM_CALIBRATIONS.central.rpThreshold1} % du PIB), puis {bp(PREMIUM_CALIBRATIONS.central.rpSlope1)} pb par point de dette ajouté sans réforme crédible, {bp(PREMIUM_CALIBRATIONS.central.rpSlopeReform)} pb avec. « Stress » (crise de confiance), jamais moins que la prime centrale : au-delà de {PREMIUM_CALIBRATIONS.stress.rpThreshold1} %, {bp(PREMIUM_CALIBRATIONS.stress.rpSlope1)} pb par point sans réforme crédible, {bp(PREMIUM_CALIBRATIONS.stress.rpSlopeReform)} pb avec.</span>
           </label>
           <Seg value={getEff('premiumCalibration') === 'stress' ? 'stress' : 'central'}
             onChange={v => setTweak('premiumCalibration', v)}

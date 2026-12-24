@@ -834,7 +834,7 @@ export default function IntroPage({ navigateTo }) {
                 </span>
                 <span className="cc-cadrage-traj-lbl">
                   Besoin de financement annuel
-                  <em>dont ≈ {fmt(Math.round(cadrage.interets2050))} Md€ d'intérêts dus à cette dette</em>
+                  <em>dont ≈ {fmt(Math.round(cadrage.interets2050))} Md€ d'intérêts dus à la dette accumulée</em>
                 </span>
               </div>
               <div className="cc-cadrage-traj-kpi">

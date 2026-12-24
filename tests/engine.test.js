@@ -2611,7 +2611,7 @@ describe('refinancing cost of the existing debt', () => {
 
   it('is charged in the deficit in every mode (each run differs from the same run without it)', () => {
     const modes = { balanced: {}, overlapping: { cashFlowMode: 'overlapping' }, legacy: { cashFlowMode: 'legacy' },
-      sweden: { swedenMode: true, swedenABM: true, tauBonds: 0 }, chile: { chileMode: true }, noCapi: { enableCapi: false } };
+      sweden: { swedenMode: true, swedenABM: true }, chile: { chileMode: true }, noCapi: { enableCapi: false } };
     for (const [name, mode] of Object.entries(modes)) {
       const cfg = { ...DEFAULT_CONFIG, ...mode, existingDebt: 6570, baseGDP: 3000, premiumRegime: 'noCredit' };
       const [on] = runSimulation(cfg);
