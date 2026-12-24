@@ -624,7 +624,7 @@ const PILLARS = [
   { num: 'I',   title: 'La Justice',
     body: "Acter la justice intergénérationnelle. Chaque génération assume sa propre retraite — fini de faire payer aux actifs des promesses non provisionnées." },
   { num: 'II',  title: 'La Sobriété',
-    body: "Indexation prudente, courbe Équinoxe sur les retraites élevées, fin de l'abattement forfaitaire. Le système doit redevenir soutenable." },
+    body: "Indexation prudente, courbe Équinoxe 2025 sur les retraites élevées, fin de l'abattement forfaitaire. Le système doit redevenir soutenable." },
   { num: 'III', title: 'Le Courage',
     body: "Libéraliser le marché du travail pour générer les cotisations dont nous avons besoin — sans casser le filet social, parmi les plus complets au monde." },
   { num: 'IV',  title: 'La Prudence',
@@ -736,7 +736,7 @@ export default function IntroPage({ navigateTo }) {
           <ol>
             {LADDER_RUNGS.map(r => (
               <li key={r.id}><strong>{r.label}</strong> — {r.short === 'Sans réforme' ? 'le système par répartition actuel, sous perfusion'
-                : r.short === 'Équinoxe' ? 'rééquilibrer côté prestations'
+                : r.short === 'Équinoxe 2025' ? 'rééquilibrer côté prestations'
                 : r.short === 'Suède' ? 'compte notionnel + équilibrage automatique + petit pilier capi'
                 : r.short === 'Chili financé' ? 'capitalisation totale, dette de transition financée et remboursée'
                 : 'bascule totale immédiate, dette explicite, pari sur le rendement'}</li>

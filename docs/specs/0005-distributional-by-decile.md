@@ -17,10 +17,10 @@ band (Spec 0003), not a false-precision point.
 
 ## 2. Why this, and why now
 
-The Équinoxe mechanism is **already defined decile by decile**: `equinoxeRate` /
+The Équinoxe 2025 mechanism is **already defined decile by decile**: `equinoxeRate` /
 `computeS0Brackets` operate over the DREES 2022 decile table (`DREES_DECILES` in
 the engine). So the model already knows each decile's pension level and the
-Équinoxe reduction applied to it — the distributional view is largely *surfacing
+Équinoxe 2025 reduction applied to it — the distributional view is largely *surfacing
 a computation that exists*, not building a new one. This makes it closer to
 shipping than the ALM / balance-sheet items it was bucketed with in v4.0, and
 more central to the site's argument (a headline solvency number says nothing
@@ -32,7 +32,7 @@ about incidence). Prioritised in THEORY.md roadmap as v3.1.
 
 For a given rung/params, compute for each DREES decile `d`:
 
-- **Contribution side** — the decile's share of the Équinoxe reduction
+- **Contribution side** — the decile's share of the Équinoxe 2025 reduction
   (`equinoxeRate(pension_d) × pension_d`), the CSG/CRDS restoration incidence,
   and (once modelled) any decile-specific effect of the cotisation routing.
 - **Benefit side** — the decile's pension trajectory: legacy vs capi-annuity
@@ -56,7 +56,7 @@ gate the band rendering on MC availability and label a single-run view as
 - A decile bar chart (D1…D10 on the x-axis, net €/mo or net lifetime PV on the
   y-axis, colour = gain/loss), one per rung, with the MC whisker.
 - A short "incidence" caption: is the package progressive, flat, or regressive
-  by decile? (The Équinoxe design — reducing high pensions, sparing low ones —
+  by decile? (The Équinoxe 2025 design — reducing high pensions, sparing low ones —
   should read as progressive on the contribution side; verify and state it.)
 - Add to the expert simulator as a new tab ("Qui paie ?") and a simplified
   single-rung version on the intro page.
@@ -75,7 +75,7 @@ gate the band rendering on MC availability and label a single-run view as
 
 1. **Decile coverage** — all 10 DREES deciles produce a finite net position for
    every rung.
-2. **Équinoxe progressivity** — the contribution-side incidence is monotone
+2. **Équinoxe 2025 progressivity** — the contribution-side incidence is monotone
    non-decreasing in decile (high pensions bear more); pin it so a mis-sign
    can't regress.
 3. **Counterfactual consistency** — a decile's net vs no-reform equals its

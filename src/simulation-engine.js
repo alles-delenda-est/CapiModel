@@ -175,7 +175,7 @@ export const DEFAULT_CONFIG = {
   delta: 0.3,
   baselineTransactions: 850000,
   constructionMultiplier: 1.0,
-  // §3.5 Équinoxe
+  // §3.5 Équinoxe 2025
   // E0: gross spending of the pension system (all régimes) at t=0, Md€, on the
   // model's 3 000 Md€ GDP base: a share-of-GDP convention (14.1 % × 3 000), not a
   // 2027-euro forecast. Gross of CSG/CRDS/CASA and INCLUDING ≈ 21 Md€ that is not
@@ -270,7 +270,7 @@ export const DEFAULT_CONFIG = {
   //   2. Do markets credit the scenario's reform? premiumRegime:
   //      'auto' (default) — CREDIBLE: a funded reform (capitalisation whose debt
   //                 is matched by a growing fund; Chilean and Swedish modes) or
-  //                 pension cuts (age, Équinoxe) that lower average debt/GDP by
+  //                 pension cuts (age, Équinoxe 2025) that lower average debt/GDP by
   //                 at least reformMaterialityPp versus the no-reform
   //                 counterfactual, judged on policy content alone (both runs
   //                 without premium). NOT CREDIBLE: the status quo, or an unfunded
@@ -404,7 +404,7 @@ export function interpLinear(t, anchors) {
   return last[1];
 }
 
-// §5.5 eq (18a): Equinoxe step-rate function r(p), p in €/month.
+// §5.5 eq (18a): Équinoxe 2025 step-rate function r(p), p in €/month.
 export function equinoxeRate(p) {
   if (p <= 1800) return 0;
   if (p <= 2000) return 0.001;
@@ -792,7 +792,7 @@ function runSimulationCore(userConfig = {}) {
   let K_retirees_bal_prev = 0;  // end-of-prior-period retirees' pot (for taper)
   // §5.15 Recognition bonds (PR #21b/c, PR #23). Zero-coupon CPI-linked bonds.
   // In chileMode: BR_t initialised to chileB0 (total NPV at t=0); 0 otherwise.
-  // cumRepayFund: accumulated CDC returns + HLM proceeds + Équinoxe savings.
+  // cumRepayFund: accumulated CDC returns + HLM proceeds + Équinoxe 2025 savings.
 
   // In chileMode: compute B_0 = total recognition bond NPV at t=0, discounted at iota.
   // Since transitionalPaygExpGross_t and annuityRate_t are independent of contribution
@@ -948,13 +948,13 @@ function runSimulationCore(userConfig = {}) {
     const C_s_payg_t = C_s_t * (1 - sigma_capi_t);                              // (17)
 
     // ---------- §5.6 Retirees split (eqs 23, 24) — eq 25 deferred ----------
-    // v1.0a: §5.5 Équinoxe consumes legacyRetirees_t (forward reference in spec).
+    // v1.0a: §5.5 Équinoxe 2025 consumes legacyRetirees_t (forward reference in spec).
     // Compute the headcount split first so §5.5 can scope its components.
     const capiAct_t        = capiActivation(t, cfg);
     const capiRetirees_t   = (1 - cohIdx_t) * retireeIdx_t * capiAct_t;         // (23)
     const legacyRetirees_t = retireeIdx_t - capiRetirees_t;                     // (24)
 
-    // ---------- §5.5 Équinoxe (REVISED v1.0a, scope-split) ----------
+    // ---------- §5.5 Équinoxe 2025 (REVISED v1.0a, scope-split) ----------
     // Component 1 (benefit-side, legacy retirees only):
     //   S0_brackets_t (18) reduces the per-retiree legacy benefit.
     // Components 2 & 3 (tax-side, ALL retirees):
@@ -1063,7 +1063,7 @@ function runSimulationCore(userConfig = {}) {
       legacyShareAvg_t = legacyShareAvg;
     }
     // (25b) aggregate transitional PAYG expenditure on capi-cohort retirees'
-    // accrued PAYG rights. Uses E0_legacy_t (post-Équinoxe) per §5.6.1
+    // accrued PAYG rights. Uses E0_legacy_t (post-Équinoxe 2025) per §5.6.1
     // per-portion scoping rule.
     // In chileMode (§5.15) these obligations are converted to recognition bonds;
     // the gross amount is preserved for bond sizing while the PAYG outflow = 0.
@@ -1235,7 +1235,7 @@ function runSimulationCore(userConfig = {}) {
       // No capitalisation pillar: all employer contributions fund legacy PAYG.
       // Without this guard the leftover-employer-to-capi buffer (deficit ≤ 0 and
       // deficit ≤ emplrAvail branches) would spuriously fund K_t and pin netFlow_t
-      // to exactly 0, making the PAYG balance insensitive to Équinoxe.
+      // to exactly 0, making the PAYG balance insensitive to Équinoxe 2025.
       emplrToLeg_t = C_e_t;        emplrToCap_t = 0;
     } else if (cfg.chileMode) {
       // All employer contributions to capi — legacy deficit fully debt-financed (§5.15).
@@ -1363,7 +1363,7 @@ function runSimulationCore(userConfig = {}) {
     //     Pension is then paid from K_t via the normal capi cascade (self-funded).
     //   - No annual coupon during working life (zero-coupon structure).
     //
-    // Repayment fund: accumulates CDC returns + HLM proceeds + Équinoxe savings.
+    // Repayment fund: accumulates CDC returns + HLM proceeds + Équinoxe 2025 savings.
     //   Outstanding net obligation at t = BR_t − cumRepayFund_t.
     //
     // All contributions route to capi from t=0 (§5.4/§5.9 above); legacy pensions
@@ -1380,7 +1380,7 @@ function runSimulationCore(userConfig = {}) {
     //
     // Repayment fund (single-pocket conservation in chileMode):
     // Inflows are strictly unspent PAYG surplus after debt repayment (`netFlow_t - repaid_t`),
-    // avoiding double-counting fundReturn_t / H_t_proceeds / Équinoxe savings already
+    // avoiding double-counting fundReturn_t / H_t_proceeds / Équinoxe 2025 savings already
     // consumed in §5.6 / §5.9 (and removing the duplicate legacyRetirees_t scaling on S0_legacy_t).
     // Inflows are added to the spendable balance first; draws happen at redemption below.
     const repayFund_t = cfg.chileMode
@@ -1746,7 +1746,7 @@ function runSimulationCore(userConfig = {}) {
       capiActivation: capiAct_t,
       T_capi_start, capiRampSpan,
       C_s_capi_t, C_s_payg_t,
-      // §5.5 Équinoxe (v1.0a: scope-split)
+      // §5.5 Équinoxe 2025 (v1.0a: scope-split)
       S0_brackets_t, S0_irDeduction_t, S0_csg_t, S0_total,
       phaseFactor_t, S0_legacy_t, S0_csg_revenue_t, E0_legacy_t,
       // §5.6 retirees split & legacy expenditure
@@ -1832,7 +1832,7 @@ function runSimulationCore(userConfig = {}) {
 /**
  * Build a "no reform" parameter set from a reform parameter set.
  *
- * Disables Équinoxe, capitalisation, HLM cessions, and labour reform
+ * Disables Équinoxe 2025, capitalisation, HLM cessions, and labour reform
  * (employment target reverts to baseline). Preserves macroeconomic
  * inputs (rates, demographics, calibration constants) so the
  * comparison isolates reform impact, not world-state divergence.
@@ -1972,7 +1972,7 @@ export function computeIndividualPerspective(cfg, reformRows, cfRows, birthYear)
     monthlyPensionLegacy = perCapitaLegacyKE * legacyShare * KE_TO_EUR / 12;
   }
 
-  // CF: full PAYG career, no Équinoxe, enableCapi=false → legacyShareOfCohort
+  // CF: full PAYG career, no Équinoxe 2025, enableCapi=false → legacyShareOfCohort
   // returns 1.0 by construction. Use cfRows directly.
   const cfR = cfRows[retT];
   const perCapitaLegacyKE_CF = (cfR.E0_legacy_t * cfR.I_factor_t) / cfg.R0;

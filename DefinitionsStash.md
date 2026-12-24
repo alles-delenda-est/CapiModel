@@ -71,6 +71,6 @@ These get a one-shot inline gloss on first use, not a glossary entry:
 | Terme | Gloss inline |
 |---|---|
 | Spread (sur le rendement) | Écart entre le rendement du fonds legacy et le coût réel de la dette souveraine. |
-| Abattement forfaitaire | Avantage fiscal de 10% sur toutes les pensions (à supprimer dans Équinoxe). |
+| Abattement forfaitaire | Avantage fiscal de 10% sur toutes les pensions (à supprimer dans Équinoxe 2025). |
 | Cohorte de transition | Salariés ayant cotisé sous l'ancien régime avant la bascule. |
-| Équinoxe | Paquet de mesures Contre-Budget 2026 : abattement progressif sur les hautes pensions + abolition de l'IR 10% + restauration CSG/CRDS. |
+| Équinoxe 2025 | Paquet de mesures Contre-Budget 2026 : abattement progressif sur les hautes pensions + abolition de l'IR 10% + restauration CSG/CRDS. |

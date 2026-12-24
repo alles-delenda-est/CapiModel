@@ -108,7 +108,7 @@ export default function IndividualPerspectivePanel({
                 Pension répartition
                 {data.inCapi
                   ? ` (${Math.round(data.legacyShare * 100)}% droits acquis)`
-                  : params.useEquinoxe ? ' (post-Équinoxe)' : ''}
+                  : params.useEquinoxe ? ' (post-Équinoxe 2025)' : ''}
               </span>
               <span className="ip-val">{fmtEur(data.monthlyPensionLegacy)}</span>
             </div>
@@ -153,7 +153,7 @@ export default function IndividualPerspectivePanel({
         <p className="ip-pot">
           Né(e) avant le seuil ({params.cutoffAge ?? '—'}&nbsp;ans en{' '}
           {params.Y0 ?? 2027}), vous restez intégralement en répartition.
-          La réforme Équinoxe, si activée, réduit légèrement la pension
+          La réforme Équinoxe 2025, si activée, réduit légèrement la pension
           des tranches au-dessus de 1&nbsp;800&nbsp;€/mois.
         </p>
       )}

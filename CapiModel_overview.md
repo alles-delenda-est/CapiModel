@@ -56,7 +56,7 @@ The model boundary is the **pension-system cash balance**: it covers pension exp
 - **Employee contributions** (`τ_s` = 11.3 % of gross wages) flow to individual capitalisation for workers below `cutoffAge` in 2027 (default: 50). Workers above the cutoff keep 100 % PAYG rights; those below retain a proportional legacy share (per-cohort accrual, §5.6.1).
 - **Employer contributions** (`τ_e` = 16.5 %) cover legacy pension deficits first; any surplus flows to the capi pot. The balanced cascade (v2.1 UI default) enforces `phiF = 0`: all employer contributions flow to legacy first, and the seven-step waterfall handles capi-side distribution.
 - **HLM cessions** — `ρ` = 5 %/yr applied to the *remaining* stock each year (geometric decay: `ΔU_t = U₀ × (1−ρ)^t × ρ`). This implies cumulative disposals of approximately **64 %** of the original 5.3 M units over 20 years — far above the ~10,900 units sold in 2024. This is a deliberately aggressive political scenario. 95 % of capital gains (net of book value, with optional volume-discount haircut) remit to the legacy fund.
-- **Équinoxe pension reform** — three components (§5.5):
+- **Équinoxe 2025 pension reform** — three components (§5.5):
   1. *Brackets reduction* — progressive cut on pensions above 1 800 €/mo, capped at 20 % above 4 000 €/mo. ~17.7 Md€/yr at t = 0. Applied to legacy-cohort retirees only.
   2. *IR-deduction abolition* — 5 Md€/yr at t = 0, counted once, as tax revenue; grows with the retiree index and pension indexation (all retirees including capi).
   3. *CSG/CRDS restoration* — 5 Md€/yr at t = 0, grows with retiree index (all retirees including capi).
@@ -154,7 +154,7 @@ A 4.5 % real expected return on a long-horizon public fund is defensible as a di
 
 ## Key features
 
-- **Tier A simulator UI** — 18 user-facing sliders / selectors covering macroeconomic, workforce, retirement-age, capi-routing, HLM, and Équinoxe parameters.
+- **Tier A simulator UI** — 18 user-facing sliders / selectors covering macroeconomic, workforce, retirement-age, capi-routing, HLM, and Équinoxe 2025 parameters.
 - **Tier B expert menu** — annuity floor rate, endogenous-rate premium tuning, GE-penalty boundaries, employer contribution cut (v1.3).
 - **Two distinct return/discount rates** — `r_f_portfolio` (risky expected return) vs `r_f_annuity` (liability discount rate). Setting them equal reproduces a carry-trade mispricing from v1.0.
 - **Per-cohort accrued PAYG rights** (v1.1) — workers transitioning to capi retain proportional legacy entitlements via `legacyShareOfCohort(B)` (eq 15a), aggregated as `transitionalPaygExp_t` (eq 25b). The v1.0 binary-cohort split that understated state-funded outflow by 50–150 Md€/yr at peak no longer applies.
@@ -214,7 +214,7 @@ All values come from the live engine (24 Dec 2026, refinancing cost included). R
 | Final legacy fund balance | **1 360 Md€** | `F_t[69]` |
 | Cumulative capi state guarantee calls | **0 Md€** | `CK_t[69]`: floor structurally covered |
 | Sovereign rate range | **4.00 % → 5.76 %** | Base rate plus the credited (+1 bp/pt) premium; the 15 % cap is never reached |
-| Équinoxe aggregate effect at t=0 | **27.68 Md€/yr** | `S0_total` pre-phasing |
+| Équinoxe 2025 aggregate effect at t=0 | **27.68 Md€/yr** | `S0_total` pre-phasing |
 | `capiAssetShare_t` at Y69 | **0.237** | Accounting identity (contributions/K_t) |
 | Minimum spread `σ_t` | **+0.74 %** | Carry stays positive: the portfolio return exceeds the borrowing cost throughout |
 
@@ -269,14 +269,14 @@ Each stage builds on the previous against `realistic` demographics. **Stale (pre
 | # | Stage | Peak transition D_t | Peak total debt¹ | Transition debt-free | K_t Y69 | Disposition |
 |---|---|---|---|---|---|---|
 | 1 | Status quo (no reform) | 4 499 301 Md€ (2096) | 4 512 706 Md€ | never | 0 | Catastrophic |
-| 2 | + Équinoxe (3 components) | 1 199 210 Md€ (2096) | 1 212 615 Md€ | 2033² | 275 Md€ | Catastrophic |
+| 2 | + Équinoxe 2025 (3 components) | 1 199 210 Md€ (2096) | 1 212 615 Md€ | 2033² | 275 Md€ | Catastrophic |
 | 3 | + Capi + HLM cessions | 1 576 Md€ (2056) | 13 405 Md€ | 2033 | 30 186 Md€ | Borderline |
 | 4 | + Labour reform (+7 pp employment over 8 yr) | 196 Md€ (2051) | 14 745 Md€ | 2033 | 38 141 Md€ | Borderline |
 | 5 | + Demographic reform (`reformed` profile) | **0 Md€** | **20 399 Md€** | **2033** | **61 959 Md€** | **Clean** |
 
 ¹ Peak total debt = max(`D_ext_t + D_t`). Cumulative interest `CI_t` is reported separately and is **not** added to the debt stock (to avoid double-counting: `D_t` already compounds with interest via the endogenous rate). The pre-v2.0 overview's "peak total debt = `D_ext + D + CI`" formulation was misleading.
 
-² Transition debt clears in 2033 because Équinoxe rapidly closes the PAYG cash gap. Total debt remains catastrophic because `D^{ext}_t` continues to grow with GDP and early-years CI_t accumulates.
+² Transition debt clears in 2033 because Équinoxe 2025 rapidly closes the PAYG cash gap. Total debt remains catastrophic because `D^{ext}_t` continues to grow with GDP and early-years CI_t accumulates.
 
 **On demographic dominance:** Under the current preset family, demographic assumptions dominate the solvency result — Stages 1–4 all remain far from clean. However, this conclusion is model-dependent. Other potential binding constraints under alternative calibrations include return assumptions, interest rates, accrued-rights treatment, and HLM proceeds. This should be retested after the actuarial v2.1 kernel and stochastic return module are complete.
 

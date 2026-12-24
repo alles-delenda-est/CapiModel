@@ -194,7 +194,7 @@ export default function SimplifiedView({ navigateTo }) {
               <h3>La réforme</h3>
               <p>
                 Selon la réforme choisie, un rééquilibrage comme
-                {' '}<strong>Équinoxe</strong> ajuste les prestations et l'âge, ou
+                {' '}<strong>Équinoxe 2025</strong> ajuste les prestations et l'âge, ou
                 l'on redirige une partie des cotisations vers de
                 l'<strong>épargne investie</strong> qui fructifie.
               </p>

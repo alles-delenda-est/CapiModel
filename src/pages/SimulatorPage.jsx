@@ -362,7 +362,7 @@ function KpisTab({ k, collapse }) {
       cls: k.netPositionReal > 0 ? 'is-ok' : 'is-bad',
       sub: 'Pot capi − dette (réels, € 2027)',
     },
-    { label: 'Effet budgétaire Équinoxe (t=0)', value: fmt(k.S0, 0), unit: 'Md€/an', sub: 'Économies + recettes, à régime' },
+    { label: 'Effet budgétaire Équinoxe 2025 (t=0)', value: fmt(k.S0, 0), unit: 'Md€/an', sub: 'Économies + recettes, à régime' },
     { label: 'PV dépenses legacy', value: fmt(k.pvLegacyTotal, 0), unit: 'Md€', sub: 'Valeur actualisée 70 ans' },
     { label: 'PV retraites capi', value: fmt(k.pvCapiPayoutTotal, 0), unit: 'Md€', sub: 'Valeur actualisée 70 ans' },
   ]
@@ -491,7 +491,7 @@ function ParamsTab({ params, setTweak, mode }) {
       </div>
 
       <ParamGroup
-        title="Rééquilibrage Équinoxe"
+        title="Rééquilibrage Équinoxe 2025"
         description="Réduction progressive des retraites élevées, restauration CSG/CRDS, fin de l'abattement forfaitaire."
         enabled={getEff('useEquinoxe')}
         onToggle={v => setTweak('useEquinoxe', v)}
@@ -649,7 +649,7 @@ function ParamsTab({ params, setTweak, mode }) {
         <div className="sim-param-row">
           <label>
             Les marchés reconnaissent une réforme crédible
-            <span className="sim-param-row-tip">Réforme crédible : réforme financée (dette de transition adossée à un fonds qui grossit ; modes chilien et suédois) ou baisse des pensions (âge, Équinoxe), qui abaisse la dette moyenne d’au moins {DEFAULT_CONFIG.reformMaterialityPp} points de PIB par rapport au statu quo, à politique seule — et seulement les années où la dette progresse moins vite que le PIB ou de moins d’euros que le fonds ; au-delà de {DEFAULT_CONFIG.creditCeilingPct} % du PIB, il faut en plus que la dette de transition soit couverte par la part du fonds non engagée pour les pensions en cours (l’épargne des actifs compte comme libre). Pas crédible : statu quo, ou réforme non financée qui n’abaisse pas la dette. « Non » : tarification du statu quo dans tous les cas.</span>
+            <span className="sim-param-row-tip">Réforme crédible : réforme financée (dette de transition adossée à un fonds qui grossit ; modes chilien et suédois) ou baisse des pensions (âge, Équinoxe 2025), qui abaisse la dette moyenne d’au moins {DEFAULT_CONFIG.reformMaterialityPp} points de PIB par rapport au statu quo, à politique seule — et seulement les années où la dette progresse moins vite que le PIB ou de moins d’euros que le fonds ; au-delà de {DEFAULT_CONFIG.creditCeilingPct} % du PIB, il faut en plus que la dette de transition soit couverte par la part du fonds non engagée pour les pensions en cours (l’épargne des actifs compte comme libre). Pas crédible : statu quo, ou réforme non financée qui n’abaisse pas la dette. « Non » : tarification du statu quo dans tous les cas.</span>
           </label>
           <Seg value={getEff('premiumRegime') === 'noCredit' ? 'noCredit' : 'auto'}
             onChange={v => setTweak('premiumRegime', v)}
@@ -834,7 +834,7 @@ function PovTab({ params, rows, cfRows, collapse, rung }) {
             <span className="sim-pov-out-value">{fmt(disp(data.monthlyPensionCF))}</span>
             <span className="sim-pov-out-unit">{unitSuffix}/mois</span>
           </div>
-          <div className="sim-pov-out-sub">Système par répartition seul, sans Équinoxe</div>
+          <div className="sim-pov-out-sub">Système par répartition seul, sans Équinoxe 2025</div>
         </div>
         <div>
           <div className="sim-pov-out-label">Différence</div>

@@ -11,15 +11,15 @@ UI_CONFIG = `{ ...DEFAULT_CONFIG, cashFlowMode: 'balanced', geKneeRatio: 3.0, ge
 | # | Étape                          | Preset / mode canonique le plus proche                                | Différentiels                                                                                |
 |---|--------------------------------|-----------------------------------------------------------------------|----------------------------------------------------------------------------------------------|
 | 1 | Système actuel                 | *(aucun)* — dérivation du contrefactuel + `fiscalTransferMode:'full'` | `useEquinoxe:false`, `enableCapi:false`, `hlmDiscount:false`, `delta/rho/lambda=0`, `employmentRateTarget=0.69`, démographie réaliste |
-| 2 | Rééquilibrage Équinoxe         | `equinoxeOnly`                                                        | Phasing 10 ans (`phased-10y`) au lieu d'immediate ; `fiscalTransferMode:'full'` conservé |
-| 3 | Mode Suédois                   | `v1_default` + `swedenMode:true` (toggle canonique App.jsx l.400)    | `swedenABM:true`, `swedenCapiRate:0.04`, Équinoxe phasée, `fiscalTransferMode:'none'` (le système redevient autonome) |
+| 2 | Rééquilibrage Équinoxe 2025         | `equinoxeOnly`                                                        | Phasing 10 ans (`phased-10y`) au lieu d'immediate ; `fiscalTransferMode:'full'` conservé |
+| 3 | Mode Suédois                   | `v1_default` + `swedenMode:true` (toggle canonique App.jsx l.400)    | `swedenABM:true`, `swedenCapiRate:0.04`, Équinoxe 2025 phasée, `fiscalTransferMode:'none'` (le système redevient autonome) |
 | 4 | Chili + transition financée    | `v1_default` + `chileMode:true` + `fiscalTransferMode:'full'`        | Bascule chilienne dont la dette de transition est affichée et financée (`tauK:0.025` prélevé sur la croissance du fonds + transferts BG existants) — voir `REFORMS.chili_finance.paramOverrides` dans `src/reforms.js` (source de vérité) |
 | 5 | Capitalisation pure            | `pureCapi`                                                            | Bascule totale immédiate, obligations de reconnaissance, aucun financement — voir `REFORMS.capi_pur.paramOverrides` |
 
 > **Note (post-commit `7eb1789`)** : le barreau « Mode Chilien » *non financé*
 > a été retiré de l'échelle (il faisait doublon pédagogique avec le
 > contrefactuel et le Chili financé). L'échelle actuelle est : Système actuel →
-> Équinoxe → Mode Suédois → Chili financé → Capitalisation pure. En cas de
+> Équinoxe 2025 → Mode Suédois → Chili financé → Capitalisation pure. En cas de
 > divergence entre ce document et `src/pages/IntroLadderRungs.js` /
 > `src/reforms.js`, le code fait foi.
 

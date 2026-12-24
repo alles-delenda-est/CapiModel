@@ -5,6 +5,12 @@ All notable changes to CapiModel are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to semantic versioning where appropriate.
 
+## [Unreleased] — « Équinoxe » renamed « Équinoxe 2025 » (24 Dec 2026)
+
+Every label, page text and document now names the package « Équinoxe 2025 » (Patrick, 24 Dec 2026).
+Names in the code (`useEquinoxe`, `equinoxeOnly`…) and past entries of this changelog are
+unchanged. No calculation changes.
+
 ## [Unreleased] — Existing debt refinanced at the scenario's rate (24 Dec 2026)
 
 The charts added 4 %/yr to debt above 150 % of GDP. That counted the risk premium twice,

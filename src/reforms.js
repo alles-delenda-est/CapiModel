@@ -32,7 +32,7 @@ export const REFORMS = {
 
   equinoxe: {
     id: 'equinoxe',
-    label: 'Rééquilibrage (Équinoxe)',
+    label: 'Rééquilibrage (Équinoxe 2025)',
     blurb: 'Réforme des prestations et de l’âge, sans capitalisation.',
     greekCollapse: false,
     paramOverrides: {
@@ -154,7 +154,7 @@ export const REFORMS = {
     greekCollapse: false,
     paramOverrides: {
     // Parametric balance of répartition by 2070: no capitalisation, no budget
-    // transfers — age indexed (~67.6 by 2070) + Équinoxe + high employment. Verified
+    // transfers — age indexed (~67.6 by 2070) + Équinoxe 2025 + high employment. Verified
     // buildable: debt clears by 2070 under cor_central (peak ~200 Md€). The severity
     // of what it takes IS the lesson.
     useEquinoxe: true,
