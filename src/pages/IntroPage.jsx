@@ -606,6 +606,7 @@ function LadderScrolly({ runs, activeIdx, setActiveIdx }) {
                       : 'Md€'}
                   </span>
                 </div>
+                {run.k.collapse && <div className="cc-stage-kpi-sub">({OTHER_DEFICITS_SHORT})</div>}
               </div>
             </div>
             <ImpactDelta baseline={runs[0]} active={run} />
