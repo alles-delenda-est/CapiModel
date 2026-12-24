@@ -5,6 +5,35 @@ All notable changes to CapiModel are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to semantic versioning where appropriate.
 
+## [Unreleased] — Existing debt refinanced at the scenario's rate (24 Dec 2026)
+
+The charts added 4 %/yr to debt above 150 % of GDP. That counted the risk premium twice,
+hit credible reforms as well and never entered the deficit. It is replaced by a cost inside
+the engine: the existing debt (119 % of GDP) takes on the scenario's risk premium as it is
+refinanced, 1/8.5 of it a year (average maturity 8 years 184 days, Agence France Trésor,
+end 2025). New parameter `existingDebtMaturityYears`; new outputs `existingDebtPremium_t`,
+`refinancingCost_t`. The 250 % of GDP restructuring trigger is unchanged.
+
+Year of forced restructuring, before → after (after, market panic):
+
+| Scenario | Neutral | Low productivity | Prudent |
+|---|---|---|---|
+| Actuel | 2071 → 2077 (2072) | 2060 → 2066 (2060) | 2055 → 2059 (2054) |
+| Équinoxe | none → none (none) | 2074 → 2080 (2074) | 2062 → 2067 (2061) |
+| Équilibre 2070 | none → none (none) | none → none (none) | 2077 → 2079 (2077) |
+| Suède | none → none (none) | none → none (none) | none → none (none) |
+| Chili financé | none → none (none) | 2065 → none (2073) | 2055 → 2060 (2055) |
+| Capi pur | 2049 → 2051 (2048) | 2048 → 2049 (2047) | 2042 → 2046 (2043) |
+
+- « Chili financé »: transition debt peaks at 4 739 Md€ in 2072 (was 3 474 in 2071), cleared
+  2077 (was 2075); total debt 167 % of GDP. If markets do not credit the reform: 244 %, not
+  repaid by 2096.
+- « Transition financée »: peak 3 429 → 4 594 Md€, cleared 2075 → 2077.
+- « Hypothèses de base »: engine debt peak 245 % → 295 % of GDP, over 250 % from 2058.
+- The simplified view and the simulator show the crisis year under market panic (the
+  existing "stress" premium) when it differs.
+- Intro texts: outdated dates for Équinoxe, no reform and Capi pur corrected.
+
 ## [Unreleased] — 10 % pension allowance counted once (24 Dec 2026)
 
 Ending the 10 % income-tax allowance on pensions was counted twice in the Équinoxe

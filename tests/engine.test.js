@@ -2366,9 +2366,14 @@ describe('PR #21b/c recognition bonds — chileMode invariants', () => {
   it('PR #25: chileMode + balanced does not run away (peak D_t reasonable)', () => {
     // Pre-fix: peak D_t was ~2e8 Md€ — completely unrealistic.
     // Post-fix: peak D_t should be in the same order of magnitude as legacy.
-    const rows = runSimulation({ ...DEFAULT_CONFIG, chileMode: true, cashFlowMode: 'balanced' });
+    // This guards the cash-flow accounting, so the refinancing of the existing debt is
+    // switched off: with it, this UNFUNDED switch does spiral (over 250 % of GDP in 2070),
+    // which is economics, not a bookkeeping error.
+    const cfg = { ...DEFAULT_CONFIG, chileMode: true, cashFlowMode: 'balanced' };
+    const rows = runSimulation({ ...cfg, existingDebtMaturityYears: Infinity });
     const peakD = Math.max(...rows.map(r => r.D_t));
     expect(peakD, 'peak D_t with chileMode + balanced').toBeLessThan(50000); // 50k Md€ ceiling
+    expect(runSimulation(cfg).find(r => r.debtRatio_t > 250)?.year).toBe(2070);
   });
 
   // PR #26 — bond redemption accounting correctness
@@ -2579,6 +2584,47 @@ describe('PR #24 Sweden mode — NDC + Automatic Balance Mechanism', () => {
     const rows = runSimulation({ ...DEFAULT_CONFIG, swedenMode: true, chileMode: true });
     for (const r of rows) {
       expect(r.sigma_capi_t, `t=${r.t} chile wins`).toBe(1);
+    }
+  });
+});
+
+// ---------------------------------------------------------------
+// Refinancing of the existing debt at the scenario's risk premium (eq 35b)
+// ---------------------------------------------------------------
+describe('refinancing cost of the existing debt', () => {
+  it('worked example: 1/8.5 of the gap to the current premium is passed on each year, on D_ext', () => {
+    const rows = runSimulation({ ...DEFAULT_CONFIG });
+    let average = 0;
+    for (const r of rows) {
+      const premium = r.r_d_t - DEFAULT_CONFIG.r_d_base;
+      average = average + (premium - average) / 8.5;
+      expect(r.existingDebtPremium_t, `t=${r.t}`).toBeCloseTo(average, 12);
+      expect(r.refinancingCost_t, `t=${r.t}`).toBeCloseTo(r.D_ext_t * average, 6);
+    }
+    expect(rows[0].refinancingCost_t).toBe(0); // no premium at the 2027 starting ratio
+    expect(rows.at(-1).refinancingCost_t).toBeGreaterThan(0);
+  });
+
+  it('is counted in the cumulative interest and makes the debt larger', () => {
+    const on = runSimulation({ ...DEFAULT_CONFIG });
+    const off = runSimulation({ ...DEFAULT_CONFIG, existingDebtMaturityYears: Infinity });
+    const paid = on.reduce((s, r) => s + r.debtInterest_t + r.refinancingCost_t, 0);
+    expect(Math.abs(on.at(-1).CI_t / paid - 1)).toBeLessThan(1e-9);
+    expect(off.every(r => r.refinancingCost_t === 0)).toBe(true);
+    expect(on.at(-1).D_t).toBeGreaterThan(off.at(-1).D_t);
+  });
+
+  it('is zero without a premium, and ignores extraSpread', () => {
+    const flat = { rpSlope1: 0, rpSlope2: 0, rpSlope3: 0, rpSlopeReform: 0 };
+    for (const cfg of [flat, { ...flat, extraSpread: 0.01 }]) {
+      const rows = runSimulation({ ...DEFAULT_CONFIG, ...cfg });
+      expect(Math.max(...rows.map(r => r.refinancingCost_t))).toBeLessThan(1e-6);
+    }
+  });
+
+  it('rejects an invalid maturity', () => {
+    for (const bad of [0, 0.5, -1, NaN, null, '8.5']) {
+      expect(() => runSimulation({ existingDebtMaturityYears: bad }), String(bad)).toThrow(/existingDebtMaturityYears/);
     }
   });
 });

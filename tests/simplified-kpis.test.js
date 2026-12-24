@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { runSimulation } from '../src/simulation-engine.js';
-import { SIMPLE_BASE } from '../src/reforms.js';
+import { REFORMS, SIMPLE_BASE, MACRO_CONDITIONS } from '../src/reforms.js';
+import { UI_CONFIG } from '../src/presets.js';
 import { derivePerRetireePension } from '../src/pension.js';
-import { extractSimplifiedKPIs } from '../src/simplified-kpis.js';
+import { extractSimplifiedKPIs, findCollapseYear } from '../src/simplified-kpis.js';
 import { applyGreekCollapseOverlay } from '../src/pages/IntroLadderRungs.js';
 
 const R0 = 18.0;
@@ -28,25 +29,36 @@ describe('extractSimplifiedKPIs', () => {
       expect(k.collapseYear, id).toBeNull();
     }
   });
-  it('chili_finance clears its debt and reports NO collapse, with a thin margin: raw debt peaks at ≈ 156.7 % of GDP, ≈ 238.8 % once the overlay adds 4 %/yr above 150 % (trigger: 250 %)', () => {
-    // Under unindexed transfers (pre-#70) total debt peaked at 158.4 %, the 4 %/yr
-    // GE acceleration compounded past 250 % and the overlay fired in 2072.
+  it('chili_finance clears its debt and reports NO collapse: total debt peaks at ≈ 167 % of GDP (trigger: 250 %)', () => {
     const rows = runReform('chili_finance');
-    const last = rows[rows.length - 1];
-    expect(last.D_t).toBe(0);
-    const maxRatio = Math.max(...rows.map(r => r.debtRatio_t));
-    expect(maxRatio).toBeCloseTo(156.7, 1);
-    const adjusted = rows.map(r => ({
-      debt: r.D_t, debtRatio: r.debtRatio_t, rDeff: r.r_d_t, pension: 0, solde: 0,
-    }));
-    applyGreekCollapseOverlay(adjusted, {
-      debt: 'debt', debtRatio: 'debtRatio', rDeff: 'rDeff', pension: 'pension', solde: 'solde',
-    });
-    const maxAdjusted = Math.max(...adjusted.map(r => r.debtRatio));
-    expect(maxAdjusted).toBeCloseTo(238.8, 0);
-    expect(maxAdjusted).toBeLessThan(250);
+    expect(rows[rows.length - 1].D_t).toBe(0);
+    expect(Math.max(...rows.map(r => r.debtRatio_t))).toBeCloseTo(167.2, 1);
     const k = extractSimplifiedKPIs(rows, { R0, baselinePerRetiree2027: baseline() });
     expect(k.collapseYear).toBeNull();
+  });
+  it('the display leaves debt untouched below the trigger (no surcharge above 150 %)', () => {
+    const rows = runReform('chili_finance');
+    const series = rows.map(r => ({ debt: r.D_t, debtRatio: r.debtRatio_t, rDeff: r.r_d_t, pension: 1, solde: 1 }));
+    expect(applyGreekCollapseOverlay(series, {
+      debt: 'debt', debtRatio: 'debtRatio', rDeff: 'rDeff', pension: 'pension', solde: 'solde',
+    })).toBeNull();
+    expect(series.map(s => s.debtRatio)).toEqual(rows.map(r => r.debtRatio_t));
+  });
+  // Years printed in the intro texts and in the simplified view (neutral conditions).
+  it.each([
+    ['actuel', 2077, 2072], ['equinoxe', null, null], ['suede', null, null],
+    ['chili_finance', null, null], ['capi_pur', 2051, 2048],
+  ])('%s: forced restructuring %s (central), %s (market panic)', (id, central, panic) => {
+    const cfg = { ...UI_CONFIG, ...REFORMS[id].paramOverrides };
+    expect(findCollapseYear(runSimulation(cfg))).toBe(central);
+    expect(findCollapseYear(runSimulation({ ...cfg, premiumCalibration: 'stress' }))).toBe(panic);
+  });
+  it('other figures quoted in the intro texts', () => {
+    const lowProductivity = { ...UI_CONFIG, ...REFORMS.equinoxe.paramOverrides, ...MACRO_CONDITIONS.productivite_basse.params };
+    expect(findCollapseYear(runSimulation(lowProductivity))).toBe(2080);
+    const notBelieved = runSimulation({ ...UI_CONFIG, ...REFORMS.chili_finance.paramOverrides, premiumRegime: 'noCredit' });
+    expect(Math.max(...notBelieved.map(r => r.debtRatio_t))).toBeCloseTo(244, 0);
+    expect(notBelieved.at(-1).D_t).toBeGreaterThan(0);
   });
   it('fondsNet2070 is the REAL (deflated) K_t − D_t at 2070', () => {
     const rows = runReform('chili_finance');

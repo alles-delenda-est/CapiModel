@@ -284,6 +284,7 @@ export default function HypothesesPage() {
             <tr><td>Seuil de crédibilité</td><td colSpan={3}>dette moyenne inférieure d’au moins {d.reformMaterialityPp}&nbsp;points de PIB au statu quo</td><td><Kind k="C" /></td></tr>
             <tr><td>Plafond du crédit</td><td colSpan={3}>au-delà de {d.creditCeilingPct}&nbsp;% du PIB, seulement si la dette de transition est couverte par la part du fonds non engagée pour les pensions en cours</td><td><Kind k="C" /></td></tr>
             <tr><td>r_d_cap</td><td colSpan={3}>{fmtPct(d.r_d_cap)}</td><td><Kind k="M" /></td></tr>
+            <tr><td>Durée de vie moyenne de la dette existante</td><td colSpan={3}>{d.existingDebtMaturityYears.toLocaleString('fr-FR')}&nbsp;ans (Agence France Trésor, fin 2025)</td><td><Kind k="S" /></td></tr>
           </tbody>
         </table>
         <p>
@@ -317,6 +318,14 @@ export default function HypothesesPage() {
           engagements de retraite réduits (dette nette&nbsp;: Hadzi-Vaskov et Ricci 2016&nbsp;; règles budgétaires crédibles&nbsp;:
           Iara et Wolff 2014).
           Au-delà de r_d_cap = {fmtPct(d.r_d_cap)}, le souverain est en sortie de marché (modèle non applicable).
+        </p>
+        <p>
+          <strong>La dette existante paie aussi cette prime.</strong> La dette de transition la paie tout de suite&nbsp;;
+          la dette que la France a déjà ({C.rpThreshold1}&nbsp;% du PIB) la paie peu à peu, à mesure qu’elle est
+          refinancée (environ 1/{d.existingDebtMaturityYears.toLocaleString('fr-FR')} par an). Ce coût entre dans le
+          déficit de chaque scénario. Il remplace une majoration de 4&nbsp;%/an ajoutée jusqu’ici aux graphiques
+          au-delà de 150&nbsp;% du PIB, qui comptait la prime deux fois. La restructuration forcée reste déclenchée à
+          250&nbsp;% du PIB&nbsp;: c’est un choix de modélisation, pas un seuil estimé pour la France.
         </p>
       </section>
 

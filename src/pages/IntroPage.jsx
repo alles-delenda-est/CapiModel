@@ -188,7 +188,7 @@ function runRung(rung) {
 
   // Pedagogical overlay (see IntroLadderRungs.js → applyGreekCollapseOverlay).
   // UNIFORM VALIDITY RULE: the overlay applies to EVERY rung that crosses the
-  // same thresholds (GE acceleration above 150 % GDP; forced restructuring at
+  // same thresholds (forced restructuring at
   // 250 % GDP or r_d ≥ r_d_cap − 50 bp), not just the no-reform rung. Rungs that stay
   // below the thresholds come back untouched (result = null), so solvent
   // trajectories are unaffected. Without this, the statu quo displayed a
