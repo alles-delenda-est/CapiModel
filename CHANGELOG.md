@@ -5,6 +5,13 @@ All notable changes to CapiModel are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to semantic versioning where appropriate.
 
+## [Unreleased] — Crisis years: pensions only, other deficits not counted (24 Dec 2026)
+
+The crisis year (2077 without reform, 2067 in panic) now says next to it that the model follows
+pensions only and holds the rest of public debt at 119 % of GDP. With the other deficits, the two
+whole-budget simulators, which use the same crisis rule, give a year around 2050. Text only: no
+calculation changes.
+
 ## [Unreleased] — « Équinoxe » renamed « Équinoxe 2025 » (24 Dec 2026)
 
 Every label, page text and document now names the package « Équinoxe 2025 » (Patrick, 24 Dec 2026).

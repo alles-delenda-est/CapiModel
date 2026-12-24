@@ -2,6 +2,7 @@ import { DEFAULT_CONFIG, PREMIUM_CALIBRATIONS, DEMOGRAPHIC_PROFILES, DREES_DECIL
 import { extractKPIs } from '../presets.js'
 import { CALIBRATION } from '../calibration.js'
 import './HypothesesPage.css'
+import { OTHER_DEFICITS_NOTE } from '../other-deficits.js'
 
 const C = PREMIUM_CALIBRATIONS.central
 const S = PREMIUM_CALIBRATIONS.stress
@@ -326,6 +327,9 @@ export default function HypothesesPage() {
           déficit de chaque scénario. Il remplace une majoration de 4&nbsp;%/an ajoutée jusqu’ici aux graphiques
           au-delà de 150&nbsp;% du PIB, qui comptait la prime deux fois. La restructuration forcée reste déclenchée à
           250&nbsp;% du PIB&nbsp;: c’est un choix de modélisation, pas un seuil estimé pour la France.
+        </p>
+        <p>
+          <strong>Les autres déficits ne sont pas comptés.</strong> {OTHER_DEFICITS_NOTE}
         </p>
       </section>
 

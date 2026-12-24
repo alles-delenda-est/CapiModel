@@ -8,6 +8,7 @@ import IndividualPerspectivePanel from '../components/IndividualPerspectivePanel
 import SimplifiedChart from './SimplifiedChart.jsx'
 import SimplifiedParams from './SimplifiedParams.jsx'
 import './SimplifiedView.css'
+import { OTHER_DEFICITS_NOTE } from '../other-deficits.js'
 
 const R0 = 18.0
 const fmtMd = v => `${Math.round(v).toLocaleString('fr-FR')} Md€`
@@ -151,6 +152,7 @@ export default function SimplifiedView({ navigateTo }) {
             </div>
           </div>
         )}
+        {!infeasible && <p className="sv-section-intro sv-other-deficits"><strong>Année de collapse.</strong> {OTHER_DEFICITS_NOTE}</p>}
       </section>
 
       {/* ---- CHART ---- */}
