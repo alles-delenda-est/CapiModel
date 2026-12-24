@@ -769,6 +769,18 @@ describe('§6 v1.0a: Équinoxe components computed independently', () => {
     expect(b.S0_brackets_t).toBeCloseTo(a.S0_brackets_t, 12);
     expect(b.S0_irDeduction_t).toBe(0);
   });
+  it('the 10 % allowance is counted once: revenue only, never a benefit cut', () => {
+    const a = runSimulation();
+    const b = runSimulation({ S0_irDeduction: 0 });
+    a.forEach((r, i) => {
+      expect(r.S0_legacy_t).toBeCloseTo(b[i].S0_legacy_t, 12);
+      expect(r.E0_legacy_t).toBeCloseTo(b[i].E0_legacy_t, 12);
+      expect(r.abatement_t).toBeCloseTo(r.S0_irDeduction_t * r.phaseFactor_t * r.I_factor_t, 9);
+      expect(b[i].abatement_t).toBe(0);
+    });
+    expect(a[0].abatement_t).toBeCloseTo(5, 12);
+    expect(DEFAULT_CONFIG).not.toHaveProperty('A0');
+  });
 });
 
 describe('§6 invariants — canned scenarios', () => {

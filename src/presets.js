@@ -44,10 +44,11 @@ const v1_default = {
  * transition debt is honestly financed: a tauK 2.5 %/yr sweep on fund growth
  * above the solvency floor + existing budget-general transfers. Under the
  * INSEE-2026 / COR-RA2026 demographics this stays SOLVENT (~3 643 Md€ in 2071,
- * debt cleared 2076 under unindexed transfers; ~2 496 Md€ in 2068 and cleared
- * 2074 once nominal transfers and S0 CSG are CPI-indexed), fund autonomous
+ * debt cleared 2076 under unindexed transfers; ~3 429 Md€ in 2070 and cleared
+ * 2075 once nominal transfers and S0 CSG are CPI-indexed and the 10 % pension
+ * allowance is counted once), fund autonomous
  * thereafter — whereas the minimal balanced cascade (v1_default) is never
- * repaid within the horizon (debt peaks near 285 % of GDP around 2070). This
+ * repaid within the horizon (combined debt peaks near 245 % of GDP in 2064). This
  * is the "reform that works" base case the pedagogy now leans on.
  */
 const v1_finance = {
@@ -172,13 +173,14 @@ const labourHousingOnly = {
 };
 
 /**
- * equinoxeAndLabour — Pedagogical: shows that Équinoxe + labour reform IS
- * sufficient WHEN demographic projections match COR central scenario
- * (TFR ~1.7 + sustained migration).
+ * equinoxeAndLabour — Pedagogical: Équinoxe + labour reform contains the debt
+ * under the COR central scenario (peak 2 944 Md€ in 2087, then falling) but does
+ * not clear it by 2096. It appeared to clear it in 2086 while the 10 % pension
+ * allowance was counted twice.
  */
 const equinoxeAndLabour = {
   label: 'Équinoxe + Travail',
-  description: 'Équinoxe + réforme du travail (sans capi/HLM). Démographie COR central (recalibrée). Montre que cette combinaison soutient le système si les projections COR centrales se réalisent.',
+  description: 'Équinoxe + réforme du travail (sans capi/HLM). Démographie COR central (recalibrée). Montre que cette combinaison contient la dette sans la rembourser d’ici 2096, si les projections COR centrales se réalisent.',
   params: {
     ...UI_CONFIG,
     demoProfile: 'cor_central',

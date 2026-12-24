@@ -150,6 +150,6 @@ export const CALIBRATION = [
   {
     key: '—', value: '≈ 10', unit: 'Md€/an', label: '« Contre-Budget 2026 » (paquet Équinoxe)', kind: 'M',
     source: 'Contre-Budget 2026 (référence à documenter)',
-    note: 'Source de ~10 Md€/an du paquet Équinoxe (suppression abattement 10 % IR côté prestation; restauration CSG/CRDS taux plein côté recette). Référence à définir une fois et à rendre liable (actuellement non sourcée de façon vérifiable).',
+    note: 'Source de ~10 Md€/an du paquet Équinoxe (suppression abattement 10 % IR et restauration CSG/CRDS taux plein, toutes deux côté recette). Référence à définir une fois et à rendre liable (actuellement non sourcée de façon vérifiable).',
   },
 ]

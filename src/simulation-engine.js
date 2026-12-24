@@ -309,7 +309,6 @@ export const DEFAULT_CONFIG = {
   geFloorRatio: 4.0,
   // §3.9 other
   F0: 340,
-  A0: 7.0,
   demoProfile: 'cor_central',
 
   // §5.9a Diversification des moyens de financement (PR #21)
@@ -935,10 +934,13 @@ function runSimulationCore(userConfig = {}) {
     const legacyRetirees_t = retireeIdx_t - capiRetirees_t;                     // (24)
 
     // ---------- §5.5 Équinoxe (REVISED v1.0a, scope-split) ----------
-    // Components 1 & 2 (benefit-side, legacy retirees only):
-    //   S0_brackets_t (18) and S0_irDeduction_t (18b) reduce per-retiree legacy benefit.
-    // Component 3 (tax-side, ALL retirees):
-    //   S0_csg_t (18c) becomes revenue S0_csg_revenue_t flowing into nonEmplrNet (eq 38).
+    // Component 1 (benefit-side, legacy retirees only):
+    //   S0_brackets_t (18) reduces the per-retiree legacy benefit.
+    // Components 2 & 3 (tax-side, ALL retirees):
+    //   S0_irDeduction_t (18b) and S0_csg_t (18c) become revenue (abatement_t and
+    //   S0_csg_revenue_t) flowing into nonEmplrNet (eq 38). Ending the 10 % income-tax
+    //   allowance raises tax; it does not lower pensions. Until 24 Dec 2026 it was counted
+    //   twice: as a 5 Md€ benefit cut (18b) and again as 7 Md€ of revenue (A0, eq 37).
     // Phasing applies uniformly to all three components per §10.11.
     const phaseFactor_t = cfg.useEquinoxe ? equinoxePhaseFactor(t, cfg) : 0;    // (20)
 
@@ -948,7 +950,7 @@ function runSimulationCore(userConfig = {}) {
       ? computeS0Brackets(legacyRetirees_t * cfg.R0)
       : 0;                                                                      // (18)
     const S0_irDeduction_t = cfg.useEquinoxe
-      ? cfg.S0_irDeduction * legacyRetirees_t
+      ? cfg.S0_irDeduction * retireeIdx_t
       : 0;                                                                      // (18b)
     const S0_csg_t = cfg.useEquinoxe
       ? cfg.S0_csg * retireeIdx_t
@@ -956,7 +958,7 @@ function runSimulationCore(userConfig = {}) {
 
     // Apply scope:
     // (21a): benefit-side total reduction (gets phased, divided by retirees).
-    const S0_legacy_t = (S0_brackets_t + S0_irDeduction_t) * phaseFactor_t;     // (21a)
+    const S0_legacy_t = S0_brackets_t * phaseFactor_t;                          // (21a)
     // (21b): per-retiree-equivalent net legacy pension level. Guard against
     // legacyRetirees → 0 in the long tail.
     const E0_legacy_t = cfg.E0 - S0_legacy_t / Math.max(legacyRetirees_t, 1e-9); // (21b)
@@ -1117,12 +1119,10 @@ function runSimulationCore(userConfig = {}) {
     // v1.2 fix: use REAL rate so the inflation component πF_t stays in the fund.
     // r_f_portfolio_n retained in row output as a diagnostic field only.
     const fundReturn_t = F_t * cfg.r_f_portfolio;                               // (36) v1.2
-    // The abatement revenue ("suppression de l'abattement fiscal") is a
-    // tax-side measure within the Équinoxe package — gated on useEquinoxe and
-    // phased like the §5.5 components (S0_brackets / S0_irDeduction / S0_csg).
-    const abatement_t  = cfg.useEquinoxe
-      ? cfg.A0 * Omega_t * empFactor * activePop_t * phaseFactor_t
-      : 0;                                                                     // (37)
+    // Income tax recovered by ending the 10 % allowance on pensions: the money
+    // side of S0_irDeduction_t (18b). It follows the number of retirees and the
+    // indexation of pensions, like the CSG measure (22), since pensions are its base.
+    const abatement_t  = S0_irDeduction_t * phaseFactor_t * I_factor_t;         // (37)
     // v1.0a eq (38): S0_csg_revenue_t added as a tax-side revenue stream that
     // applies to all retiree pension income (legacy + capi). Distinct from the
     // benefit-side reductions (eqs 21a/21b) which only affect legacy.

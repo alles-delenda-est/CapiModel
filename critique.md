@@ -122,7 +122,7 @@ Savings are the model's own calculation at t = 0 (`computeS0Brackets(18.0)` in `
 
 *Correction, 24 December 2026: this table previously totalled ~20.5 Md€. Dividing its savings by its rates implied about 470 Md€ a year of pensions above 2,000€ a month, more than all old-age and survivors' pensions paid in France in 2024 (395 Md€, DREES).*
 
-Combined with elimination of the 10% tax abatement on pension income (A₀ = 7.0 Md€, already in the model), total fiscal recovery = **~24.7 Md€/year**.
+Combined with elimination of the 10% tax abatement on pension income (5 Md€, already in the model as `S0_irDeduction`; it was also counted a second time, as A₀ = 7.0 Md€, until 24 December 2026), total fiscal recovery = **~22.7 Md€/year**.
 
 **Assessment**: This progressive design is a significant improvement over the original step function:
 - **Graduated, but not free of notches** — several steps replace the single cliff-edge at 1.5×SMIC, which was vulnerable to constitutional challenge under the principe d'égalité. Because each rate applies to the whole pension, steps remain: crossing 3,000€ raises the monthly cut from about 123€ to 300€, and crossing 4,000€ from 400€ to 800€. Applying the same rates only to the part of the pension within each tranche would remove them, but would save far less: about 5 Md€ instead of 17.7.
@@ -200,7 +200,7 @@ The weaknesses above are not independent — they compound:
 
 **When multiple "moderate" deviations from model assumptions are combined, the model does not merely underperform — it enters a self-reinforcing failure mode where debt grows faster than the fund's ability to service it.**
 
-**Note**: The adoption of the Equinoxe progressive pension cuts (~17.7 Md€ vs original 13–16 Md€) and the 10% abatement elimination (7.0 Md€) **materially strengthens** the model's expenditure side. Total fiscal recovery of ~24.7 Md€/year is a significant improvement. However, this improvement is concentrated on the expenditure side and does not address the revenue-side weaknesses (returns, wage growth, borrowing costs).
+**Note**: The adoption of the Equinoxe progressive pension cuts (~17.7 Md€ vs original 13–16 Md€) and the 10% abatement elimination (5 Md€) **materially strengthens** the model's expenditure side. Total fiscal recovery of ~22.7 Md€/year is a significant improvement. However, this improvement is concentrated on the expenditure side and does not address the revenue-side weaknesses (returns, wage growth, borrowing costs).
 
 A "stress-test" scenario combining r_c = 3.5%, r_d = 4.5%, wage growth = 0.7%, and HLM price discount of 15% would likely show:
 - Peak debt higher than 1.5 Tn€
@@ -216,7 +216,7 @@ The model is a technically competent simulation that serves its Overton-window p
 
 However, its parameter calibration is systematically optimistic relative to empirical data and contains at least three structural flaws (the Breyer impossibility identity, endogenous borrowing costs, and market absorption limits for HLM liquidation) that cannot be assumed away even with unlimited political will.
 
-**The Equinoxe pension cuts and abatement elimination are meaningful improvements** — together recovering ~24.7 Md€/year with a graduated structure that is probably legally more robust than the original single step, although notches remain at each threshold (see section 6). The HLM liquidation at 5%/year moves from "impossible" to "aggressive but arguable" with appropriate price discounts.
+**The Equinoxe pension cuts and abatement elimination are meaningful improvements** — together recovering ~22.7 Md€/year with a graduated structure that is probably legally more robust than the original single step, although notches remain at each threshold (see section 6). The HLM liquidation at 5%/year moves from "impossible" to "aggressive but arguable" with appropriate price discounts.
 
 **Remaining recommended improvements** to strengthen the model's analytical credibility:
 1. **Add stochastic simulation** — Monte Carlo across key parameters (r_c, r_d, π, wage growth) with correlated shocks
