@@ -19,7 +19,7 @@ pension indexation. `A0` is removed. Official cost of the allowance: 4.8 Md€ i
   GDP (was 148 %). Under neutral conditions no scenario of the intro ladder changes
   collapse status, but the margin is thin: on the overlay's own measure (4 %/yr added
   above 150 %) « Chili financé » peaks at 239 % (was 148 %) against a 250 % trigger, and
-  crosses it in 2072 if the measure yields 2.5 Md€ instead of 5.
+  crosses it in 2072 if the measure yields about 3 Md€ or less.
 - Other conditions, collapse year: « Chili financé » 2068 → 2065 (low productivity) and
   2056 → 2055 (prudent); Équinoxe 2077 → 2074 and 2065 → 2062.
 - Labels: « Économies Équinoxe » becomes « Effet budgétaire Équinoxe » (10 of the
