@@ -16,8 +16,8 @@ keeps the note when its chart shows a crisis year for a reform that cannot be ba
 ## [Unreleased] — « Équinoxe » renamed « Équinoxe 2025 » (24 Dec 2026)
 
 Every label, page text and document now names the package « Équinoxe 2025 » (Patrick, 24 Dec 2026).
-The year is that of publication: the package comes from Parti Équinoxe's *Contre-budget 2026*, published in
-November 2025, not from its later counter-budget for 2027. Names in the code (`useEquinoxe`, `equinoxeOnly`…) and past entries of this changelog are
+The package is the one in Parti Équinoxe's *Contre-budget 2026*, prepared in 2025, not the one in its
+later counter-budget for 2027. Names in the code (`useEquinoxe`, `equinoxeOnly`…) and past entries of this changelog are
 unchanged. No calculation changes.
 
 ## [Unreleased] — Existing debt refinanced at the scenario's rate (24 Dec 2026)

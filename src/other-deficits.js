@@ -2,7 +2,7 @@
 // existing debt at 119 % of GDP (rpThreshold1), so every crisis year shown here is later than
 // in the two whole-budget simulators, which use the same crisis rule (Patrick, 24 Dec 2026).
 // 2050 is their rounded no-reform result (budget_fr_sim_test: 2049; france-2040-sim: 2049
-// since its PR #48). If their no-reform path changes, update the year in the text below.
+// once its PR #48 is merged). If their no-reform path changes, update the year in the text below.
 export const OTHER_DEFICITS_SHORT = 'retraites seules, autres déficits non comptés'
 
 export const OTHER_DEFICITS_NOTE =
