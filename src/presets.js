@@ -104,11 +104,11 @@ const v1_optimiste = {
  *
  * Same correlated-regime rationale as optimiste: r_c and r_f_portfolio move
  * together. r_f_annuity is held at default (separate market). Adds a half-
- * strength Équinoxe phasing to model partial political implementation.
+ * strength Équinoxe 2025 phasing to model partial political implementation.
  */
 const v1_stress = {
   label: 'Stress',
-  description: 'Marchés baissiers, démographie pessimiste, Équinoxe partielle.',
+  description: 'Marchés baissiers, démographie pessimiste, Équinoxe 2025 partielle.',
   params: {
     ...UI_CONFIG,
     r_c: 0.025,
@@ -128,12 +128,12 @@ const v1_stress = {
 
 /**
  * equinoxeOnly — DESIGNED CATASTROPHIC (under realistic demographics).
- * Pedagogical: shows that benefit-side reductions alone (Équinoxe) cannot
+ * Pedagogical: shows that benefit-side reductions alone (Équinoxe 2025) cannot
  * close the gap when demographic pressure is the binding constraint.
  */
 const equinoxeOnly = {
-  label: 'Équinoxe seul',
-  description: 'Réforme Équinoxe sans capi/HLM/travail. Démographie réaliste. Pédagogique : montre l\'insuffisance d\'une réforme côté prestations seule.',
+  label: 'Équinoxe 2025 seul',
+  description: 'Réforme Équinoxe 2025 sans capi/HLM/travail. Démographie réaliste. Pédagogique : montre l\'insuffisance d\'une réforme côté prestations seule.',
   params: {
     ...UI_CONFIG,
     demoProfile: 'realistic',
@@ -150,11 +150,11 @@ const equinoxeOnly = {
 /**
  * labourHousingOnly — DESIGNED CATASTROPHIC (under realistic demographics).
  * Pedagogical: shows that fiscal/labour packages alone (capi + HLM + labour
- * reform) cannot close the gap without Équinoxe AND demographic relief.
+ * reform) cannot close the gap without Équinoxe 2025 AND demographic relief.
  */
 const labourHousingOnly = {
   label: 'Travail + Logement seul',
-  description: 'Capi + HLM + réforme du travail sans Équinoxe. Démographie réaliste. Pédagogique : montre que la combinaison fiscale ne suffit pas seule.',
+  description: 'Capi + HLM + réforme du travail sans Équinoxe 2025. Démographie réaliste. Pédagogique : montre que la combinaison fiscale ne suffit pas seule.',
   params: {
     ...UI_CONFIG,
     demoProfile: 'realistic',
@@ -171,13 +171,13 @@ const labourHousingOnly = {
 };
 
 /**
- * equinoxeAndLabour — Pedagogical: Équinoxe + labour reform slows the debt
+ * equinoxeAndLabour — Pedagogical: Équinoxe 2025 + labour reform slows the debt
  * under the COR central scenario but does not stabilise it: about 202 % of GDP in
  * 2096 and still rising.
  */
 const equinoxeAndLabour = {
-  label: 'Équinoxe + Travail',
-  description: 'Équinoxe + réforme du travail (sans capi/HLM). Démographie COR central (recalibrée). Montre que cette combinaison freine la dette sans la stabiliser (environ 200 % du PIB en 2096), si les projections COR centrales se réalisent.',
+  label: 'Équinoxe 2025 + Travail',
+  description: 'Équinoxe 2025 + réforme du travail (sans capi/HLM). Démographie COR central (recalibrée). Montre que cette combinaison freine la dette sans la stabiliser (environ 200 % du PIB en 2096), si les projections COR centrales se réalisent.',
   params: {
     ...UI_CONFIG,
     demoProfile: 'cor_central',
@@ -268,7 +268,7 @@ export function extractKPIs(rows) {
   const totalCapiShortfall = last.CK_t;
   const peakCapiShortfall = Math.max(...rows.map(r => r.shortfall_t));
   const firstShortfallYear = rows.find(r => r.shortfall_t > 0.1)?.year ?? null;
-  // S0 at t=0: aggregate Équinoxe effect (benefit-side reduction + tax-side
+  // S0 at t=0: aggregate Équinoxe 2025 effect (benefit-side reduction + tax-side
   // revenue), pre-phasing. Useful for KPI display continuity with v0.11.
   const S0 = (rows[0]?.S0_total ?? 0);
   // v1.3 employer tax-cut KPIs.

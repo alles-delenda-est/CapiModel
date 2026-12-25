@@ -5,7 +5,7 @@
 // the key invariants that the page's narrative depends on:
 //
 //   Rung 1 (Actuel)         — no reform → D_t spirals, no ABM
-//   Rung 2 (Équinoxe)       — partial rebalancing → D_t contained but not zero
+//   Rung 2 (Équinoxe 2025)       — partial rebalancing → D_t contained but not zero
 //   Rung 3 (Suède)          — ABM self-balances PAYG → D_t = 0 throughout
 //   Rung 4 (Chili financé)  — funded Chilean transition → D_t peak < 5 000 Md€
 //   Rung 5 (Capi pur)       — immediate full capitalisation, no financing → D_t spirals
@@ -85,9 +85,9 @@ describe('SimulatorPage — Rung 1 (Actuel) status-quo debt spiral', () => {
 });
 
 // ---------------------------------------------------------------
-// 3. Rung 2 (Équinoxe) — partial rebalancing reduces D_t vs rung 1
+// 3. Rung 2 (Équinoxe 2025) — partial rebalancing reduces D_t vs rung 1
 // ---------------------------------------------------------------
-describe('SimulatorPage — Rung 2 (Équinoxe) partial rebalancing', () => {
+describe('SimulatorPage — Rung 2 (Équinoxe 2025) partial rebalancing', () => {
   const rowsRef  = runsByIdx[0]; // rung 1 = reference
   const rows     = runsByIdx[1]; // rung 2 = equinoxe
 
@@ -188,9 +188,9 @@ describe('SimulatorPage — Rung 4 vs Rung 5: funded Chilean transition vs unfin
 describe('SimulatorPage — cross-rung debt ordering (PR B: financing decides)', () => {
   // Under the INSEE-2026 / COR-RA2026 demographics, financing — not merely
   // "doing a reform" — is what keeps debt below the no-reform path.
-  it('well-financed reforms (Équinoxe, Suède, Chili financé) stay below no-reform', () => {
+  it('well-financed reforms (Équinoxe 2025, Suède, Chili financé) stay below no-reform', () => {
     const peakRef = Math.max(...runsByIdx[0].map(r => r.D_t));
-    for (const i of [1, 2, 3]) { // rungs 2, 3, 4 (Équinoxe, Suède, Chili financé)
+    for (const i of [1, 2, 3]) { // rungs 2, 3, 4 (Équinoxe 2025, Suède, Chili financé)
       const peak = Math.max(...runsByIdx[i].map(r => r.D_t));
       expect(peak, `rung ${i + 1} peak D_t < rung 1`).toBeLessThan(peakRef);
     }

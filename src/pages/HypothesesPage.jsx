@@ -8,7 +8,7 @@ const S = PREMIUM_CALIBRATIONS.stress
 /** Slope as a fraction per point of debt/GDP → basis points, one decimal. */
 const bp = (x) => Math.round(x * 1e5) / 10
 
-// Sample points illustrating the Équinoxe step function
+// Sample points illustrating the Équinoxe 2025 step function
 const EQUINOXE_POINTS = [1500, 1900, 2250, 2750, 3500, 5000, 7000]
 
 // Live KPI computation — matches the §11.3 fixture by construction.
@@ -205,16 +205,16 @@ export default function HypothesesPage() {
         </table>
       </section>
 
-      {/* --- §3.5 Équinoxe --- */}
+      {/* --- §3.5 Équinoxe 2025 --- */}
       <section className="hyp-section">
-        <h2>5. Dépenses pension &amp; Équinoxe (§3.5)</h2>
+        <h2>5. Dépenses pension &amp; Équinoxe 2025 (§3.5)</h2>
         <table className="hyp-table">
           <thead><tr><th>Paramètre</th><th>Valeur</th><th>Type</th><th>Source / rationale</th></tr></thead>
           <tbody>
             <tr><td>E₀ (dépenses brutes du système de retraite)</td><td>{d.E0} Md€/an</td><td><Kind k="S" /></td>
               <td>COR, rapport annuel de juin 2026&nbsp;: 422,2 Md€ en 2025, soit 14,1&nbsp;% du PIB, stable jusqu’en 2045 puis 15,3&nbsp;% en 2070 (16,1&nbsp;% à productivité 0,4&nbsp;%). E₀ = 14,1&nbsp;% × 3 000 Md€ = 423 Md€ en Y0=2027, aligné sur le simulateur budgétaire et policyengine-fr. Ressources du système 13,9&nbsp;% du PIB (transferts fiscaux 50 Md€ en plus des cotisations), solde −0,2&nbsp;%. Périmètre&nbsp;: dépenses <strong>brutes</strong> (avant CSG, CRDS et Casa) de tout le système, y compris ≈ 21&nbsp;Md€ qui ne sont pas des pensions versées (gestion, action sociale, minimum vieillesse)&nbsp;; les pensions elles-mêmes (base et complémentaires, droits directs et réversion) font ≈ 401&nbsp;Md€, ≈ 394&nbsp;Md€ nettes de prélèvements. 423 Md€ est une convention en part de PIB (14,1&nbsp;% × 3 000), pas une prévision en euros de 2027. Tous retraités (cf. note R₀/E₀ §10.14).</td></tr>
             <tr><td>useEquinoxe</td><td>{String(d.useEquinoxe)}</td><td><Kind k="M" /></td>
-              <td>Master toggle réforme Équinoxe.</td></tr>
+              <td>Master toggle réforme Équinoxe 2025.</td></tr>
             <tr><td>equinoxePhasing</td><td><code>{d.equinoxePhasing}</code></td><td><Kind k="M" /></td>
               <td>Phasage temporel&nbsp;: <code>immediate</code>, <code>phased-5y</code>, <code>phased-10y</code>, <code>partial-50</code>, <code>partial-75</code>. Caché en mode expert.</td></tr>
             <tr><td>S0_irDeduction</td><td>{d.S0_irDeduction} Md€</td><td><Kind k="S" /></td>
@@ -300,7 +300,7 @@ export default function HypothesesPage() {
         <p>
           <strong>Les marchés reconnaissent-ils la réforme&nbsp;?</strong> Une réforme est <em>crédible</em> si elle est
           financée (dette de transition adossée à un fonds capitalisé qui grossit&nbsp;; modes chilien et suédois) ou si
-          elle baisse les pensions (âge, Équinoxe), et qu’elle abaisse la dette moyenne d’au moins {d.reformMaterialityPp}&nbsp;points
+          elle baisse les pensions (âge, Équinoxe 2025), et qu’elle abaisse la dette moyenne d’au moins {d.reformMaterialityPp}&nbsp;points
           de PIB par rapport au statu quo, comparaison faite à politique seule (sans prime de part et d’autre). Elle n’est
           <em> pas crédible</em> dans le statu quo, ou si, non financée, elle n’abaisse pas la dette (une bascule non
           financée qui l’abaisse, comme « Capi pur », est créditée jusqu’au plafond de dette brute). Le crédit est réexaminé chaque année&nbsp;: il
@@ -404,7 +404,7 @@ export default function HypothesesPage() {
             <tr><td>Pot capi (réel 2027€)</td><td>{fmtN(liveKPIs.finalCapiReal)} Md€</td></tr>
             <tr><td>Position nette finale (réel 2027€)</td><td>{fmtN(liveKPIs.netPositionReal)} Md€</td></tr>
             <tr><td>Insuffisance capi cumulée</td><td>{fmtN(liveKPIs.totalCapiShortfall)} Md€</td></tr>
-            <tr><td>Effet budgétaire Équinoxe S₀ (t=0, pré-phasing)</td><td>{liveKPIs.S0.toFixed(2)} Md€/an</td></tr>
+            <tr><td>Effet budgétaire Équinoxe 2025 S₀ (t=0, pré-phasing)</td><td>{liveKPIs.S0.toFixed(2)} Md€/an</td></tr>
           </tbody>
         </table>
       </section>

@@ -102,9 +102,9 @@ Sources: [INSEE wage statistics Q2 2025](https://www.insee.fr/en/statistiques/86
 
 ---
 
-### 6. Pension Reduction — Equinoxe Progressive Proposal
+### 6. Pension Reduction — Équinoxe 2025 Progressive Proposal
 
-**Revised model adopts** the Equinoxe graduated scale instead of the original step function:
+**Revised model adopts** the Équinoxe 2025 graduated scale instead of the original step function:
 
 | Pension bracket | Reduction | Savings (Md€/yr) |
 |---|---|---|
@@ -130,7 +130,7 @@ Combined with elimination of the 10% tax abatement on pension income (5 Md€, a
 - **More defensible incidence** — the burden falls disproportionately on the top decile (>3,000€/month), which is both economically efficient and distributionally progressive.
 
 **Residual concerns**:
-- The 20% cut above 4,000€/month is very aggressive. At this rate, a retiree on 5,000€/month loses 1,000€/month — a substantial nominal reduction. The Equinoxe framing may understate behavioural responses (e.g., early capital withdrawal from Agirc-Arrco supplementary regimes, increased fiscal optimisation).
+- The 20% cut above 4,000€/month is very aggressive. At this rate, a retiree on 5,000€/month loses 1,000€/month — a substantial nominal reduction. The Équinoxe 2025 framing may understate behavioural responses (e.g., early capital withdrawal from Agirc-Arrco supplementary regimes, increased fiscal optimisation).
 - The savings estimates appear to be static (no behavioural response). Some erosion should be expected as high-pension retirees adjust.
 - The model should clarify whether these cuts apply to gross or net pensions.
 - S₀ fixed at Year 0 levels means these savings erode in real terms over time as pensions are indexed — the same issue as the original model.
@@ -200,7 +200,7 @@ The weaknesses above are not independent — they compound:
 
 **When multiple "moderate" deviations from model assumptions are combined, the model does not merely underperform — it enters a self-reinforcing failure mode where debt grows faster than the fund's ability to service it.**
 
-**Note**: The adoption of the Equinoxe progressive pension cuts (~17.7 Md€ vs original 13–16 Md€) and the 10% abatement elimination (5 Md€) **materially strengthens** the model's expenditure side. Total fiscal recovery of ~22.7 Md€/year is a significant improvement. However, this improvement is concentrated on the expenditure side and does not address the revenue-side weaknesses (returns, wage growth, borrowing costs).
+**Note**: The adoption of the Équinoxe 2025 progressive pension cuts (~17.7 Md€ vs original 13–16 Md€) and the 10% abatement elimination (5 Md€) **materially strengthens** the model's expenditure side. Total fiscal recovery of ~22.7 Md€/year is a significant improvement. However, this improvement is concentrated on the expenditure side and does not address the revenue-side weaknesses (returns, wage growth, borrowing costs).
 
 A "stress-test" scenario combining r_c = 3.5%, r_d = 4.5%, wage growth = 0.7%, and HLM price discount of 15% would likely show:
 - Peak debt higher than 1.5 Tn€
@@ -216,7 +216,7 @@ The model is a technically competent simulation that serves its Overton-window p
 
 However, its parameter calibration is systematically optimistic relative to empirical data and contains at least three structural flaws (the Breyer impossibility identity, endogenous borrowing costs, and market absorption limits for HLM liquidation) that cannot be assumed away even with unlimited political will.
 
-**The Equinoxe pension cuts and abatement elimination are meaningful improvements** — together recovering ~22.7 Md€/year with a graduated structure that is probably legally more robust than the original single step, although notches remain at each threshold (see section 6). The HLM liquidation at 5%/year moves from "impossible" to "aggressive but arguable" with appropriate price discounts.
+**The Équinoxe 2025 pension cuts and abatement elimination are meaningful improvements** — together recovering ~22.7 Md€/year with a graduated structure that is probably legally more robust than the original single step, although notches remain at each threshold (see section 6). The HLM liquidation at 5%/year moves from "impossible" to "aggressive but arguable" with appropriate price discounts.
 
 **Remaining recommended improvements** to strengthen the model's analytical credibility:
 1. **Add stochastic simulation** — Monte Carlo across key parameters (r_c, r_d, π, wage growth) with correlated shocks
@@ -224,7 +224,7 @@ However, its parameter calibration is systematically optimistic relative to empi
 3. **Apply a volume-dependent price discount to HLM proceeds** — perhaps 10–15% below the no-supply-shock counterfactual, with IDF/province differentiation
 4. **Calibrate wage growth to 0.7–1.0%** — consistent with recent French data; show 1.5% as optimistic scenario
 5. **Present the capitalisation return at 3.0–3.5% as the base case** — with 4.5% as an optimistic scenario
-6. **Refine Equinoxe bracket mechanics** — consider marginal rates (on each tranche) to remove the notches, with higher rates or lower thresholds if the savings are to be kept; specify gross vs net pension basis
+6. **Refine Équinoxe 2025 bracket mechanics** — consider marginal rates (on each tranche) to remove the notches, with higher rates or lower thresholds if the savings are to be kept; specify gross vs net pension basis
 
 These changes would produce more modest but more defensible projections, which paradoxically would strengthen the model's policy argument by making it harder to dismiss.
 

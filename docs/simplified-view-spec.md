@@ -30,7 +30,7 @@ Canonical reforms (superset):
 `actuel · equinoxe · equilibre2070 (NEW) · suede · chiliFinance · chiliUnfunded · capiPur`
 
 SimplifiedView exposes **5**: `actuel · equinoxe · equilibre2070 · suede · chiliFinance`
-(Patrick's 01–05). Options 01/02 confirmed = **Actuel / Rééquilibrage (Équinoxe)**.
+(Patrick's 01–05). Options 01/02 confirmed = **Actuel / Rééquilibrage (Équinoxe 2025)**.
 
 ## 3. Layout (mobile-first; the current view already works on mobile — keep it)
 
@@ -128,7 +128,7 @@ Distinct from chiliFinance (funded). The reform stays in `reforms.js`, but its
 
 ## 9. Open questions for Patrick
 
-1. ~~Confirm options 01/02?~~ **Resolved:** 01/02 = **Actuel / Rééquilibrage (Équinoxe)**.
+1. ~~Confirm options 01/02?~~ **Resolved:** 01/02 = **Actuel / Rééquilibrage (Équinoxe 2025)**.
 2. ~~Exact components of the third chart series?~~ **Resolved (§5):** the series is renamed
    **"Sacrifices budgétaires"** = annual `fiscalTransfer_t` only (same quantity as the §4 KPI);
    HLM proceeds, CDC draw and tauK/surplus levies are **excluded**.
@@ -150,7 +150,7 @@ Distinct from chiliFinance (funded). The reform stays in `reforms.js`, but its
   `derivePerRetireePension(row)` helper (part of the single-source-of-truth work);
   don't treat it as a row property.
 - **[B2] Pin the pension "today" baseline** from ONE reference run (`actuel`, t=0),
-  computed once at mount — not from the selected reform (Équinoxe cuts at t=0, which
+  computed once at mount — not from the selected reform (Équinoxe 2025 cuts at t=0, which
   would move the baseline and make cross-reform comparison meaningless).
 - **[R2] Third chart series** — *superseded by §5 (decided with Patrick):* pared to annual
   `fiscalTransfer_t` only and renamed **"Sacrifices budgétaires"** (= the §4 KPI's annual flow).
@@ -170,7 +170,7 @@ Distinct from chiliFinance (funded). The reform stays in `reforms.js`, but its
 **Resolved by testing:**
 - **[B3] "Équilibre 2070" IS buildable.** Under the merged demographics (cor_central),
   a PAYG-only, no-transfer package clears debt by 2070 with e.g. **age 68 + emploi 80 %**,
-  or **age 67 indexed + Équinoxe + emploi 80 %** (debt clears, peak only ~200 Md€). The
+  or **age 67 indexed + Équinoxe 2025 + emploi 80 %** (debt clears, peak only ~200 Md€). The
   *severity* is the lesson. *(Delivery method superseded — see §7: solved live on employment,
   not pinned offline. These figures now serve as sanity anchors for the solver's baseline.)*
 

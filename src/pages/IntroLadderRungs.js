@@ -96,10 +96,10 @@ export const LADDER_RUNGS = [
   {
     id: 'equinoxe',
     num: 2,
-    label: 'Rééquilibrage Équinoxe',
-    short: 'Équinoxe',
+    label: 'Rééquilibrage Équinoxe 2025',
+    short: 'Équinoxe 2025',
     headline: 'On rééquilibre : moins de pression sur le budget général',
-    summary: "Le rééquilibrage proposé par Équinoxe réduit progressivement les retraites élevées, supprime l'abattement de 10 %, et restaure la CSG/CRDS à taux plein, sans toucher aux petites retraites. Cela réduit nettement le trou annuel : dans les conditions neutres du modèle, la restructuration forcée, qui survient vers 2077 sans réforme, n'a plus lieu avant la fin de l'horizon (2096). Mais l'équilibre reste fragile : les retraites dépendent toujours des transferts du budget général et de la démographie, et si les salaires réels progressent moins vite (+0,4 %/an), la restructuration revient vers 2080.",
+    summary: "Le rééquilibrage proposé par Équinoxe 2025 réduit progressivement les retraites élevées, supprime l'abattement de 10 %, et restaure la CSG/CRDS à taux plein, sans toucher aux petites retraites. Cela réduit nettement le trou annuel : dans les conditions neutres du modèle, la restructuration forcée, qui survient vers 2077 sans réforme, n'a plus lieu avant la fin de l'horizon (2096). Mais l'équilibre reste fragile : les retraites dépendent toujours des transferts du budget général et de la démographie, et si les salaires réels progressent moins vite (+0,4 %/an), la restructuration revient vers 2080.",
     closestPreset: 'equinoxeOnly',
     color: '#e9c53d',
     greekCollapse: REFORMS.equinoxe.greekCollapse,

@@ -15,7 +15,7 @@ CapiModel is not a projection of the French general government. It is a **pensio
 - Employee and employer contribution revenue
 - Transition debt accumulation and repayment
 - Capi pot accumulation, guaranteed floor payout, and cascade distribution
-- Selected fiscal/housing reforms (Équinoxe, HLM cessions, employer cuts)
+- Selected fiscal/housing reforms (Équinoxe 2025, HLM cessions, employer cuts)
 - Simplified background sovereign debt exposure
 
 **Excluded from the model:**
@@ -244,7 +244,7 @@ Backward compatibility: `demoMode: 'parametric'` reproduces bit-identical v1.x o
 - **Two-rate r_f split.** Pricing the capi annuity at the same rate as the Legacy Fund's portfolio yield (4.5 % real) created a structural carry-trade arbitrage — the state could borrow at `r_d` and earn `r_f` indefinitely. Separating `r_f_portfolio` (risky expected return) from `r_f_annuity` (liability discount rate, 1.5 %) closed this. This single change widened peak debt by ~470 Md€ and total interest by ~800 Md€.
 - **capiAssetShare vs capiRetireeShare.** v1.0's headcount-scaling formula expropriated worker savings to inflate early-retiree annuities. The asset-share approach corrects this.
 - **HLM mass conservation.** The v1.0 geometric formula had a double-counting bug at t=0; the uniform geometric form `ΔU_t = U_t × ρ` is what the algebra requires.
-- **Équinoxe scope split.** Benefit-side reductions (legacy cohorts only) and tax-side revenue (all retirees) must be tracked separately.
+- **Équinoxe 2025 scope split.** Benefit-side reductions (legacy cohorts only) and tax-side revenue (all retirees) must be tracked separately.
 
 ### v1.1
 - **Per-cohort accrued PAYG rights.** Fixed 50–150 Md€/yr understatement of state-funded outflow at peak transition. The most important actuarial correction in the model's history.
@@ -270,7 +270,7 @@ Backward compatibility: `demoMode: 'parametric'` reproduces bit-identical v1.x o
 
 The v2.0 walkthrough demonstrates that under `realistic` demographics, Stages 1–4 (status quo through full fiscal and labour reform) all remain far from clean. Stage 5 (switching to `reformed` demographic profile) closes the system. This is a strong result — but it is a **model result under the current preset family**, not a general theorem.
 
-Other calibrations could make different factors the binding constraint: return assumptions, interest rates, accrued-rights scope, HLM proceeds, retirement age, or Équinoxe depth. The conclusion should be stated as: "Under the current preset family, demographic assumptions dominate the solvency classification. This should be retested after stochastic return analysis and actuarial demographic replacement."
+Other calibrations could make different factors the binding constraint: return assumptions, interest rates, accrued-rights scope, HLM proceeds, retirement age, or Équinoxe 2025 depth. The conclusion should be stated as: "Under the current preset family, demographic assumptions dominate the solvency classification. This should be retested after stochastic return analysis and actuarial demographic replacement."
 
 ---
 
@@ -291,7 +291,7 @@ Other calibrations could make different factors the binding constraint: return a
 ### v3.1 — Distributional "who pays" view (prioritised next after v3.0)
 
 **Decision (2026-07):** distributional outputs by income decile are pulled
-**forward** of the rest of v4.0. Rationale: the burden of the Équinoxe package is
+**forward** of the rest of v4.0. Rationale: the burden of the Équinoxe 2025 package is
 already defined over the DREES decile table (`equinoxeRate` / `computeS0Brackets`
 operate decile by decile), so a per-decile "who pays / who gains" view is closer
 to shipping and more central to the project's argument than the ALM / balance-

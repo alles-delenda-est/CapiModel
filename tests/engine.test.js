@@ -104,7 +104,7 @@ describe('interpLinear', () => {
   it('clamps above last anchor', () => expect(interpLinear(100, anchors)).toBe(0.86));
 });
 
-// §5.5 eq (18a) Equinoxe step rate r(p)
+// §5.5 eq (18a) Équinoxe 2025 step rate r(p)
 describe('equinoxeRate r(p)', () => {
   it('r(1500) = 0', () => expect(equinoxeRate(1500)).toBe(0));
   it('r(1800) = 0 (boundary, p ≤ 1800)', () => expect(equinoxeRate(1800)).toBe(0));
@@ -764,7 +764,7 @@ describe('§6 v1.0a: r_f_portfolio ≠ r_f_annuity', () => {
 
 // §6 v1.0a: S0_brackets_t (benefit-side, legacy-scoped) and S0_csg_revenue_t
 // (tax-side, all-retirees) are independent functions of separate scopes.
-describe('§6 v1.0a: Équinoxe components computed independently', () => {
+describe('§6 v1.0a: Équinoxe 2025 components computed independently', () => {
   it('S0_csg=0 zeroes csg revenue but not brackets', () => {
     const r = runSimulation({ S0_csg: 0 })[0];
     expect(r.S0_csg_revenue_t).toBe(0);
