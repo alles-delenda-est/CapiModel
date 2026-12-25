@@ -10,12 +10,14 @@ and this project adheres to semantic versioning where appropriate.
 The crisis year (2077 without reform, 2067 in panic) now says next to it that the model follows
 pensions only and holds the rest of public debt at 119 % of GDP. With the other deficits, the two
 whole-budget simulators, which use the same crisis rule, give a year around 2050. Text only: no
-calculation changes.
+calculation changes. The 119 % is now dated 2027 instead of « aujourd'hui », and the simplified view
+keeps the note when its chart shows a crisis year for a reform that cannot be balanced.
 
 ## [Unreleased] — « Équinoxe » renamed « Équinoxe 2025 » (24 Dec 2026)
 
 Every label, page text and document now names the package « Équinoxe 2025 » (Patrick, 24 Dec 2026).
-Names in the code (`useEquinoxe`, `equinoxeOnly`…) and past entries of this changelog are
+The year is that of publication: the package comes from Parti Équinoxe's *Contre-budget 2026*, published in
+November 2025, not from its later counter-budget for 2027. Names in the code (`useEquinoxe`, `equinoxeOnly`…) and past entries of this changelog are
 unchanged. No calculation changes.
 
 ## [Unreleased] — Existing debt refinanced at the scenario's rate (24 Dec 2026)
