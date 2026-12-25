@@ -15,6 +15,7 @@ import {
 } from './IntroLadderRungs.js'
 import useSimulatorHashState from '../hooks/useSimulatorHashState.js'
 import './SimulatorPage.css'
+import { OTHER_DEFICITS_NOTE } from '../other-deficits.js'
 
 /** Slope as a fraction per point of debt/GDP → basis points, one decimal. */
 const bp = (x) => Math.round(x * 1e5) / 10
@@ -223,13 +224,14 @@ function ChartsTab({ rows, params, rung }) {
               <>{' '}Si les marchés paniquent&nbsp;: {panicYear}.</>
             )}
           </div>
+          <div style={{ marginTop: 6 }}>{OTHER_DEFICITS_NOTE}</div>
         </div>
       )}
       {!collapse && panicYear && (
         <div className="sim-callout sim-callout-warn is-wide">
           Pas de restructuration forcée dans le calcul central, mais elle interviendrait en{' '}
           <strong>{panicYear}</strong> si les marchés paniquaient (prime de risque très forte
-          au-delà de 150&nbsp;% du PIB).
+          au-delà de 150&nbsp;% du PIB). {OTHER_DEFICITS_NOTE}
         </div>
       )}
 

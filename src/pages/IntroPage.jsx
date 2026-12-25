@@ -7,6 +7,7 @@ import { runSimulation, DEFAULT_CONFIG } from '../simulation-engine.js'
 import { LADDER_RUNGS, FOOTNOTES, MECHANISMS, applyGreekCollapseOverlay } from './IntroLadderRungs.js'
 import { derivePerRetireePension } from '../pension.js'
 import './IntroPage.css'
+import { OTHER_DEFICITS_SHORT } from '../other-deficits.js'
 
 // French number formatter
 const fmt = (n, d = 0) =>
@@ -504,7 +505,7 @@ function LadderStepper({ runs, activeIdx, setActiveIdx }) {
               </div>
               <div className="cc-stage-kpi-sub">
                 {k.collapse
-                  ? `Dette au choc ${fmt(Math.round(k.collapse.debtAtShock))} Md€ (${Math.round(k.collapse.debtRatioPct)} % du PIB) — scénario stylisé au-delà`
+                  ? `Dette au choc ${fmt(Math.round(k.collapse.debtAtShock))} Md€ (${Math.round(k.collapse.debtRatioPct)} % du PIB) — ${OTHER_DEFICITS_SHORT} ; scénario stylisé au-delà`
                   : (k.peakDebt > 100
                       ? `Pic ${fmt(Math.round(k.peakDebt))} Md€ en ${k.peakDebtYear} · fin ${fmt(Math.round(k.debtFinal))} Md€`
                       : 'Dette de transition négligeable')}
@@ -605,6 +606,7 @@ function LadderScrolly({ runs, activeIdx, setActiveIdx }) {
                       : 'Md€'}
                   </span>
                 </div>
+                {run.k.collapse && <div className="cc-stage-kpi-sub">({OTHER_DEFICITS_SHORT})</div>}
               </div>
             </div>
             <ImpactDelta baseline={runs[0]} active={run} />
