@@ -152,7 +152,7 @@ export default function SimplifiedView({ navigateTo }) {
             </div>
           </div>
         )}
-        {!infeasible && <p className="sv-section-intro sv-other-deficits"><strong>Année de collapse.</strong> {OTHER_DEFICITS_NOTE}</p>}
+        {(!infeasible || kpis.collapseYear) && <p className="sv-section-intro sv-other-deficits"><strong>Année de collapse.</strong> {OTHER_DEFICITS_NOTE}</p>}
       </section>
 
       {/* ---- CHART ---- */}
