@@ -5,6 +5,13 @@ All notable changes to CapiModel are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to semantic versioning where appropriate.
 
+## [Unreleased] — The 250 % debt threshold is a choice (1 Jan 2027)
+
+The expert simulator no longer says that no country has sustained debt above 300 % of GDP without a
+restructuring, nor that debt above 90 % "systematically" lowers growth. The first had no source we could
+confirm; the second was contested in 2013 (calculation error, Herndon, Ash and Pollin). It now says that
+250 % is a choice of the model. Text only: no calculation changes.
+
 ## [Unreleased] — Crisis years: pensions only, other deficits not counted (24 Dec 2026)
 
 The crisis year (2077 without reform, 2067 in panic) now says next to it that the model follows

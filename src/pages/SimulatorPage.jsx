@@ -205,9 +205,8 @@ function ChartsTab({ rows, params, rung }) {
           refinancée. À 250 % du PIB, la France est contrainte à une{' '}
           <em>restructuration forcée</em>, avec plafonnement de la dette et des coupes
           drastiques de 30 % des retraites (10 % par an sur 3 ans).{' '}
-          <strong>Aucun pays n'a soutenu une dette supérieure à 300 % du PIB sans
-          restructuration</strong>
-          <Cite tooltip="Reinhart, Carmen M. & Rogoff, Kenneth S. — This Time Is Different: Eight Centuries of Financial Folly (2009). Étude empirique de 800 ans de crises de dette souveraine dans 66 pays. Conclusion centrale : les pays qui laissent leur dette dépasser 90 % du PIB connaissent systématiquement une compression de croissance ; aucun n'a évité une restructuration ou un défaut au-delà de 300 %. Les règles budgétaires de l'UE (pacte de stabilité et de croissance) rendent toutefois ce seuil de 300 % irréaliste pour un État membre : le modèle déclenche donc la restructuration dès 250 %.">
+          <strong>Ce seuil de 250 % est un choix du modèle, pas une limite constatée</strong>
+          <Cite tooltip="Aucune étude ne donne de plafond précis. Le Royaume-Uni (plus de 200 % du PIB en 1948) et le Japon (plus de 200 % depuis une quinzaine d’années) n’ont pas fait défaut, mais ils empruntent dans leur propre monnaie, ce que la France ne fait pas. Reinhart et Rogoff (This Time Is Different, 2009) montrent, sur huit siècles et 66 pays, que les défauts sont fréquents et surviennent souvent à des niveaux bien plus bas. Leur article de 2010 liait une dette de plus de 90 % du PIB à une croissance bien plus faible ; une partie du résultat venait d’une erreur de calcul, et le seuil est contesté (Herndon, Ash et Pollin, Cambridge Journal of Economics, 2014 : 2,2 % de croissance par an en moyenne au-delà de 90 %, et non -0,1 %).">
             <sup className="fn-sup">1</sup>
           </Cite>.{' '}
           Au-delà de ce point, les montants bruts du moteur (dette, intérêts) n'ont plus
