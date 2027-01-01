@@ -205,8 +205,9 @@ function ChartsTab({ rows, params, rung }) {
           refinancée. À 250 % du PIB, la France est contrainte à une{' '}
           <em>restructuration forcée</em>, avec plafonnement de la dette et des coupes
           drastiques de 30 % des retraites (10 % par an sur 3 ans).{' '}
-          <strong>Ce seuil de 250 % est un choix du modèle, pas une limite constatée</strong>
-          <Cite tooltip="Aucune étude ne donne de plafond précis. Le Royaume-Uni (plus de 200 % du PIB en 1948) et le Japon (plus de 200 % depuis une quinzaine d’années) n’ont pas fait défaut, mais ils empruntent dans leur propre monnaie, ce que la France ne fait pas. Reinhart et Rogoff (This Time Is Different, 2009) montrent, sur huit siècles et 66 pays, que les défauts sont fréquents et surviennent souvent à des niveaux bien plus bas. Leur article de 2010 liait une dette de plus de 90 % du PIB à une croissance bien plus faible ; une partie du résultat venait d’une erreur de calcul, et le seuil est contesté (Herndon, Ash et Pollin, Cambridge Journal of Economics, 2014 : 2,2 % de croissance par an en moyenne au-delà de 90 %, et non -0,1 %).">
+          <strong>À notre connaissance, aucun pays n'a gardé une dette supérieure à 300 % du PIB
+          sans restructuration ni forte inflation</strong>
+          <Cite tooltip="La France elle-même en est l’exemple le plus proche : selon une série récente (Institut Avant-garde, 2025), sa dette a dépassé 300 % du PIB à chaque guerre mondiale (plus de 250 % en 1944 selon le Sénat). Elle n’a pas fait défaut en 1945 : les prix ont quadruplé entre 1945 et 1948, et les épargnants ont perdu ce que l’État a gagné. Dans la zone euro, la France ne peut plus décider seule de cette inflation. Le Royaume-Uni (260 % en 1819) et le Japon (plus de 200 % aujourd’hui) empruntaient ou empruntent dans leur propre monnaie et sont restés sous 300 %. Le seuil de 250 % est un choix du modèle, pas une limite constatée : Reinhart et Rogoff (This Time Is Different, 2009) montrent, sur huit siècles et 66 pays, que les défauts surviennent souvent à des niveaux bien plus bas.">
             <sup className="fn-sup">1</sup>
           </Cite>.{' '}
           Au-delà de ce point, les montants bruts du moteur (dette, intérêts) n'ont plus
