@@ -205,9 +205,9 @@ function ChartsTab({ rows, params, rung }) {
           refinancée. À 250 % du PIB, la France est contrainte à une{' '}
           <em>restructuration forcée</em>, avec plafonnement de la dette et des coupes
           drastiques de 30 % des retraites (10 % par an sur 3 ans).{' '}
-          <strong>Aucun pays n'a soutenu une dette supérieure à 300 % du PIB sans
-          restructuration</strong>
-          <Cite tooltip="Reinhart, Carmen M. & Rogoff, Kenneth S. — This Time Is Different: Eight Centuries of Financial Folly (2009). Étude empirique de 800 ans de crises de dette souveraine dans 66 pays. Conclusion centrale : les pays qui laissent leur dette dépasser 90 % du PIB connaissent systématiquement une compression de croissance ; aucun n'a évité une restructuration ou un défaut au-delà de 300 %. Les règles budgétaires de l'UE (pacte de stabilité et de croissance) rendent toutefois ce seuil de 300 % irréaliste pour un État membre : le modèle déclenche donc la restructuration dès 250 %.">
+          <strong>À notre connaissance, aucun pays n'a gardé une dette supérieure à 300 % du PIB
+          sans restructuration ni forte inflation</strong>
+          <Cite tooltip="La France elle-même en est l’exemple le plus proche : selon une série récente (Institut Avant-garde, 2025), sa dette a dépassé 300 % du PIB à chaque guerre mondiale (plus de 250 % en 1944 selon le Sénat). Elle n’a pas fait défaut en 1945 : les prix ont quadruplé entre 1945 et 1948, et les épargnants ont perdu ce que l’État a gagné. Dans la zone euro, la France ne peut plus décider seule de cette inflation. Le Royaume-Uni (260 % en 1819) et le Japon (plus de 200 % aujourd’hui) empruntaient ou empruntent dans leur propre monnaie et sont restés sous 300 %. Le seuil de 250 % est un choix du modèle, pas une limite constatée : Reinhart et Rogoff (This Time Is Different, 2009) montrent, sur huit siècles et 66 pays, que les défauts surviennent souvent à des niveaux bien plus bas.">
             <sup className="fn-sup">1</sup>
           </Cite>.{' '}
           Au-delà de ce point, les montants bruts du moteur (dette, intérêts) n'ont plus

@@ -10,11 +10,10 @@ import { DEFAULT_CONFIG } from '../simulation-engine.js'
 // (only for rung 1 / no-reform scenario in the simulator).
 
 // Threshold constants — Greek-style fiscal collapse pedagogical overlay.
-// Reinhart & Rogoff (This Time Is Different) find no country has sustained debt
-// > 300 % of GDP without restructuring. We trigger EARLIER, at 250 %: EU fiscal
-// rules (the Stability & Growth Pact) make a 300 % threshold unrealistically high
-// for a member state, so a restructuring would bite well before R&R's historical
-// ceiling. The cost of dearer debt before that point is in the engine (eqs 34-35b).
+// To our knowledge, no country has kept debt above 300 % of GDP without a restructuring or high inflation.
+// France passed 250 to 300 % in 1944 (Senate; Institut Avant-garde, 2025): prices rose fourfold in three
+// years. We trigger EARLIER, at 250 %: a choice of the model, since France cannot decide on such inflation
+// alone in the euro area. The cost of dearer debt before that point is in the engine (eqs 34-35b).
 export const GREEK_COLLAPSE_TRIGGER_PCT    = 250
 // 50 bp below the engine's market-exclusion ceiling r_d_cap (0.15 since 4 Dec 2026;
 // was 0.195 under the old 0.20 cap).

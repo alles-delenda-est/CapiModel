@@ -5,6 +5,14 @@ All notable changes to CapiModel are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to semantic versioning where appropriate.
 
+## [Unreleased] — Debt above 300 % of GDP: wording and sources (1 Jan 2027)
+
+The expert simulator said that no country has sustained debt above 300 % of GDP without a restructuring. It now
+says: to our knowledge, none has without a restructuring **or high inflation**. France is the counterexample to
+the old sentence: on a recent series (Institut Avant-garde, 2025) its debt passed 300 % of GDP in each world war,
+and after 1945 inflation, not default, wiped it out. The claim that debt above 90 % "systematically" lowers growth
+is gone: it was contested in 2013 (Herndon, Ash and Pollin). Text only: no calculation changes.
+
 ## [Unreleased] — Crisis years: pensions only, other deficits not counted (24 Dec 2026)
 
 The crisis year (2077 without reform, 2067 in panic) now says next to it that the model follows
